@@ -1,0 +1,32 @@
+# Acceptance evidence
+The previous checkout had no acceptance ledger. Run the opt-in Docker and browser suites from the repository root. VirtualBox tests require an enrolled offline guest on a separate host.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker .venv/bin/python -m unittest discover -s tests -v
+```
+
+## Release workflow evidence
+The regression suite uses isolated temporary databases and private test accounts. The Docker and browser cases run against the built lab image on Linux. tests/test_shift_live.py launches separate native web and worker processes, Chromium and an authenticated local HTTP receiver.
+
+| V3 steps | Verified outcome | Evidence |
+|---|---|---|
+| 1–4 | Native services start, learner signs in, Operations Center appears and a beginner scenario can be selected | LiveShift and deployment smoke check |
+| 5–8 | The worker provisions an owned container, verifies the symptom, creates an incident and admits the assigned browser terminal | LiveShift, LiveDocker |
+| 9–12 | The browser sends the file-permission repair through the guest PTY. The original broken state fails validation, repaired state passes and an assessment is stored | LiveShift, LiveDocker |
+| 13–17 | The analyst opens the generated draft, publishes it and closes the ticket. The run finishes and its unique active reservation is released. The full score is retained | LiveShift, ControlPlane |
+| 18–20 | The provider checks cleanup. The test receiver acknowledges ticket creation and closure. All core processes run independently of n8n and AI | LiveShift, LiveCatalog |
+
+The separate Chromium editor tests exercise Markdown and visual editing, recovery, safe rendering, local diagrams and terminal assets. Control-plane tests cover concurrency, quota, recovery, RBAC, CSRF, revisions, search, backlinks, course prerequisites, signing, retries and authenticated backup/restore. Provider failure paths use a test double. The full catalog run uses real Docker and nine distinct disposable scenarios, including one ungraded free shell.
+
+Compose config validation passed. Both image tags built with an approved CA supplied to pip through a temporary BuildKit secret. A Compose smoke run returned a successful HTTP health response. Inside the worker, the provider reported Docker Ready and VirtualBox Not enrolled. Concurrent empty-database startup exposed a migration race. The fix serializes migrations before reading the schema version. A six-thread regression test checks startup against the same new database.
+
+For the complete browser shift, also set ALLSAFE_OPS_SHIFT_TEST=1. Install requirements-test.txt and a Chromium binary on the test host. Set ALLSAFE_OPS_CHROMIUM to select the executable for the editor suite. Live tests allocate temporary records, a local receiver and new UUID-labelled guests. The normal test run skips host-dependent checks.
+
+The dependency review found five low-severity npm entries and advisories against Pillow 12.3.0. The updated lock uses esbuild 0.28.2, KaTeX 0.18.2 and Pillow 13.0.0. Both npm audit and pip-audit reported zero known vulnerabilities for the reviewed locks after the changes. The Python audit checked pinned runtime requirements applicable to this Linux host. Guest OS packages, the Windows-only transport and external services need separate release review.
+
+## Recorded run
+The Linux suite discovered **30 tests, 29 passed and one skipped** in 77.636 seconds, with ALLSAFE_OPS_LIVE_CATALOG=docker, ALLSAFE_OPS_LIVE_DOCKER=1, ALLSAFE_OPS_BROWSER_TESTS=1 and ALLSAFE_OPS_SHIFT_TEST=1. The single skip is the VirtualBox catalog test, which requires an enrolled template. Docker catalog acceptance covers nine guest lifecycles within one test method. The end-to-end browser case also edits the generated Markdown report and saves a revision before publication, then changes the theme through the mobile navigation at 390 pixels.
+
+For the final Compose smoke check, the web service returned application Allsafe Ops and status ok. The worker reported Docker Ready and VirtualBox Not enrolled. The web container had no Docker socket. The test services were stopped after verification. No n8n instance, Telegram bot or Discord webhook was created.
+
+An intermittent browser navigation failure occurred during an earlier run when an article request finished after navigation to Service Desk. The final interface discards stale route results. A fresh full browser shift passed after this change in 14.304 seconds.

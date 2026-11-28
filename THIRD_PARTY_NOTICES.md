@@ -1,0 +1,6 @@
+# Third-party notices
+The shipped editor and terminal bundles include Milkdown Crepe, ProseMirror, CodeMirror, DOMPurify, marked, highlight.js, Mermaid, xterm.js and their dependencies. The source build uses esbuild. Exact npm versions and integrity digests are in package-lock.json. The license inventory and texts accompany the assets in [THIRD_PARTY_LICENSES.txt](allsafe_ops/static/vendor/THIRD_PARTY_LICENSES.txt).
+
+Python distributions retain their package license files when installed. The application uses FastAPI (MIT), Starlette and Uvicorn (BSD), Pydantic (MIT), Docker SDK for Python (Apache-2.0), Pillow (HPND), cryptography (Apache-2.0 or BSD), and SQLite via CPython. See requirements.txt for the runtime lock. Guest packages retain their upstream notices in /usr/share/doc. The Docker image uses the official Ubuntu image pinned by digest. Oracle VirtualBox and Guest Additions have separate licensing and installation terms.
+
+The catalog identifies the original scenario assets and provenance. The nine evaluated projects are linked in docs/UPSTREAM_EVALUATION.md. n8n is a separate optional product distributed under its applicable Sustainable Use License and other licenses. Telegram and Discord are external services.

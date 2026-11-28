@@ -50,6 +50,24 @@ function diagramFrame(source) {
 export async function renderMarkdown(root, markdown) {
   loadStyle();
   const fragment = documentFragment(String(markdown ?? ''));
+  // Resolve portable article references in prose without rewriting code or existing links.
+  const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+  const references = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.parentElement?.closest('pre,code,a') && node.data.includes('[[')) references.push(node);
+  }
+  for (const node of references) {
+    const parts = node.data.split(/(\[\[(?:KB|SOP|RCA)-\d{4}-\d{4,}\]\])/g);
+    if (parts.length === 1) continue;
+    node.replaceWith(...parts.map((part, index) => {
+      if (index % 2 === 0) return document.createTextNode(part);
+      const id = part.slice(2,-2);
+      const link = element('a','',id);
+      link.href = '#article/'+id;
+      return link;
+    }));
+  }
   for (const code of fragment.querySelectorAll('pre > code.language-mermaid')) {
     code.parentNode.replaceWith(diagramFrame(code.textContent));
   }

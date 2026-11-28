@@ -412,3 +412,7 @@ SELECT EXISTS (SELECT 1 FROM claimed) AS newly_claimed;
 Use one authenticated Webhook, Edit Fields for normalization, and an IF for source and schema checks. Choose a single destination with the event type and severity. Look up the event-and-route pair. Claim a new pair, send its message, mark it sent, then acknowledge. A completed pair receives an acknowledgement with no additional send. Hold an uncertain pair for review. Compare the app outbox, receiver ledger and the actual message at the destination.
 
 </details>
+
+### Optional local credential rotation
+
+For native services, the operator can set ALLSAFE_OPS_WEBHOOK_TOKEN_FILE to an absolute file in a private directory accessible to the web and worker service accounts. Use a dedicated secret directory with restrictive operating-system permissions. This option takes precedence over ALLSAFE_OPS_WEBHOOK_TOKEN. In Integrations, enter a replacement token and select **Replace credential**. Configure the matching Header Auth credential manually in n8n. The worker reads the file on each delivery. Protect this file separately when backing up service secrets. A read-only container secret must be rotated by the operator through the deployment configuration.

@@ -1,0 +1,284 @@
+{
+  "$defs": {
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "hostname": {
+          "pattern": "^allsafe-[a-z0-9-]{1,48}$",
+          "title": "Hostname",
+          "type": "string"
+        },
+        "service": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Service",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hostname",
+        "service"
+      ],
+      "title": "Environment",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "license",
+        "version"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Resources": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Cpus",
+          "type": "integer"
+        },
+        "memory_mb": {
+          "maximum": 4096,
+          "minimum": 64,
+          "title": "Memory Mb",
+          "type": "integer"
+        },
+        "disk_mb": {
+          "maximum": 65536,
+          "minimum": 16,
+          "title": "Disk Mb",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cpus",
+        "memory_mb",
+        "disk_mb"
+      ],
+      "title": "Resources",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z][a-z0-9-]{1,59}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "Guided practice",
+        "Service request",
+        "Incident troubleshooting",
+        "Change request",
+        "Practical assessment",
+        "Free practice"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "difficulty": {
+      "enum": [
+        "Beginner",
+        "Intermediate"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "competencies": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Competencies",
+      "type": "array"
+    },
+    "prerequisites": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9-]{1,59}$",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Prerequisites",
+      "type": "array"
+    },
+    "distributions": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Distributions",
+      "type": "array"
+    },
+    "providers": {
+      "items": {
+        "enum": [
+          "docker",
+          "virtualbox"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Providers",
+      "type": "array"
+    },
+    "resources": {
+      "$ref": "#/$defs/Resources"
+    },
+    "environment": {
+      "$ref": "#/$defs/Environment"
+    },
+    "initial_state": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Initial State",
+      "type": "string"
+    },
+    "preconditions": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Preconditions",
+      "type": "string"
+    },
+    "symptoms": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Symptoms",
+      "type": "array"
+    },
+    "objectives": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Objectives",
+      "type": "array"
+    },
+    "instructions": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Instructions",
+      "type": "array"
+    },
+    "expected_evidence": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Expected Evidence",
+      "type": "array"
+    },
+    "scoring": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Scoring",
+      "type": "string"
+    },
+    "estimated_minutes": {
+      "maximum": 480,
+      "minimum": 1,
+      "title": "Estimated Minutes",
+      "type": "integer"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "handler": {
+      "pattern": "^[a-z][a-z0-9-]{1,59}$",
+      "title": "Handler",
+      "type": "string"
+    },
+    "reset": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Reset",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "title",
+    "description",
+    "mode",
+    "difficulty",
+    "competencies",
+    "prerequisites",
+    "distributions",
+    "providers",
+    "resources",
+    "environment",
+    "initial_state",
+    "preconditions",
+    "symptoms",
+    "objectives",
+    "instructions",
+    "expected_evidence",
+    "scoring",
+    "estimated_minutes",
+    "provenance",
+    "handler",
+    "reset"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}

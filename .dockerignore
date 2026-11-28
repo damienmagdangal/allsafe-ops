@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!allsafe_ops/
+!allsafe_ops/**
+**/__pycache__/

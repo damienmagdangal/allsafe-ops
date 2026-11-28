@@ -26,7 +26,7 @@ idna==3.20
     # via
     #   anyio
     #   requests
-pillow==12.3.0
+pillow==13.0.0
     # via -r requirements.in
 pycparser==3.12
     # via cffi
@@ -60,3 +60,4 @@ uvicorn==0.52.1
     # via -r requirements.in
 websockets==16.0
     # via -r requirements.in
+pywin32==311 ; sys_platform == 'win32'

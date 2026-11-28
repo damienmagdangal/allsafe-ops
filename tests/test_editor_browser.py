@@ -1,5 +1,4 @@
 """Optional headless Chromium tests of the shipped browser assets, with no provider or account."""
-from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os

@@ -1,0 +1,28 @@
+name: allsafe-ops
+services:
+  web:
+    build: .
+    command: [serve, --host, 0.0.0.0]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [records:/data]
+    environment:
+      ALLSAFE_OPS_WORKER_HOST: worker
+      ALLSAFE_OPS_WEBHOOK_URL: ${ALLSAFE_OPS_WEBHOOK_URL:-}
+      ALLSAFE_OPS_WEBHOOK_IP: ${ALLSAFE_OPS_WEBHOOK_IP:-}
+      ALLSAFE_OPS_WEBHOOK_TOKEN: ${ALLSAFE_OPS_WEBHOOK_TOKEN:-}
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    build: .
+    command: [worker]
+    environment:
+      ALLSAFE_OPS_WORKER_BIND: 0.0.0.0
+      ALLSAFE_OPS_WEBHOOK_URL: ${ALLSAFE_OPS_WEBHOOK_URL:-}
+      ALLSAFE_OPS_WEBHOOK_IP: ${ALLSAFE_OPS_WEBHOOK_IP:-}
+      ALLSAFE_OPS_WEBHOOK_TOKEN: ${ALLSAFE_OPS_WEBHOOK_TOKEN:-}
+      ALLSAFE_OPS_WEBHOOK_HMAC: ${ALLSAFE_OPS_WEBHOOK_HMAC:-}
+    group_add: ["${ALLSAFE_OPS_DOCKER_GID:-0}"]
+    volumes:
+      - records:/data
+      - ${ALLSAFE_OPS_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+volumes:
+  records: {}

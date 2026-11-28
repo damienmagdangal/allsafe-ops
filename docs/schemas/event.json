@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "const": "allsafe-ops"
+    },
+    "event_type": {
+      "enum": [
+        "ticket.created",
+        "ticket.assigned",
+        "ticket.status_changed",
+        "ticket.escalated",
+        "ticket.validation_passed",
+        "ticket.validation_failed",
+        "ticket.closed",
+        "lab.provision_failed",
+        "lab.recovery_failed",
+        "documentation.draft_ready",
+        "assessment.completed",
+        "learning.milestone_completed",
+        "report.daily",
+        "report.weekly",
+        "system.automation_paused",
+        "system.automation_resumed",
+        "integration.test"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "event_type",
+    "occurred_at",
+    "event_id",
+    "correlation_id",
+    "data"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "ticket.created",
+              "ticket.assigned",
+              "ticket.status_changed",
+              "ticket.escalated",
+              "ticket.validation_passed",
+              "ticket.validation_failed",
+              "ticket.closed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "ticket_id": {
+                "pattern": "^(INC|SR|CHG)-\\d{4}-\\d{4,}$",
+                "title": "Ticket Id",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Title",
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4"
+                ],
+                "title": "Priority",
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "hostname": {
+                "pattern": "^allsafe-[a-z0-9-]+$",
+                "title": "Hostname",
+                "type": "string"
+              },
+              "service": {
+                "maxLength": 100,
+                "title": "Service",
+                "type": "string"
+              },
+              "status": {
+                "maxLength": 24,
+                "title": "Status",
+                "type": "string"
+              },
+              "assigned_team": {
+                "const": "Infrastructure Operations",
+                "title": "Assigned Team",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "title",
+              "priority",
+              "severity",
+              "hostname",
+              "service",
+              "status",
+              "assigned_team"
+            ],
+            "title": "TicketData",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "report.daily",
+              "report.weekly"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "tickets": {
+                "minimum": 0,
+                "title": "Tickets",
+                "type": "integer"
+              },
+              "assessments": {
+                "minimum": 0,
+                "title": "Assessments",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tickets",
+              "assessments"
+            ],
+            "title": "ReportData",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "lab.provision_failed",
+              "lab.recovery_failed",
+              "documentation.draft_ready",
+              "assessment.completed",
+              "learning.milestone_completed",
+              "system.automation_paused",
+              "system.automation_resumed",
+              "integration.test"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "reference": {
+                "pattern": "^[A-Za-z0-9_-]{1,80}$",
+                "title": "Reference",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference"
+            ],
+            "title": "ReferenceData",
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}
