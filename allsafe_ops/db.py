@@ -37,11 +37,13 @@ def migrate():
     try:
         db.execute("PRAGMA journal_mode=WAL")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 1 and db.execute("SELECT 1 FROM sqlite_master WHERE name='runs'").fetchone():
-            return
-        if version or db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+        if version not in (0,1,2) or (version and not db.execute("SELECT 1 FROM sqlite_master WHERE name='runs'").fetchone()):
             raise RuntimeError("Unrecognized database. Preserve a copy for migration.")
-        db.executescript("BEGIN IMMEDIATE;\n" + (ROOT/"migrations/001_core.sql").read_text() + "\nCOMMIT;")
+        if version == 0 and db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+            raise RuntimeError("Unrecognized database. Preserve a copy for migration.")
+        for path in sorted((ROOT/"migrations").glob("*.sql")):
+            if int(path.name.split("_")[0]) > version:
+                db.executescript("BEGIN IMMEDIATE;\n" + path.read_text() + "\nCOMMIT;")
     finally:
         db.close()
 

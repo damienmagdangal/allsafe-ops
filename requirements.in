@@ -3,3 +3,5 @@ uvicorn==0.52.1
 websockets==16.0
 docker==7.1.0
 tzdata==2026.6
+pillow==12.3.0
+cryptography==50.0.0

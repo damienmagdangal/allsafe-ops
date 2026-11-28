@@ -1,0 +1,454 @@
+{
+  "handoff-permissions": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v groupadd >/dev/null\ncommand -v useradd >/dev/null\ncommand -v setpriv >/dev/null\ncommand -v stat >/dev/null\ncommand -v install >/dev/null",
+    "prepare": "umask 022\ngroupadd allsafe-infra\nuseradd -M -g allsafe-infra -s /usr/sbin/nologin analyst01\ninstall -d -m 0750 -o root -g allsafe-infra /srv/allsafe/handoff\nprintf '%s\n' 'Shift ready: review the backup report.' > /srv/allsafe/handoff/shift.txt\nchown root:allsafe-infra /srv/allsafe/handoff/shift.txt\nchmod 0640 /srv/allsafe/handoff/shift.txt",
+    "fault": "chmod 0600 /srv/allsafe/handoff/shift.txt",
+    "symptom": "test -s /srv/allsafe/handoff/shift.txt && ! setpriv --reuid=analyst01 --regid=allsafe-infra --clear-groups test -r /srv/allsafe/handoff/shift.txt",
+    "rollback": "restore-checkpoint",
+    "root_cause": "The shift file lost its team read bit.",
+    "hints": [
+      "Which identity reads the file? Inspect the account and its groups.",
+      "Directory search permissions and file read permissions are separate requirements.",
+      "Compare the owner, group and access bits with the team policy."
+    ],
+    "checks": [
+      {
+        "label": "The assigned reader can read the original summary under the team policy.",
+        "competency": "File permissions",
+        "script": "p=/srv/allsafe/handoff/shift.txt\ntest ! -L \"$p\"\ntest -f \"$p\"\ntest \"$(stat -c '%U:%G:%a' \"$p\")\" = root:allsafe-infra:640\ntest \"$(setpriv --reuid=analyst01 --regid=allsafe-infra --clear-groups cat \"$p\")\" = 'Shift ready: review the backup report.'\n! setpriv --reuid=65534 --regid=65534 --clear-groups test -r \"$p\""
+      }
+    ]
+  },
+  "log-inventory": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v cmp >/dev/null\ncommand -v awk >/dev/null\ncommand -v sort >/dev/null",
+    "prepare": "umask 022\nmkdir -p /srv/allsafe/intake\ncat > /srv/allsafe/intake/shift.log <<'EOF'\n07:55 INFO allsafe-web-02 startup\n08:01 WARNING allsafe-files-01 latency\n08:04 WARNING allsafe-backup-01 queue\n08:05 WARNING allsafe-files-01 latency\nEOF",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Look at one record before choosing a field.",
+      "A pipeline can select records, print a field, sort and remove duplicates."
+    ],
+    "checks": [
+      {
+        "label": "The saved inventory matches the warning records.",
+        "competency": "Linux essential commands",
+        "script": "cd /srv/allsafe/intake\nprintf '%s\n' allsafe-backup-01 allsafe-files-01 | cmp - warning-hosts.txt"
+      }
+    ]
+  },
+  "access-request": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v getent >/dev/null\ncommand -v useradd >/dev/null\ncommand -v groupadd >/dev/null\ncommand -v stat >/dev/null",
+    "prepare": "umask 022\ninstall -d -m 0700 /srv/allsafe/queue",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Check existing identities before creating accounts.",
+      "A set-group-ID directory makes new entries inherit its group."
+    ],
+    "checks": [
+      {
+        "label": "The account has the requested home and login shell.",
+        "competency": "User management",
+        "script": "getent passwd operator01 | awk -F: '$3>=1000 && $6==\"/home/operator01\" && $7==\"/bin/bash\"{ok=1} END{exit !ok}'; test -d /home/operator01"
+      },
+      {
+        "label": "The operator belongs to the backup team.",
+        "competency": "Group management",
+        "script": "id -nG operator01 | tr ' ' '\n' | grep -Fx allsafe-backup"
+      },
+      {
+        "label": "The team queue has the requested ownership and inheritance.",
+        "competency": "File ownership",
+        "script": "test ! -L /srv/allsafe/queue && test \"$(stat -c '%U:%G:%a' /srv/allsafe/queue)\" = operator01:allsafe-backup:2770"
+      }
+    ]
+  },
+  "receipt-package": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v dpkg-deb >/dev/null\ncommand -v dpkg-query >/dev/null\ncommand -v dpkg >/dev/null",
+    "prepare": "umask 022\nmkdir -p /srv/allsafe/packages /tmp/as-deb/DEBIAN /tmp/as-deb/usr/share/allsafe\nprintf 'Package: allsafe-receipt\nVersion: 1.0\nArchitecture: all\nMaintainer: Allsafe Ops <training@allsafe.test>\nDescription: Offline training receipt\n' > /tmp/as-deb/DEBIAN/control\nprintf 'Validated workstation\n' > /tmp/as-deb/usr/share/allsafe/receipt.txt\ndpkg-deb --build /tmp/as-deb /srv/allsafe/packages/allsafe-receipt.deb",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Use the native distribution package tooling.",
+      "The package database tracks both installation status and version."
+    ],
+    "checks": [
+      {
+        "label": "The requested package version and receipt are installed.",
+        "competency": "Package management",
+        "script": "test \"$(dpkg-query -W -f='${Status} ${Version}' allsafe-receipt)\" = 'install ok installed 1.0'\ntest \"$(cat /usr/share/allsafe/receipt.txt)\" = 'Validated workstation'"
+      }
+    ]
+  },
+  "restore-runbook": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v setpriv >/dev/null\ncommand -v timeout >/dev/null\ncommand -v tar >/dev/null\ncommand -v cmp >/dev/null\ncommand -v mktemp >/dev/null",
+    "prepare": "umask 022\nmkdir -p /srv/allsafe/recovery /tmp/as-finance/finance\nprintf 'Approved\n' > '/tmp/as-finance/finance/shift handoff.txt'\nprintf '320\n' > /tmp/as-finance/finance/count.txt\ntar -czf /srv/allsafe/recovery/snapshot.tgz -C /tmp/as-finance finance\nrm -r /tmp/as-finance",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Check the archive member names and destination before restoring.",
+      "Quote file arguments. Confirm integrity from a second working directory."
+    ],
+    "checks": [
+      {
+        "label": "Both restored records match the original contents.",
+        "competency": "Backup and restore",
+        "script": "d=/srv/allsafe/recovery/restored/finance\nprintf 'Approved\n' | cmp - \"$d/shift handoff.txt\"\nprintf '320\n' | cmp - \"$d/count.txt\""
+      },
+      {
+        "label": "The Bash script restores an independent archive to a new path.",
+        "competency": "Bash scripting",
+        "script": "test -r /usr/local/bin/restore-handoff\nd=$(mktemp -d)\ntrap 'rm -rf \"$d\"' EXIT\nchmod 0755 \"$d\"\nmkdir \"$d/input\" \"$d/second location\"\nprintf 'Quarterly %s\n' \"$(basename \"$d\")\" > \"$d/input/check sum.txt\"\ntar -czf \"$d/holdout archive.tgz\" -C \"$d/input\" .\nchown nobody:nogroup \"$d/second location\"\nsetpriv --no-new-privs --reuid=nobody --regid=nogroup --clear-groups timeout -k 1 5 /bin/bash /usr/local/bin/restore-handoff \"$d/holdout archive.tgz\" \"$d/second location\"\ncmp \"$d/input/check sum.txt\" \"$d/second location/check sum.txt\""
+      }
+    ]
+  },
+  "volume-pressure": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v gzip >/dev/null\ncommand -v sha256sum >/dev/null\ncommand -v du >/dev/null\ncommand -v awk >/dev/null\ncommand -v cmp >/dev/null",
+    "prepare": "umask 022\nmkdir -p /srv/allsafe/spool\ncd /srv/allsafe/spool\nprintf 'job-451 ready\n' > current.job",
+    "fault": "cd /srv/allsafe/spool\nawk 'BEGIN{for(i=1;i<=524288;i++) print \"queue wait: worker pending\"}' > trace.log\nsha256sum trace.log | cut -d' ' -f1 > /var/tmp/allsafe-trace.sha256",
+    "symptom": "test \"$(du -sk /srv/allsafe/spool | cut -f1)\" -gt 2048",
+    "rollback": "restore-checkpoint",
+    "root_cause": "The spool holds a repetitive uncompressed trace.",
+    "hints": [
+      "Use the tools that report per-directory and per-file usage.",
+      "Logs compress well when entries repeat. Verify the archive before releasing space."
+    ],
+    "checks": [
+      {
+        "label": "The spool is within budget and the pending job remains intact.",
+        "competency": "Disk troubleshooting",
+        "script": "cd /srv/allsafe/spool\ntest \"$(du -sk . | cut -f1)\" -le 2048\nprintf 'job-451 ready\n' | cmp - current.job"
+      },
+      {
+        "label": "The compressed diagnostic trace preserves every original byte.",
+        "competency": "Log management",
+        "script": "cd /srv/allsafe/spool\ntest ! -e trace.log\ngzip -t trace.log.gz\ntest \"$(gzip -dc trace.log.gz | sha256sum | cut -d' ' -f1)\" = \"$(cat /var/tmp/allsafe-trace.sha256)\""
+      },
+      {
+        "label": "The incident handoff contains impact, diagnosis, action and a measured verification.",
+        "competency": "Incident management",
+        "script": "cd /srv/allsafe/spool\nfor field in Impact Diagnosis Action Verification; do grep -Eq \"^$field=.{10,}$\" incident.txt; done\ngrep -Eq '^Verification=.*[[:digit:]].*(KiB|MiB|bytes)' incident.txt\ntest \"$(du -sk . | cut -f1)\" -le 2048"
+      }
+    ]
+  },
+  "free-shell": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v install >/dev/null",
+    "prepare": "umask 022\ninstall -d /srv/allsafe/practice",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [],
+    "checks": []
+  },
+  "worker-pressure": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v ps >/dev/null\ncommand -v awk >/dev/null\ncommand -v bash >/dev/null\ncommand -v nice >/dev/null",
+    "prepare": "umask 022\nd=/srv/allsafe/telemetry\nmkdir -p \"$d\"\nsleep 86400 >/dev/null 2>&1 </dev/null &\necho $! > \"$d/scheduler.pid\"\ncat > \"$d/retired-cpu\" <<'EOF'\n#!/bin/bash\nfor ((i=0; i<200000; i++)); do :; done\nwhile :; do sleep 3; for ((i=0; i<10000; i++)); do :; done; done\nEOF\ncat > \"$d/retired-cache\" <<'EOF'\n#!/bin/bash\nprintf -v buffer '%8388608s' 'x'\nwhile :; do sleep 60; done\nEOF\nchmod 0755 \"$d\"/retired-*",
+    "fault": "d=/srv/allsafe/telemetry\nnice -n 15 /bin/bash \"$d/retired-cpu\" >/dev/null 2>&1 </dev/null &\necho $! > \"$d/cpu.pid\"\n/bin/bash \"$d/retired-cache\" >/dev/null 2>&1 </dev/null &\necho $! > \"$d/cache.pid\"\nsleep 1\nfor job in cpu cache; do\n p=$(cat \"$d/$job.pid\"); t=$(awk '{print $14+$15}' /proc/\"$p\"/stat); r=$(awk '$1==\"VmRSS:\"{print $2}' /proc/\"$p\"/status)\n printf '%s\t%s\t%s\t%s\n' \"$job\" \"$p\" \"$t\" \"$r\"\ndone > \"$d/start.tsv\"",
+    "symptom": "d=/srv/allsafe/telemetry\nawk '$1==\"cpu\" && $3>0{a=1} $1==\"cache\" && $4>8000{b=1} END{exit !(a && b)}' \"$d/start.tsv\"",
+    "rollback": "restore-checkpoint",
+    "root_cause": "Retired CPU and cache workers continued running beside the primary scheduler.",
+    "hints": [
+      "Compare each process command line and CPU time.",
+      "Read resident memory from VmRSS in /proc/<pid>/status. Linux reports user and kernel CPU ticks separately."
+    ],
+    "checks": [
+      {
+        "label": "The primary scheduler remains active while both retired processes have stopped.",
+        "competency": "Process management",
+        "script": "d=/srv/allsafe/telemetry\ntest \"$(cat /proc/$(cat \"$d/scheduler.pid\")/comm)\" = sleep\nfor f in cpu cache; do p=$(cat \"$d/$f.pid\"); test ! -r /proc/\"$p\"/stat || test \"$(awk '{print $3}' /proc/\"$p\"/stat)\" = Z; done"
+      },
+      {
+        "label": "The saved CPU measurement identifies the retired measurable CPU workload.",
+        "competency": "CPU troubleshooting",
+        "script": "d=/srv/allsafe/telemetry\nawk 'NR==FNR && $1==\"cpu\"{id=$2;t=$3;next} NR!=FNR && $1==id && $2==t && t>0{ok=1} END{exit !ok}' \"$d/start.tsv\" \"$d/observed.tsv\"\np=$(cat \"$d/cpu.pid\"); test ! -r /proc/\"$p\"/stat || test \"$(awk '{print $3}' /proc/\"$p\"/stat)\" = Z"
+      },
+      {
+        "label": "The saved memory measurement identifies the retired resident cache.",
+        "competency": "Memory troubleshooting",
+        "script": "d=/srv/allsafe/telemetry\nawk 'NR==FNR && $1==\"cache\"{id=$2;r=$4;next} NR!=FNR && $1==id && $2==r && r>8000{ok=1} END{exit !ok}' \"$d/start.tsv\" \"$d/observed.tsv\"\np=$(cat \"$d/cache.pid\"); test ! -r /proc/\"$p\"/stat || test \"$(awk '{print $3}' /proc/\"$p\"/stat)\" = Z"
+      },
+      {
+        "label": "The two saved samples match the live startup observations.",
+        "competency": "Resource monitoring",
+        "script": "d=/srv/allsafe/telemetry\nawk 'NR==FNR{if($1==\"cpu\"){a=$2;b=$3} if($1==\"cache\"){c=$2;e=$4};next} FNR==1 && $1==a && $2==b{first=1} FNR==2 && $1==c && $2==e{second=1} END{exit !(first && second && FNR==2)}' \"$d/start.tsv\" \"$d/observed.tsv\""
+      }
+    ]
+  },
+  "team-acl": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ncase \"$ID:$VERSION_ID\" in ubuntu:24.04|rocky:9|rocky:9.*) ;; *) exit 1 ;; esac\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v getfacl >/dev/null\ncommand -v setfacl >/dev/null\ncommand -v setpriv >/dev/null\ncommand -v groupadd >/dev/null\ncommand -v useradd >/dev/null",
+    "prepare": "umask 022\ngroupadd allsafe-finance\nuseradd -U -M -s /usr/sbin/nologin reviewer01\ninstall -d -m 0755 /srv/allsafe/ledger\np=/srv/allsafe/ledger/month.txt\nprintf 'Finance month 04\n' > \"$p\"\nchown root:allsafe-finance \"$p\"\nchmod 0640 \"$p\"\nsetfacl -b \"$p\"",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Inspect both the named ACL entry and the ACL mask.",
+      "Verify the effective permission using the reviewer account."
+    ],
+    "checks": [
+      {
+        "label": "A named ACL grants effective read-only access without broadening other access.",
+        "competency": "Access control lists",
+        "script": "p=/srv/allsafe/ledger/month.txt\ngetfacl -cp \"$p\" | grep -Fx 'user:reviewer01:r--'\ntest \"$(stat -c '%U:%G' \"$p\")\" = root:allsafe-finance\nsetpriv --reuid=reviewer01 --regid=reviewer01 --clear-groups test -r \"$p\"\nif setpriv --reuid=reviewer01 --regid=reviewer01 --clear-groups test -w \"$p\"; then exit 1; fi\n! setpriv --reuid=65534 --regid=65534 --clear-groups test -r \"$p\""
+      }
+    ]
+  },
+  "signed-repository": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v gpg >/dev/null\ncommand -v gpgv >/dev/null\ncommand -v gpgconf >/dev/null\ncommand -v apt-ftparchive >/dev/null\ncommand -v apt-cache >/dev/null\ncommand -v dpkg-deb >/dev/null",
+    "prepare": "umask 022\nd=/srv/allsafe/apt-repo\nmkdir -p \"$d\" /tmp/as-ledger/DEBIAN\nprintf 'Package: allsafe-ledger\nVersion: 1.0\nArchitecture: all\nMaintainer: Allsafe Ops <training@allsafe.test>\nDescription: Offline lab marker\n' > /tmp/as-ledger/DEBIAN/control\ndpkg-deb --build /tmp/as-ledger \"$d/allsafe-ledger.deb\"\ncd \"$d\"\napt-ftparchive packages . > Packages\napt-ftparchive release . > /tmp/as-Release\nmv /tmp/as-Release Release\nkeydir=$(mktemp -d)\nexport GNUPGHOME=\"$keydir\"\ntrap 'gpgconf --kill all; rm -rf \"$keydir\"' EXIT\ngpg --batch --passphrase '' --quick-gen-key 'Training Mirror <apt@allsafe.test>' ed25519 sign 1d\ngpg --batch --export > /usr/share/keyrings/allsafe-training.gpg\ngpg --batch --clearsign -o InRelease Release\nchmod 0644 /usr/share/keyrings/allsafe-training.gpg",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Inspect the Release and InRelease files.",
+      "A flat repository uses a path suite and no Components entry."
+    ],
+    "checks": [
+      {
+        "label": "APT resolves the approved package from a signature-verified local source.",
+        "competency": "Repository configuration",
+        "script": "p=/etc/apt/sources.list.d/allsafe.sources\ngrep -Eiq '^Signed-By:[[:space:]]*/usr/share/keyrings/allsafe-training.gpg[[:space:]]*$' \"$p\"\nif grep -Eiq '^(Trusted|Allow-Insecure|Allow-Weak|Allow-Downgrade-To-Insecure):[[:space:]]*(yes|true|1)' \"$p\"; then exit 1; fi\ngpgv --keyring /usr/share/keyrings/allsafe-training.gpg /srv/allsafe/apt-repo/InRelease\napt-cache -o Dir::Etc::sourcelist=\"$p\" -o Dir::Etc::sourceparts=- policy allsafe-ledger | grep -F 'file:/srv/allsafe/apt-repo'\napt-cache -o Dir::Etc::sourcelist=\"$p\" -o Dir::Etc::sourceparts=- policy allsafe-ledger | grep -F 'Candidate: 1.0'"
+      }
+    ]
+  },
+  "scheduled-heartbeat": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v crontab >/dev/null\ncommand -v systemctl >/dev/null",
+    "prepare": "umask 022\nsystemctl start cron",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Check the scheduler daemons and unit definitions.",
+      "Cron treats percent signs specially. A small executable script can simplify the job."
+    ],
+    "checks": [
+      {
+        "label": "A configured cron job has produced a recent numeric heartbeat.",
+        "competency": "Cron",
+        "script": "{ crontab -l 2>/dev/null || :; cat /etc/crontab /etc/cron.d/* 2>/dev/null || :; } | grep -Ev '^[[:space:]]*(#|$)' | grep -E 'allsafe-cron|allsafe.*heartbeat'\nsystemctl is-active --quiet cron\nt=$(tail -n1 /var/tmp/allsafe-cron); now=$(date +%s); test \"$t\" -le \"$now\" && test \"$t\" -ge \"$((now-150))\""
+      },
+      {
+        "label": "An enabled, active timer has triggered its service and produced a recent marker.",
+        "competency": "systemd timers",
+        "script": "systemctl is-enabled --quiet allsafe-heartbeat.timer\nsystemctl is-active --quiet allsafe-heartbeat.timer\ntest \"$(systemctl show allsafe-heartbeat.timer -p Unit --value)\" = allsafe-heartbeat.service\ntest \"$(systemctl show allsafe-heartbeat.timer -p LastTriggerUSecMonotonic --value)\" -gt 0\nt=$(tail -n1 /var/tmp/allsafe-timer); now=$(date +%s); test \"$t\" -ge \"$((now-150))\" && test \"$t\" -le \"$now\""
+      }
+    ]
+  },
+  "web-health": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v nginx >/dev/null\ncommand -v curl >/dev/null\ncommand -v ss >/dev/null\ncommand -v systemctl >/dev/null\ncommand -v journalctl >/dev/null\ncommand -v cmp >/dev/null",
+    "prepare": "umask 022\ncp /etc/nginx/nginx.conf /var/tmp/allsafe-nginx-original.conf\ncat > /etc/nginx/nginx.conf <<'EOF'\nevents {}\nhttp {\n  server {\n    listen 127.0.0.1:8080;\n    location = /health { default_type text/plain; return 200 \"ready\n\"; }\n  }\n}\nEOF\nnginx -t\nsystemctl restart nginx\ncurl -fsS --max-time 3 http://127.0.0.1:8080/health | grep -Fx ready",
+    "fault": "printf 'ready\n' > /var/tmp/allsafe-health.expected\nprintf '\nallsafe_invalid_directive;\n' >> /etc/nginx/nginx.conf\nsystemctl stop nginx\nsystemctl start nginx && exit 1\nexit 0",
+    "symptom": "! systemctl is-active --quiet nginx && ! curl -fsS --max-time 2 http://127.0.0.1:8080/health && ! nginx -t",
+    "rollback": "restore-checkpoint",
+    "root_cause": "The web server configuration contains an unrecognized directive.",
+    "hints": [
+      "Inspect the service state and unit journal before changing files.",
+      "Use the web server configuration test to locate the first reported error.",
+      "Check the requested port, address and response after restarting the unit."
+    ],
+    "checks": [
+      {
+        "label": "The web service is active and remains enabled at boot.",
+        "competency": "Service management",
+        "script": "systemctl is-active --quiet nginx && systemctl is-enabled --quiet nginx"
+      },
+      {
+        "label": "The unit reports a successful main service process.",
+        "competency": "systemd",
+        "script": "test \"$(systemctl show nginx -p SubState --value)\" = running && test \"$(systemctl show nginx -p MainPID --value)\" -gt 1"
+      },
+      {
+        "label": "The health endpoint is reachable only on the assigned loopback listener.",
+        "competency": "Network services",
+        "script": "ss -H -lnt 'sport = :8080' | awk '$4==\"127.0.0.1:8080\"{ok=1;next} {bad=1} END{exit !(ok && !bad)}'\ncurl -fsS --max-time 3 http://127.0.0.1:8080/health | cmp - /var/tmp/allsafe-health.expected"
+      },
+      {
+        "label": "Nginx passes its native configuration check and serves the requested content.",
+        "competency": "Nginx or Apache",
+        "script": "nginx -t && test \"$(curl -fsS --max-time 3 http://127.0.0.1:8080/health)\" = ready"
+      }
+    ]
+  },
+  "journal-rotation": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v journalctl >/dev/null\ncommand -v systemd-cat >/dev/null\ncommand -v logrotate >/dev/null\ncommand -v gzip >/dev/null",
+    "prepare": "umask 022\nd=/srv/allsafe/logs; install -d -m 0755 \"$d\"\ntoken=$(cat /proc/sys/kernel/random/uuid)\nfor b in 'first ok' \"$token failed\" 'last ok'; do printf 'batch %s\n' \"$b\"; done > \"$d/reconcile.log\"\nchmod 0640 \"$d/reconcile.log\"\nsystemd-cat -t allsafe-reconcile cat \"$d/reconcile.log\"\njournalctl --sync\nsha256sum \"$d/reconcile.log\" | cut -d' ' -f1 > /var/tmp/allsafe-log.hash",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "journalctl can filter by a syslog identifier.",
+      "Inspect the first rotated archive and the mode on the newly created active log."
+    ],
+    "checks": [
+      {
+        "label": "The analyst identified the failed batch in the live journal.",
+        "competency": "journald",
+        "script": "expected=$(journalctl -b -t allsafe-reconcile -o cat | awk '$1==\"batch\" && $3==\"failed\"{print $2}' | tail -n1)\ntest -n \"$expected\" && test \"$expected\" = \"$(cat /srv/allsafe/logs/failed-batch.txt)\""
+      },
+      {
+        "label": "An active policy retains three compressed logs and the first rotation is intact.",
+        "competency": "logrotate",
+        "script": "logrotate -d /etc/logrotate.d/allsafe-reconcile 2>&1 | grep -F '3 rotations'\nd=/srv/allsafe/logs\ntest \"$(stat -c '%U:%G:%a' \"$d/reconcile.log\")\" = root:root:640\nfor f in \"$d\"/reconcile.log*.gz; do gzip -t \"$f\" && test \"$(gzip -dc \"$f\" | sha256sum | cut -d' ' -f1)\" = \"$(cat /var/tmp/allsafe-log.hash)\" && exit 0; done\nexit 1"
+      }
+    ]
+  },
+  "isolated-network": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v ip >/dev/null\ncommand -v ping >/dev/null\ncommand -v dig >/dev/null\ncommand -v udhcpc >/dev/null\ncommand -v dnsmasq >/dev/null\ncommand -v timeout >/dev/null",
+    "prepare": "umask 022\nip netns add as-office\nip netns add as-services\nip link add office0 type veth peer name svc0\nip link set office0 netns as-office\nip link set svc0 netns as-services\nfor ns in as-office as-services; do ip -n \"$ns\" link set lo up; done\nip -n as-office link set office0 up\nip -n as-services link set svc0 up\nip -n as-services addr add 198.51.100.7/32 dev lo",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Inspect links and addresses in each namespace independently.",
+      "A DHCP lease contains several independent options. Inspect router and DNS options.",
+      "Query the server by address from the client before investigating name resolution."
+    ],
+    "checks": [
+      {
+        "label": "Both endpoints have valid addresses on the assigned training prefix.",
+        "competency": "TCP/IP fundamentals",
+        "script": "ip -n as-services -o -4 addr show dev svc0 | grep -F '192.0.2.1/24'\nip -n as-office -o -4 addr show dev office0 | grep -E 'inet 192\\.0\\.2\\.2[0-9]/24'"
+      },
+      {
+        "label": "A fresh client exchange receives a valid lease, router and DNS option.",
+        "competency": "DHCP fundamentals",
+        "script": "d=$(mktemp -d)\ntrap 'rm -rf \"$d\"' EXIT\ncat > \"$d/capture\" <<EOF\n#!/bin/sh\nif [ \"\\$1\" = bound ]; then\n  printf '%s %s %s\n' \"\\$ip\" \"\\$router\" \"\\$dns\" > \"$d/result\"\nfi\nEOF\nchmod 0755 \"$d/capture\"\nip netns exec as-office timeout 12 udhcpc -n -q -t 2 -T 3 -i office0 -p \"$d/pid\" -s \"$d/capture\"\ngrep -Ex '192\\.0\\.2\\.2[0-9] 192\\.0\\.2\\.1 192\\.0\\.2\\.1' \"$d/result\""
+      },
+      {
+        "label": "Route lookup uses the service gateway for the ledger address.",
+        "competency": "Routing",
+        "script": "ip -n as-office route get 198.51.100.7 | grep -F 'via 192.0.2.1 dev office0'"
+      },
+      {
+        "label": "The assigned resolver returns the exact ledger address.",
+        "competency": "DNS troubleshooting",
+        "script": "test \"$(ip netns exec as-office dig +time=2 +tries=1 +short @192.0.2.1 ledger.allsafe.test A)\" = 198.51.100.7"
+      },
+      {
+        "label": "The office client can reach both the next hop and the off-subnet ledger.",
+        "competency": "Network troubleshooting",
+        "script": "ip netns exec as-office ping -c1 -W2 192.0.2.1\nip netns exec as-office ping -c1 -W2 198.51.100.7"
+      }
+    ]
+  },
+  "maintenance-access": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v ip >/dev/null\ncommand -v sshd >/dev/null\ncommand -v ssh-keygen >/dev/null\ncommand -v ssh-keyscan >/dev/null\ncommand -v nft >/dev/null\ncommand -v nc >/dev/null",
+    "prepare": "umask 022\nip netns add as-maint\nip netns add as-analyst\nip link add as-m0 type veth peer name as-a0\nip link set as-m0 netns as-maint\nip link set as-a0 netns as-analyst\nfor ns in as-maint as-analyst; do ip -n \"$ns\" link set lo up; done\nip -n as-maint addr add 192.0.2.1/24 dev as-m0\nip -n as-analyst addr add 192.0.2.30/24 dev as-a0\nip -n as-analyst addr add 192.0.2.31/24 dev as-a0\nip -n as-maint link set as-m0 up\nip -n as-analyst link set as-a0 up\nd=/srv/allsafe/maintenance\ninstall -d -m 0755 \"$d\" /run/sshd\nssh-keygen -q -t ed25519 -N '' -f \"$d/host\"\nprintf 'ListenAddress 192.0.2.1\nPort 2222\nHostKey %s/host\nPidFile /run/allsafe-maint.pid\n' \"$d\" > \"$d/sshd_config\"",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Inspect effective settings with the dedicated configuration path.",
+      "Use the installed client tools to bind each test to the intended source address."
+    ],
+    "checks": [
+      {
+        "label": "The isolated listener presents its assigned Ed25519 host key.",
+        "competency": "SSH administration",
+        "script": "actual=$(ip netns exec as-analyst ssh-keyscan -t ed25519 -T 3 -p 2222 192.0.2.1 2>/dev/null | awk '{print $2,$3}')\nexpected=$(awk '{print $1,$2}' /srv/allsafe/maintenance/host.pub)\ntest -n \"$actual\" && test \"$actual\" = \"$expected\""
+      },
+      {
+        "label": "Effective maintenance SSH policy enforces key-only access and disabled forwarding.",
+        "competency": "Security hardening",
+        "script": "policy=$(ip netns exec as-maint /usr/sbin/sshd -T -f /srv/allsafe/maintenance/sshd_config)\nfor line in 'permitrootlogin no' 'passwordauthentication no' 'kbdinteractiveauthentication no' 'pubkeyauthentication yes' 'disableforwarding yes'; do printf '%s\n' \"$policy\" | grep -Fx \"$line\"; done\np=$(cat /run/allsafe-maint.pid); kill -0 \"$p\"\nip netns pids as-maint | grep -Fx \"$p\""
+      },
+      {
+        "label": "A scoped firewall allows the assigned analyst address and denies the alternate address.",
+        "competency": "Firewall administration",
+        "script": "ip netns exec as-maint nft list ruleset | grep -Eq 'hook input'\nip netns exec as-analyst nc -z -w2 -s 192.0.2.30 192.0.2.1 2222\n! ip netns exec as-analyst nc -z -w2 -s 192.0.2.31 192.0.2.1 2222"
+      }
+    ]
+  },
+  "archive-volume": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v losetup >/dev/null\ncommand -v sfdisk >/dev/null\ncommand -v udevadm >/dev/null\ncommand -v pvcreate >/dev/null\ncommand -v vgcreate >/dev/null\ncommand -v lvcreate >/dev/null\ncommand -v lsblk >/dev/null\ncommand -v lvs >/dev/null\ncommand -v pvs >/dev/null\ncommand -v mkfs.ext4 >/dev/null\ncommand -v blkid >/dev/null\ncommand -v findmnt >/dev/null\ncommand -v blockdev >/dev/null",
+    "prepare": "umask 022\nd=/srv/allsafe/storage\ninstall -d -m 0755 \"$d\"\ntest ! -e \"$d/archive.img\"\nif vgs as_archive >/dev/null 2>&1; then exit 1; fi\ntruncate -s 128M \"$d/archive.img\"\ndev=$(losetup --find --show --partscan \"$d/archive.img\")\nprintf '%s\n' \"$dev\" > \"$d/device\"",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Verify the loop mapping with losetup before selecting a target.",
+      "A partition, physical volume, volume group, logical volume and filesystem each have separate state.",
+      "Use exact mount-point lookups when checking persistence."
+    ],
+    "checks": [
+      {
+        "label": "The approved backing image has a GPT and its first partition is Linux LVM.",
+        "competency": "Disk and partition management",
+        "script": "dev=$(cat /srv/allsafe/storage/device)\ntest \"$(losetup -ln -O BACK-FILE \"$dev\")\" = /srv/allsafe/storage/archive.img\ntest \"$(lsblk -dnro PTTYPE \"$dev\")\" = gpt\ntest \"$(lsblk -dnro PARTTYPE \"${dev}p1\" | tr 'A-Z' 'a-z')\" = e6d6d379-f507-44c2-a23c-238f2a3df928"
+      },
+      {
+        "label": "The requested logical volume spans only the approved training partition and meets the size requirement.",
+        "competency": "LVM",
+        "script": "dev=$(cat /srv/allsafe/storage/device)\ntest \"$(pvs --noheadings -o pv_name -S vg_name=as_archive | xargs)\" = \"${dev}p1\"\ntest \"$(lvs --noheadings -o lv_name as_archive/records | xargs)\" = records\ntest \"$(blockdev --getsize64 /dev/as_archive/records)\" -ge 33554432"
+      },
+      {
+        "label": "The archive is a labeled ext4 filesystem with the commissioning receipt.",
+        "competency": "File system management",
+        "script": "lv=/dev/as_archive/records\ntest \"$(blkid -s TYPE -o value \"$lv\")\" = ext4\ntest \"$(blkid -s LABEL -o value \"$lv\")\" = AS_ARCHIVE\ntest \"$(findmnt -nr -M /srv/allsafe/archive -o UUID)\" = \"$(blkid -s UUID -o value \"$lv\")\"\nprintf 'Archive commissioned\n' | cmp - /srv/allsafe/archive/receipt"
+      },
+      {
+        "label": "The live mount and UUID-based nofail fstab entry identify the same filesystem.",
+        "competency": "Mount points and fstab",
+        "script": "uuid=$(blkid -s UUID -o value /dev/as_archive/records)\ntest -n \"$uuid\"\ntest \"$(findmnt -nr -M /srv/allsafe/archive -o UUID)\" = \"$uuid\"\nawk -v u=\"UUID=$uuid\" '$1==u && $2==\"/srv/allsafe/archive\" && $3==\"ext4\" && \",\"$4\",\" ~ /,nofail,/{ok=1} END{exit !ok}' /etc/fstab"
+      }
+    ]
+  },
+  "container-inventory": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ntest \"$(cat /proc/1/comm)\" = systemd\ncommand -v docker >/dev/null",
+    "prepare": "umask 022\ntest -z \"${DOCKER_HOST:-}\"\ntest -S /var/run/docker.sock\ndocker image inspect ubuntu:24.04 >/dev/null\n! docker inspect allsafe-inventory >/dev/null 2>&1",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Inspect HostConfig and State separately.",
+      "Check the command available in the cached image before creating the container."
+    ],
+    "checks": [
+      {
+        "label": "A running local inventory container satisfies the isolation and resource policy.",
+        "competency": "Docker fundamentals",
+        "script": "name=allsafe-inventory\ntest \"$(docker inspect -f '{{.State.Running}} {{.HostConfig.NetworkMode}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.Privileged}}' \"$name\")\" = 'true none true false'\ntest \"$(docker inspect -f '{{index .Config.Labels \"allsafe.purpose\"}}' \"$name\")\" = inventory\ntest \"$(docker inspect -f '{{len .Mounts}}' \"$name\")\" = 0\ntest \"$(docker inspect -f '{{range .HostConfig.CapDrop}}{{println .}}{{end}}' \"$name\" | tr 'a-z' 'A-Z')\" = ALL\ntest \"$(docker inspect -f '{{len .HostConfig.CapAdd}}' \"$name\")\" = 0\nm=$(docker inspect -f '{{.HostConfig.Memory}}' \"$name\"); test \"$m\" -gt 0; test \"$m\" -le 134217728\np=$(docker inspect -f '{{.HostConfig.PidsLimit}}' \"$name\"); test \"$p\" -gt 0; test \"$p\" -le 64\ntest \"$(docker inspect -f '{{.Image}}' \"$name\")\" = \"$(docker image inspect -f '{{.Id}}' ubuntu:24.04)\"\ndocker exec \"$name\" test -r /etc/os-release"
+      }
+    ]
+  },
+  "dispatch-change": {
+    "preflight": "test \"$(id -u)\" = 0\n. /etc/os-release\ntest \"$ID:$VERSION_ID\" = ubuntu:24.04\ncommand -v sha256sum >/dev/null\ncommand -v awk >/dev/null\ncommand -v sort >/dev/null",
+    "prepare": "umask 022\nd=/srv/allsafe/dispatch; mkdir -p \"$d\"\nprintf 'Queue=nightly\nOwner=Infrastructure\nDispatchWindow=15\n' > \"$d/dispatcher.conf\"\nsha256sum \"$d/dispatcher.conf\" | cut -d' ' -f1 > /var/tmp/allsafe-dispatch-before",
+    "fault": ":",
+    "symptom": ":",
+    "rollback": "restore-checkpoint",
+    "root_cause": "No injected failure. A requested end state is missing.",
+    "hints": [
+      "Capture the before-state checksum and backup first.",
+      "A second analyst should be able to identify both files and verify the restored bytes."
+    ],
+    "checks": [
+      {
+        "label": "The original configuration is recoverable and the live settings match the approved change.",
+        "competency": "Change management",
+        "script": "cd /srv/allsafe/dispatch\ntest \"$(sha256sum previous.conf | cut -d' ' -f1)\" = \"$(cat /var/tmp/allsafe-dispatch-before)\"\ntest \"$(sort dispatcher.conf)\" = \"$(printf '%s\n' 'DispatchWindow=30' 'Owner=Infrastructure' 'Queue=nightly')\""
+      },
+      {
+        "label": "The change record identifies both measured versions and an actionable rollback.",
+        "competency": "Technical documentation",
+        "script": "cd /srv/allsafe/dispatch\nbefore=$(sha256sum previous.conf | cut -d' ' -f1)\nafter=$(sha256sum dispatcher.conf | cut -d' ' -f1)\nawk -v before=\"$before\" -v after=\"$after\" '\n/^## /{section=substr($0,4); next}\nlength($0)>=12{content[section]=content[section]\" \"$0}\nEND{exit !(length(content[\"Reason\"]) && length(content[\"Implementation\"]) && index(content[\"Precheck\"],before) && index(content[\"Postcheck\"],after) && index(content[\"Rollback\"],\"previous.conf\") && index(content[\"Rollback\"],\"dispatcher.conf\"))}\n' change.md\ntest \"$before\" != \"$after\""
+      }
+    ]
+  }
+}

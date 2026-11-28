@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#101922">
+  <title>ALLSAFE OPS · Infrastructure Operations</title>
+  <link rel="stylesheet" href="/assets/theme.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <aside id="sidebar" aria-label="Workspace sidebar">
+    <a href="#dashboard" class="brand" aria-label="Allsafe Ops home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M20 2 38 34h-8.4L20 16.7 10.4 34H2z"/>
+        <path fill="currentColor" d="m20 23.1 6.2 10.8H13.8z"/>
+      </svg>
+      <span class="brand-words"><strong>ALLSAFE <span>OPS</span></strong><small>Infrastructure Operations</small></span>
+    </a>
+    <nav id="navigation" aria-label="Main navigation"></nav>
+    <footer class="sidebar-footer">
+      <div class="identity-chip">
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.1"/><path d="M5.7 19c.5-3.5 2.8-5.1 6.3-5.1s5.8 1.6 6.3 5.1"/></svg>
+        </span>
+        <span id="identity"></span>
+      </div>
+      <button id="logout" type="button" class="icon-button" aria-label="Sign out" title="Sign out">
+        <svg viewBox="0 0 24 24" height="19" width="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4m5-13 5 5-5 5m5-5H8"/></svg>
+      </button>
+    </footer>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button id="menu" class="icon-button" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" height="22" width="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="breadcrumbs"><span class="org">Allsafe Cybersecurity</span><span class="crumb-slash" aria-hidden="true">/</span><span id="breadcrumb">Operations Center</span></div>
+    </header>
+    <main id="app" tabindex="-1" aria-label="Workspace">
+      <noscript>Enable JavaScript to use Allsafe Ops.</noscript>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

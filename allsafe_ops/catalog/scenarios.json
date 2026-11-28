@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "handoff-permissions",
+    "version": "1.0.0",
+    "title": "Restore the shift handoff",
+    "description": "The overnight handoff reader cannot open the shift summary on the file server. Restore access for the assigned account and preserve the team access policy.",
+    "mode": "Incident troubleshooting",
+    "difficulty": "Beginner",
+    "competencies": [
+      "File permissions"
+    ],
+    "prerequisites": [],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-files-01",
+      "service": "Shift handoff"
+    },
+    "initial_state": "A synthetic shift summary and its reader account exist in a dedicated handoff directory.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: groupadd useradd setpriv stat install.",
+    "symptoms": [
+      "The shift reader reports Permission denied when it opens the current handoff."
+    ],
+    "objectives": [
+      "Restore least-privilege access to an existing handoff file."
+    ],
+    "instructions": [
+      "Inspect /srv/allsafe/handoff/shift.txt and each directory in its path.",
+      "The reader is analyst01, a member of allsafe-infra. The shift file must stay owned by root and the team group. Keep owner read/write, team read, and no other access. Do not change the contents.",
+      "Record an observation, the action you took and a verification as the assigned reader in the ticket."
+    ],
+    "expected_evidence": [
+      "Access result as analyst01 before and after repair",
+      "File metadata and a short resolution summary"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 10,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "handoff-permissions",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "log-inventory",
+    "version": "1.0.0",
+    "title": "Build a log inventory",
+    "description": "Service Desk needs a sorted list of distinct hosts that reported a WARNING during the shift.",
+    "mode": "Guided practice",
+    "difficulty": "Beginner",
+    "competencies": [
+      "Linux essential commands"
+    ],
+    "prerequisites": [],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-monitor-01",
+      "service": "Log review"
+    },
+    "initial_state": "The intake directory contains four synthetic service records.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: cmp awk sort.",
+    "symptoms": [
+      "The intake directory contains a shift log. The requested inventory is missing."
+    ],
+    "objectives": [
+      "Navigate a guest filesystem and transform a text stream."
+    ],
+    "instructions": [
+      "Read /srv/allsafe/intake/shift.log. Its fields are time, level, host and message.",
+      "Explore with pwd, ls and less or cat. Filter WARNING records. Save unique hostnames in lexical order to /srv/allsafe/intake/warning-hosts.txt, one per line."
+    ],
+    "expected_evidence": [
+      "Saved hostname inventory"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "log-inventory",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "access-request",
+    "version": "1.0.0",
+    "title": "Onboard a backup operator",
+    "description": "The backup team needs a local account, group membership and an owned working directory.",
+    "mode": "Service request",
+    "difficulty": "Beginner",
+    "competencies": [
+      "User management",
+      "Group management",
+      "File ownership"
+    ],
+    "prerequisites": [
+      "log-inventory"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-backup-01",
+      "service": "Identity"
+    },
+    "initial_state": "An empty, root-owned backup work queue exists.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: getent useradd groupadd stat.",
+    "symptoms": [
+      "The queue is empty. The requested account has not been created."
+    ],
+    "objectives": [
+      "Create an operator identity and grant role-based access."
+    ],
+    "instructions": [
+      "Create Linux user operator01 with home /home/operator01 and shell /bin/bash.",
+      "Give operator01 membership in allsafe-backup. Set /srv/allsafe/queue to owner operator01, group allsafe-backup and mode 2770. Keep unrelated users out."
+    ],
+    "expected_evidence": [
+      "Account and group lookup",
+      "Queue owner and directory mode"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "access-request",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "receipt-package",
+    "version": "1.0.0",
+    "title": "Install the receipt package",
+    "description": "Install the approved offline package that identifies the guest as a training workstation.",
+    "mode": "Service request",
+    "difficulty": "Beginner",
+    "competencies": [
+      "Package management"
+    ],
+    "prerequisites": [
+      "log-inventory"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-ubuntu-01",
+      "service": "Packages"
+    },
+    "initial_state": "The supplied package contains one text receipt and no maintainer scripts.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: dpkg-deb dpkg-query dpkg.",
+    "symptoms": [
+      "Package allsafe-receipt is absent."
+    ],
+    "objectives": [
+      "Inspect a local package and verify installed state."
+    ],
+    "instructions": [
+      "The approved package is /srv/allsafe/packages/allsafe-receipt.deb. Inspect its metadata.",
+      "Install version 1.0 of allsafe-receipt. Verify the receipt data with the package database."
+    ],
+    "expected_evidence": [
+      "Installed name, version and receipt"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "receipt-package",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "restore-runbook",
+    "version": "1.0.0",
+    "title": "Recover the finance handoff",
+    "description": "Restore a lost handoff from a supplied archive. Create a repeatable Bash recovery script and leave a verified copy of the original archive.",
+    "mode": "Practical assessment",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Backup and restore",
+      "Bash scripting"
+    ],
+    "prerequisites": [
+      "log-inventory",
+      "receipt-package"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-backup-01",
+      "service": "Backup and restore"
+    },
+    "initial_state": "A read-only synthetic archive contains two finance records.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: setpriv timeout tar cmp mktemp.",
+    "symptoms": [
+      "The live handoff directory is missing. A local backup is available."
+    ],
+    "objectives": [
+      "Recover exact data from an offline backup.",
+      "Write a parameterized recovery script that works on a second archive."
+    ],
+    "instructions": [
+      "Inspect /srv/allsafe/recovery/snapshot.tgz. Recreate its tree under /srv/allsafe/recovery/restored.",
+      "Save a Bash script at /usr/local/bin/restore-handoff. Run it with /bin/bash because the writable training filesystem is mounted noexec. Its arguments are a trusted archive and an empty destination directory. Preserve whitespace in filenames.",
+      "Only process the local training archives for this exercise."
+    ],
+    "expected_evidence": [
+      "Restored files and integrity results",
+      "Executable recovery script"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 25,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "restore-runbook",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "volume-pressure",
+    "version": "1.0.0",
+    "title": "Recover the spool budget",
+    "description": "The batch spool exceeds its 2 MiB working budget. Preserve the diagnostic evidence and return the queue to service.",
+    "mode": "Incident troubleshooting",
+    "difficulty": "Beginner",
+    "competencies": [
+      "Disk troubleshooting",
+      "Log management",
+      "Incident management"
+    ],
+    "prerequisites": [
+      "log-inventory"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-files-01",
+      "service": "Batch spool"
+    },
+    "initial_state": "A synthetic job and a diagnostic trace occupy the dedicated training spool.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: gzip sha256sum du awk cmp.",
+    "symptoms": [
+      "The spool monitor reports over budget. Pending work must be preserved."
+    ],
+    "objectives": [
+      "Measure allocated disk usage, preserve required data and recover space."
+    ],
+    "instructions": [
+      "Inspect /srv/allsafe/spool. Record allocated size. Compress the existing trace as trace.log.gz in the same directory and retire the uncompressed copy.",
+      "Keep current.job intact and leave the directory at or below 2 MiB of allocated blocks. In /srv/allsafe/spool/incident.txt, record Impact, Diagnosis, Action and Verification on separate lines using those headings followed by an equals sign. Include the measured final size in Verification."
+    ],
+    "expected_evidence": [
+      "Before/after disk use",
+      "Structured incident handoff and integrity check"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "volume-pressure",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "free-shell",
+    "version": "1.0.0",
+    "title": "Open a clean practice shell",
+    "description": "Explore Linux in a disposable guest. Use local files and processes to practice at your own pace.",
+    "mode": "Free practice",
+    "difficulty": "Beginner",
+    "competencies": [],
+    "prerequisites": [],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-ubuntu-01",
+      "service": "Free practice"
+    },
+    "initial_state": "A clean practice directory is available.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: install.",
+    "symptoms": [],
+    "objectives": [
+      "Practice Linux administration in an isolated shell."
+    ],
+    "instructions": [
+      "Use /srv/allsafe/practice for your files. End the session when you finish."
+    ],
+    "expected_evidence": [
+      "Optional personal practice notes"
+    ],
+    "scoring": "Free practice is ungraded.",
+    "estimated_minutes": 30,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "free-shell",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "worker-pressure",
+    "version": "1.0.0",
+    "title": "Stabilize the overnight worker",
+    "description": "Two retired analytics jobs still consume guest resources. Identify them, capture the initial measurements and stop only the retired work.",
+    "mode": "Incident troubleshooting",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Process management",
+      "CPU troubleshooting",
+      "Memory troubleshooting",
+      "Resource monitoring"
+    ],
+    "prerequisites": [
+      "log-inventory",
+      "volume-pressure"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-monitor-01",
+      "service": "Analytics worker"
+    },
+    "initial_state": "A synthetic scheduler and limited local worker scripts are present.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: ps awk bash nice.",
+    "symptoms": [
+      "The shift monitor reports repeated retired work and excess cache memory."
+    ],
+    "objectives": [
+      "Distinguish CPU time from resident memory.",
+      "Stop retired jobs and keep the primary scheduler running."
+    ],
+    "instructions": [
+      "Use ps and /proc to inspect the three synthetic worker processes. The primary scheduler must remain available.",
+      "Copy the CPU tick count and resident size reported in /srv/allsafe/telemetry/start.tsv into a tabular incident measurement at /srv/allsafe/telemetry/observed.tsv. Include two lines: the retired CPU job PID and ticks, then the retired cache job PID and resident KiB. Separate fields by whitespace.",
+      "Stop the retired jobs. Preserve unrelated guest processes."
+    ],
+    "expected_evidence": [
+      "Process identities and baseline measurements",
+      "Healthy scheduler after cleanup"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 25,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "worker-pressure",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "team-acl",
+    "version": "1.0.0",
+    "title": "Delegate read access with an ACL",
+    "description": "An audit reader needs access to the monthly ledger. Keep existing ownership and group restrictions.",
+    "mode": "Service request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Access control lists"
+    ],
+    "prerequisites": [
+      "handoff-permissions",
+      "access-request"
+    ],
+    "distributions": [
+      "Ubuntu 24.04",
+      "Rocky Linux 9"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-files-01",
+      "service": "Finance files"
+    },
+    "initial_state": "The ACL-enabled guest has a small root-owned ledger with finance group ownership.",
+    "preconditions": "Disposable Ubuntu 24.04 or Rocky Linux 9 VM booted with systemd. Required guest commands: getfacl setfacl setpriv groupadd useradd.",
+    "symptoms": [
+      "The reviewer cannot read the ledger."
+    ],
+    "objectives": [
+      "Grant read-only access through a named POSIX ACL."
+    ],
+    "instructions": [
+      "The file is /srv/allsafe/ledger/month.txt. Grant user reviewer01 read access with a named ACL. Keep finance ownership, block unrelated users and prevent reviewer writes."
+    ],
+    "expected_evidence": [
+      "Named ACL and effective access under the reviewer identity"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "team-acl",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "signed-repository",
+    "version": "1.0.0",
+    "title": "Approve the offline package source",
+    "description": "Configure a dedicated signature-verified APT source for the offline training mirror.",
+    "mode": "Change request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Repository configuration"
+    ],
+    "prerequisites": [
+      "receipt-package"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-ubuntu-01",
+      "service": "APT mirror"
+    },
+    "initial_state": "Guest preparation creates a signed synthetic package repository and exports its public key.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: gpg gpgv gpgconf apt-ftparchive apt-cache dpkg-deb.",
+    "symptoms": [
+      "The approved package has no local candidate."
+    ],
+    "objectives": [
+      "Restrict an offline repository to its supplied signing key and resolve a unique package."
+    ],
+    "instructions": [
+      "Review the source path /srv/allsafe/apt-repo and the lab keyring /usr/share/keyrings/allsafe-training.gpg. Record the precheck and rollback in the change ticket.",
+      "Add /etc/apt/sources.list.d/allsafe.sources for a flat file: repository with suite ./ and Signed-By set to the lab keyring. Do not use trusted=yes.",
+      "Refresh only this source with apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/allsafe.sources -o Dir::Etc::sourceparts=- update. Verify that allsafe-ledger version 1.0 is a candidate."
+    ],
+    "expected_evidence": [
+      "Source declaration, verified signature and postcheck"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "signed-repository",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "scheduled-heartbeat",
+    "version": "1.0.0",
+    "title": "Schedule the operations heartbeat",
+    "description": "Provide two independent scheduled jobs. The first writes a cron heartbeat. The second writes a timer heartbeat through a systemd oneshot service.",
+    "mode": "Change request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Cron",
+      "systemd timers"
+    ],
+    "prerequisites": [
+      "log-inventory",
+      "access-request"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-monitor-01",
+      "service": "Scheduling"
+    },
+    "initial_state": "Cron is installed and started by preparation. There are no Allsafe schedules.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: crontab systemctl.",
+    "symptoms": [
+      "The monitoring team has no scheduled heartbeat evidence."
+    ],
+    "objectives": [
+      "Schedule a cron action and a systemd timer, then verify both executed."
+    ],
+    "instructions": [
+      "Every minute, append the current Unix epoch as a line to /var/tmp/allsafe-cron. Use a root cron entry or a dedicated /etc/cron.d entry.",
+      "Create allsafe-heartbeat.service and allsafe-heartbeat.timer. Schedule the service at least once per minute. It must append the current Unix epoch to /var/tmp/allsafe-timer.",
+      "Enable the timer and verify both jobs have recently executed. Allow one full minute for cron."
+    ],
+    "expected_evidence": [
+      "Installed schedules and recent execution timestamps"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 30,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "scheduled-heartbeat",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "web-health",
+    "version": "1.0.0",
+    "title": "Restore the web health endpoint",
+    "description": "The synthetic web health check cannot retrieve the expected response. Diagnose the isolated service and restore persistent availability.",
+    "mode": "Incident troubleshooting",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Service management",
+      "systemd",
+      "Network services",
+      "Nginx or Apache"
+    ],
+    "prerequisites": [
+      "scheduled-heartbeat"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-web-01",
+      "service": "Nginx"
+    },
+    "initial_state": "The VM has Nginx installed and an Allsafe-only loopback configuration.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: nginx curl ss systemctl journalctl cmp.",
+    "symptoms": [
+      "The loopback HTTP health request fails and the web service is inactive."
+    ],
+    "objectives": [
+      "Inspect the failed unit, correct its configuration and verify an HTTP response."
+    ],
+    "instructions": [
+      "Investigate nginx.service and the local endpoint http://127.0.0.1:8080/health. Restore a persistent response of ready followed by a newline.",
+      "Retain the listener on loopback only. Save the relevant failure evidence and post-repair response in the ticket."
+    ],
+    "expected_evidence": [
+      "Unit journal, configuration check and successful HTTP response"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "web-health",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "journal-rotation",
+    "version": "1.0.0",
+    "title": "Preserve and rotate a service log",
+    "description": "The analyst must identify the failed batch in the guest journal and rotate a local service log without losing its authentication-free training records.",
+    "mode": "Guided practice",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "journald",
+      "logrotate"
+    ],
+    "prerequisites": [
+      "volume-pressure",
+      "scheduled-heartbeat"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-monitor-01",
+      "service": "Logging"
+    },
+    "initial_state": "The guest journal contains tagged batch outcomes. A dedicated service log contains the same records.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: journalctl systemd-cat logrotate gzip.",
+    "symptoms": [
+      "Three synthetic reconciliation messages are present. The existing log has no rotation policy."
+    ],
+    "objectives": [
+      "Query records by journal identifier.",
+      "Configure and verify a safe rotation."
+    ],
+    "instructions": [
+      "Query entries tagged allsafe-reconcile. Find the failed batch identifier and save only the identifier to /srv/allsafe/logs/failed-batch.txt.",
+      "Configure /etc/logrotate.d/allsafe-reconcile to keep three compressed rotations of /srv/allsafe/logs/reconcile.log. Create a root-owned replacement with mode 0640. Run one forced rotation with an isolated logrotate state file."
+    ],
+    "expected_evidence": [
+      "Failed batch ID and preserved rotated log"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "journal-rotation",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "isolated-network",
+    "version": "1.0.0",
+    "title": "Commission an isolated office subnet",
+    "description": "Network Operations has provisioned two transient network namespaces named as-office and as-services. Connect the training client to the local service segment.",
+    "mode": "Practical assessment",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "TCP/IP fundamentals",
+      "DHCP fundamentals",
+      "Routing",
+      "DNS troubleshooting",
+      "Network troubleshooting"
+    ],
+    "prerequisites": [
+      "log-inventory",
+      "web-health"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-dns-01",
+      "service": "Local network"
+    },
+    "initial_state": "Only a veth pair joins the two fresh namespaces. The ledger address is on service loopback.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: ip ping dig udhcpc dnsmasq timeout.",
+    "symptoms": [
+      "The office client has no IPv4 address. Its local DNS service and ledger address cannot be reached."
+    ],
+    "objectives": [
+      "Configure an IPv4 service, a DHCP scope, a route and a DNS record in a sealed guest topology.",
+      "Identify and restore client-to-service connectivity."
+    ],
+    "instructions": [
+      "Run network and service commands inside the two supplied namespaces. as-office has interface office0. as-services has svc0. The interfaces are connected to each other only.",
+      "Assign 192.0.2.1/24 to svc0. The service loopback already owns 198.51.100.7/32. Run a DHCP and DNS service bound to svc0 in as-services. Advertise router and DNS 192.0.2.1 and lease client addresses in 192.0.2.20–29. Publish ledger.allsafe.test at 198.51.100.7. The installed dnsmasq supports both roles.",
+      "Obtain a lease for office0 with the installed DHCP client. Use its default gateway or a specific route via 192.0.2.1 to reach the ledger address. Confirm the client can query the assigned DNS server and reach the ledger by IPv4."
+    ],
+    "expected_evidence": [
+      "Client lease and address",
+      "Route selection",
+      "DNS response and ICMP reachability"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 40,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "isolated-network",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "maintenance-access",
+    "version": "1.0.0",
+    "title": "Secure a dedicated maintenance listener",
+    "description": "Security Operations needs a key-only OpenSSH listener and a scoped firewall rule on an isolated link in the disposable VM.",
+    "mode": "Change request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "SSH administration",
+      "Security hardening",
+      "Firewall administration"
+    ],
+    "prerequisites": [
+      "isolated-network",
+      "access-request"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-jump-01",
+      "service": "OpenSSH"
+    },
+    "initial_state": "Two linked synthetic namespaces and an ephemeral host key isolate the maintenance exercise.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: ip sshd ssh-keygen ssh-keyscan nft nc.",
+    "symptoms": [
+      "The maintenance listener has not been commissioned."
+    ],
+    "objectives": [
+      "Verify effective OpenSSH policy and successful protocol negotiation.",
+      "Restrict one synthetic client while permitting the approved peer."
+    ],
+    "instructions": [
+      "The supplied service namespace as-maint owns 192.0.2.1/24. Its two synthetic peers are in as-analyst, addresses 192.0.2.30 and 192.0.2.31.",
+      "Use the dedicated config at /srv/allsafe/maintenance/sshd_config and its supplied ephemeral host key. Start a maintenance OpenSSH daemon inside as-maint on 192.0.2.1 port 2222. Disable root login, passwords, keyboard-interactive authentication and unauthorized forwarding. Keep public key authentication enabled.",
+      "In the as-maint namespace, restrict port 2222 so 192.0.2.30 can connect but 192.0.2.31 cannot. Apply firewall rules exclusively inside this namespace. Verify approved protocol negotiation and denied connectivity from the second address."
+    ],
+    "expected_evidence": [
+      "Effective SSH policy, server fingerprint and two connectivity results"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 30,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "maintenance-access",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "archive-volume",
+    "version": "1.0.0",
+    "title": "Commission the archive volume",
+    "description": "Build a persistent ext4 archive on an LVM logical volume backed exclusively by the supplied disposable loop device.",
+    "mode": "Change request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Disk and partition management",
+      "LVM",
+      "File system management",
+      "Mount points and fstab"
+    ],
+    "prerequisites": [
+      "restore-runbook",
+      "volume-pressure"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-backup-01",
+      "service": "Archive storage"
+    },
+    "initial_state": "A 128 MiB sparse training image is attached to a new unused loop device with partition scanning.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: losetup sfdisk udevadm pvcreate vgcreate lvcreate lsblk lvs pvs mkfs.ext4 blkid findmnt blockdev.",
+    "symptoms": [
+      "No filesystem services the requested archive mount."
+    ],
+    "objectives": [
+      "Partition an identified training device and assemble an LVM volume.",
+      "Mount its filesystem using a persistent UUID and verify a retained record."
+    ],
+    "instructions": [
+      "Read /srv/allsafe/storage/device for the one approved loop device. Confirm its backing file is /srv/allsafe/storage/archive.img. Work exclusively on this device. Record the precheck, intended change and rollback in the ticket.",
+      "Create a GPT partition for LVM. Create VG as_archive and LV records of at least 32 MiB. Format the LV as ext4 with label AS_ARCHIVE. Mount it at /srv/allsafe/archive. Add a UUID-based ext4 fstab entry for that mount with nofail.",
+      "Write a file named receipt containing the single line Archive commissioned. This loop fixture lasts for this boot. Validate fstab without rebooting the guest."
+    ],
+    "expected_evidence": [
+      "Backing file identity, partition layout, LVM metadata, UUID and mounted receipt"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 40,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "archive-volume",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "container-inventory",
+    "version": "1.0.0",
+    "title": "Launch a contained inventory job",
+    "description": "Use Docker inside the disposable VM to run a locally cached guest image with bounded resources and a read-only filesystem.",
+    "mode": "Guided practice",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Docker fundamentals"
+    ],
+    "prerequisites": [
+      "receipt-package",
+      "worker-pressure"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "virtualbox"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 1536,
+      "disk_mb": 8192
+    },
+    "environment": {
+      "hostname": "allsafe-ubuntu-01",
+      "service": "Container runtime"
+    },
+    "initial_state": "A guest-local Docker engine and cached Ubuntu image are required.",
+    "preconditions": "Disposable Ubuntu 24.04 VM booted with systemd. Required guest commands: docker.",
+    "symptoms": [
+      "The local image is present but no inventory job is running."
+    ],
+    "objectives": [
+      "Create, inspect and verify a limited, network-isolated container inside the assigned VM."
+    ],
+    "instructions": [
+      "Use the guest Docker daemon. The VM image must already cache ubuntu:24.04.",
+      "Start a container named allsafe-inventory with label allsafe.purpose=inventory, no network, read-only root, no additional mounts, at most 128 MiB memory, at most 64 PIDs and all Linux capabilities dropped. Run sleep 86400 and verify its state."
+    ],
+    "expected_evidence": [
+      "Guest Docker inspect output and effective restrictions"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "container-inventory",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  },
+  {
+    "id": "dispatch-change",
+    "version": "1.0.0",
+    "title": "Change the dispatch window",
+    "description": "Coordinate a documented change to the local dispatcher window. Provide working rollback material and leave a reproducible note for the next analyst.",
+    "mode": "Change request",
+    "difficulty": "Intermediate",
+    "competencies": [
+      "Change management",
+      "Technical documentation"
+    ],
+    "prerequisites": [
+      "log-inventory",
+      "restore-runbook"
+    ],
+    "distributions": [
+      "Ubuntu 24.04"
+    ],
+    "providers": [
+      "docker"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory_mb": 192,
+      "disk_mb": 256
+    },
+    "environment": {
+      "hostname": "allsafe-jump-01",
+      "service": "Dispatcher policy"
+    },
+    "initial_state": "A three-field synthetic configuration is present. No host service consumes it.",
+    "preconditions": "Disposable Ubuntu 24.04 container. Required guest commands: sha256sum awk sort.",
+    "symptoms": [
+      "The local dispatcher is set to the old window. The change record and rollback artifact are missing."
+    ],
+    "objectives": [
+      "Complete prechecks, implement the requested change, record postchecks and supply a usable rollback procedure.",
+      "Tie a readable change record to the actual before and after configurations."
+    ],
+    "instructions": [
+      "The active file is /srv/allsafe/dispatch/dispatcher.conf. Preserve its original bytes as previous.conf in that directory before editing. Change DispatchWindow from 15 to 30. Preserve queue and owner settings.",
+      "In change.md use these headings: ## Reason, ## Precheck, ## Implementation, ## Postcheck, ## Rollback. In each section write the operator observation or procedure. Record the SHA-256 of previous.conf in Precheck and of dispatcher.conf in Postcheck. Name the backup and destination in Rollback.",
+      "Review the record, confirm the new window and put your resolution summary in the ticket."
+    ],
+    "expected_evidence": [
+      "Verified before and after artifacts",
+      "Readable change record, exact rollback source and destination"
+    ],
+    "scoring": "Each passing state check is worth an equal share of 100 points. Pass all checks to complete.",
+    "estimated_minutes": 20,
+    "provenance": {
+      "source": "Allsafe Ops original curriculum",
+      "license": "CC0-1.0",
+      "version": "1.0.0"
+    },
+    "handler": "dispatch-change",
+    "reset": "Restore the owned clean checkpoint or destroy the disposable guest and verify its removal."
+  }
+]

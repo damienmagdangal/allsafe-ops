@@ -1,0 +1,158 @@
+# Allsafe Ops — L1 Infrastructure Support Analyst Handbook
+
+You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Operations department at Allsafe Cybersecurity. Your shift starts with a ticket and ends with evidence that another analyst can use. The first walkthrough takes place inside an isolated Ubuntu guest. Use your own observations in the ticket.
+
+## Start a shift
+
+1. Ask the operator for the local application address and your application account. On a new installation, the operator runs `python -m allsafe_ops init` from the installed project to create the first administrator. To create a separate training account, the operator runs `python -m allsafe_ops add-user analyst01 --role Learner` and enters its password at the prompt. See the [deployment manual](DEPLOYMENT.md).
+2. Open Allsafe Ops in a browser. Enter your application username and password. Select the sign-in control. The **Operations Center** opens. Check your identity in the sidebar. The account shown there owns your progress. Linux guest users, such as the scenario's `analyst01`, are separate accounts.
+3. Read the active ticket, daily quota, provider health and automation status. Quota uses the Asia/Manila calendar date. The limit is four successfully prepared operational tickets per day for the installation. Only one operational ticket can hold the slot at a time. A failed preparation consumes zero tickets.
+4. Open **Settings** to select your preferred theme and weekly study target. Start with eight hours per week. Use the sidebar to return to the **Operations Center**. On a narrow screen, open the navigation menu. Use Tab and the **Skip to content** link for keyboard navigation.
+5. If a provider is unavailable, report its name to the operator. The worker must be running and able to reach the configured engine. For Docker, build the project lab image and check provider health. For VirtualBox, the operator must enroll a dedicated, powered-off training template and configure the worker on a host with VBoxManage and Guest Additions access. Select Docker for the first walkthrough. Use the [deployment manual](DEPLOYMENT.md) and [VirtualBox enrollment procedure](VIRTUALBOX.md) for the exact setup. A failed health check cannot be fixed by giving the browser a host shell.
+
+## Find work that fits your learning stage
+
+1. Open **Analyst Development Program**. Start with a foundational activity such as the log inventory or the shift handoff. Review required prior work in the activity or scenario. A recorded passing practical assessment unlocks dependent scenarios. Record work on an external course separately.
+2. Open **Infrastructure Lab**. Choose a mode, provider and supported distribution. Use the catalog to inspect a scenario's learning objectives, prerequisites, time estimate and expected evidence. A change to a disk, kernel-managed service or independent network may require a full VM. Use the provider assigned to that scenario.
+3. Select an eligible exercise and choose **Start lab**. The application reserves a slot and prepares the guest. Wait for its active state. A ticket is created after the worker verifies the expected initial condition. A retry while another reservation exists cannot create a second operational ticket.
+4. Open **Service Desk** for operational work. Record the actual ID, hostname and service. The ID stays with the ticket through assignment, validation, documentation and closure. An incident uses `INC`, a service request uses `SR`, and a change uses `CHG`. Guided and assessment tickets use the service-request prefix.
+5. For an unscheduled training session without a ticket, choose **Open a clean practice shell** in **Free practice**. Use its disposable guest. End the session through its lab action. It has a separate slot and consumes no operational ticket quota.
+
+| Mode | First action | Evidence to collect |
+|---|---|---|
+| Guided practice | Read the objective, instructions and prerequisite checks. | The artifact you created and the state check result |
+| Service request | Confirm who needs the change and the expected access or service. | Before/after state and verification as the intended user |
+| Incident troubleshooting | Reproduce the symptom and identify the affected service. | Observation, corrective action and a fresh service check |
+| Change request | Save prechecks, implementation plan and rollback instructions. | Prechecks, actual change, postchecks and rollback plan |
+| Practical assessment | Read the outcome and any selected time limit before starting. | Independent result for each measured competency |
+| Free practice | Open the isolated session and choose a practice objective. | Personal notes you choose to keep |
+
+## First incident — Restore the shift handoff
+
+**Scenario.** `handoff-permissions`, beginner, Ubuntu 24.04, Docker. The overnight reader cannot open a shift summary on `allsafe-files-01`. Preserve the contents of the file. Its owner needs read/write, its team needs read, and all other users must have no access. Allow about ten minutes in the lab plus time to document it.
+
+### Accept and reproduce the symptom
+
+1. Select **Restore the shift handoff** in **Infrastructure Lab**. Choose **Start lab**. Open the resulting incident in **Service Desk**. Check the affected service, **Shift handoff**, and the hostname.
+2. Choose **Assign**, then **Start investigation**. The ticket progresses from **New** to **Assigned** to **In Progress**. Open the assigned lab's terminal and choose **Connect terminal**.
+3. Identify the guest before entering a maintenance command. The following commands are for the Bash prompt **inside the assigned Linux guest**. The example uses absolute paths and works from any guest directory.
+
+   ```bash
+   hostname
+   cat /etc/os-release
+   id
+   id analyst01
+   ```
+
+4. Confirm that the hostname and distribution match the ticket. `id` describes the account running this shell. `id analyst01` describes the affected reader. A successful read by the maintenance account does not establish that the reader can open the file.
+5. Inspect ownership and permissions along the path. Then perform a read as the affected identity. Capture the error or success exactly as you observe it. The identity change below applies only to the child command.
+
+   ```bash
+   stat -c '%A %a %U:%G %n' /srv /srv/allsafe /srv/allsafe/handoff /srv/allsafe/handoff/shift.txt
+   setpriv --reuid=analyst01 --regid=allsafe-infra --clear-groups cat /srv/allsafe/handoff/shift.txt
+   ```
+
+6. In **Investigation notes**, record the observation and your hypothesis. In **Commands executed**, record the commands you ran. In **Approved evidence**, record the output lines that support your diagnosis. Keep credentials, unrelated output and private host details out of the ticket. Save your entries.
+
+### Repair, assess and document
+
+1. Compare the file and directory permissions with the access policy. Decide which permission actually needs to change. Preserve the file's owner, group, other permissions and contents. Use **Allsafe L2 Support** for a progressive hint if you need one. Hint use is recorded. Hints are unavailable in practical assessment mode.
+2. Apply the smallest change that meets the policy. Re-run the access and metadata checks. Record the outcome in your own words. The following reference step is for use after you try diagnosing the incident.
+
+   <details>
+   <summary>Reference repair for this disposable guest</summary>
+
+   If the file still has the correct owner and group, and inspection showed the team read permission missing, restore that permission on this file.
+
+   ```bash
+   chmod g+r /srv/allsafe/handoff/shift.txt
+   stat -c '%a %U:%G %n' /srv/allsafe/handoff/shift.txt
+   setpriv --reuid=analyst01 --regid=allsafe-infra --clear-groups cat /srv/allsafe/handoff/shift.txt
+   ```
+
+   Check that permissions match the policy and that the intended reader can read the original summary. Do not apply the change recursively.
+
+   </details>
+
+3. Add a **Resolution summary** with the symptom, action and verified outcome. Save the ticket. Select **Validate**. The worker reads the guest state. It accepts any procedure that produces the required result. Validation records the checks, score, time spent and hint count.
+4. Review the result under **Competency Assessment**. A failed or partial result returns the ticket to **In Progress**. Read the unsuccessful check, inspect the guest again and revalidate after correcting it. Each attempt remains part of the history. A passing check moves the ticket to **Resolved**.
+5. Select **Review report**. Read the generated draft in **Allsafe Knowledge Base**. Compare the evidence and result with the ticket. Replace unknown details only when you have evidence. Correct the title or wording if needed. Save the draft. Choose **Publish** when it is ready for other readers.
+6. Return to the ticket and choose **Close ticket**. This action requires a published linked report and saved investigation notes, approved evidence and resolution. The worker removes the owned guest and verifies cleanup. Wait until the ticket is **Closed**. The operational slot then becomes available.
+7. Open **Analyst Development Program** and **Competency Assessment**. Check the passing result against **File permissions**. Check the ticket history in **Operations Center**. Your daily total still includes this successfully created ticket.
+
+## Run the Service Desk
+
+**Accept a service request.** Open an eligible request such as **Onboard a backup operator** after passing the log inventory prerequisite. Read the requested user, groups and service scope. Verify existing state before changing it. Check the result using the target account. Save evidence, validate, review the generated document and close through the same lifecycle.
+
+**Implement a change.** Use an eligible change such as **Change the dispatch window**. Record the prechecks, the postchecks and a specific rollback procedure in the change ticket. Run the prechecks inside the assigned guest. Make the planned change. Run the postchecks and record the observed results. Validation requires the change fields. A rollback plan should name the original state and a check that confirms its restoration.
+
+**Pause an investigation.** Move an active ticket to **On Hold** when it depends on more information. Record what you need and how to resume. Return to **In Progress** when you can continue.
+
+**Escalate.** Save the symptom, scope, commands already tried, supporting output and a specific question. Choose **Escalated** and enter the reason. Escalation keeps the global reservation. A simulated L2 support role has its own application permissions. An escalation gives it no host administration privileges.
+
+**Use the terminal.** The terminal connects to the guest assigned to this run. Resize the terminal pane as needed. Paste commands you have reviewed. Keep investigation notes in the ticket. A new connection can start a new shell, so restore your working directory and recheck the hostname. Guest-level command history is disposable. Session recording is off. Add evidence to the ticket explicitly. Sign out of the application at the end of a shared-workstation session.
+
+**Use assessment evidence.** Review passed and failed checks individually. Most checks measure end state, so equivalent valid command sequences can succeed. The displayed score is the percentage of passed checks. For an exercise with a time limit, elapsed time starts at reservation. An over-limit attempt receives a zero score. A completed Kanban card records a learning activity. A passing practical attempt establishes the corresponding assessed competency.
+
+## Create and review knowledge articles
+
+1. Open **Allsafe Knowledge Base**. Search for an existing article before creating one. Search accepts words from the title, body, tags or category. Search for two specific terms to narrow the list.
+2. Create a draft. Select the article type and give it a specific title, such as “Verify a handoff file as the shift reader.” Choose a category such as `Linux / Permissions`, and add topic tags. Use an incident, RCA, runbook, SOP, change, lesson, assessment or command-reference template where it fits. Replace the template's prompts with evidence and the relevant ticket, scenario or competency.
+3. Use **Markdown** for source text and the **visual editor** for formatted writing. Use headings for stages, lists for actions, checklists for completion, tables for decisions and fenced code blocks for commands. Use **Insert callout** for an annotated block quote and **Insert diagram** for a fenced Mermaid diagram. Inspect **Preview**. If Visual reformats the source, open **Review converted Markdown**. Choose **Accept conversion and edit** only when the conversion preserves the content you need. You can return to Markdown with the original source intact.
+4. Link an article with its actual ID between double brackets, for example `[[KB-2026-0001]]`. Open that article's backlinks to find articles that refer to it. Related articles share a category. Favorites and recent items help you return to material you use often.
+5. Save the article first. Choose **Attach file** to add sanitized text or an image. The file types are PNG, JPEG, UTF-8 TXT, LOG, MD and CSV. Each incoming file has a 2 MB limit. An article can have 24 attachments. The server checks images and stores their re-encoded PNG content. Keep the filename short and omit path components. Check the attachment after saving.
+6. The editor autosaves changes to the article body in this browser when browser storage is available. After an interruption, reopen the article in the same browser under the same account. Choose **Restore draft** to inspect the unsaved body, or **Discard saved draft** to keep the server version. Save your edited draft to the server and check its revision. Clear recovered local notes from shared workstations after saving. If another tab changed it, copy your unsaved text into a private temporary note, load the current revision, and reconcile the changes. In revision history, compare an older body with the current one. Restoring a revision creates a new editable draft. Review it and publish it explicitly.
+7. Review generated documentation before publishing. The incident draft carries the ticket reference, notes, recorded commands, approved evidence and successful checks. “Awaiting analyst input” or “Awaiting analyst confirmation” marks a gap. Keep it open until the evidence supports a statement. Publishing a linked report makes it available to its owner and to learners who have passed that scenario. Editing a published article returns it to draft.
+8. Use Markdown import for a portable source document and Markdown export for an individual article. Review any imported content as a draft. A body export does not contain attachment files, revisions or the full knowledge database. For a full restore use the [backup procedure](BACKUP_RECOVERY.md). A linked assessment report is retained as evidence.
+
+## Plan learning and keep a workboard
+
+1. Set a realistic weekly target in **Settings**. Use **Analyst Development Program** to decide which learning stage to study next. Inspect a scenario's prerequisites. For example, complete **Build a log inventory** before **Install the receipt package**. Then use both as prerequisites for **Recover the finance handoff**.
+2. Use **Analyst Workboard** for a course, lab, documentation task or review. Add a title, estimate, due date, priority, topic and platform when relevant. Link the scenario or knowledge article. Add a prerequisite task when work has a dependency.
+3. Move tasks through **Backlog**, **Ready**, **In Progress**, **Practice**, **Review** and **Completed**. Use a card's stage control for keyboard operation or drag it into its new column. Reload to confirm the stage persists. Enter actual completed external course work as a learning activity. It contributes to study progress separately from a measured guest-state result.
+4. Return to **Competency Assessment** to inspect an individual attempt. Use a failed check to create a follow-up practice task. Review the Operations Center for recent activity, pending documentation reviews and your progress over time.
+5. Use the portfolio export available from the reporting workspace. Review the downloaded records before sharing them. Keep ticket evidence, terminal transcripts, local infrastructure addresses and credentials in their appropriate private stores. A portfolio is a summary. Use the separate backup procedure to preserve the database.
+
+## Administrator procedures
+
+**Configure eligible labs and imports**
+
+1. Verify Docker or VirtualBox health on the worker host. The worker provisions only its approved disposable guests. A Docker scenario uses its pinned lab image. A VM scenario needs the named, enrolled template and required software in the guest. The catalog lists the supported distribution and preconditions for each scenario.
+2. For a new scenario description, import structured JSON through **Administration**. Choose a unique scenario ID. Supply the required manifest fields and provenance. A compatible import references a fixed reviewed handler and matches that handler's mode, competencies, provider, prerequisites, resources, distributions and environment.
+3. Inspect the objectives, learner-visible text and licensing attribution before enabling the import. Imported text must exclude hidden solutions. A manifest cannot install, fetch or supply executable preparation code. Enabling an item makes it eligible for the catalog according to its prerequisites.
+
+**Schedule or stop generation**
+
+1. Open **Allsafe Automations**. Set the learner and interval to schedule work. The generator selects an eligible incident, request or change for a ready provider when capacity permits. Manual generation uses the same reservation and quota checks.
+2. Pause automation when you need to prevent new work. Inspect active work separately. For an emergency, activate the kill switch. This blocks new or unsafe actions. Give the worker time to handle the stopped run and verify the owned guest state.
+3. A run marked for recovery retains its reservation. Confirm the worker is healthy, the instance belongs to that run and storage is available. Clear the emergency stop only when safe and select the affected run's recovery action. The worker checks, removes or rebuilds its own guest. An interrupted operation can require this same review after restart.
+4. A reset discards changes inside the current guest. Save evidence first. A ticketed run can be rebuilt, return to **In Progress** and require validation and report review again. Ending free practice disposes of the guest. If recovery still fails, preserve the run ID, provider and audit record for the operator. Keep the database reservation intact.
+
+**Configure and test notifications**
+
+1. Open **Integrations** as an administrator. The operator must first set the approved full destination URL, pinned IP and header secret in the sender environment. The secret needs at least 24 characters. Confirm the scheme, port and exact path before enabling delivery.
+2. Enable the approved integration, choose subscriptions and include `integration.test`. Send a test. Inspect delivery history. A 2xx response confirms the receiver acknowledged the webhook. Verify any actual Telegram or Discord message independently.
+3. When a delivery fails, check receiver authentication and reachability. Repair the defect, then use the failed record's retry action. Retrying can redeliver the same event ID. Use the receiver's persistent deduplication steps. The optional [n8n course](N8N_INTEGRATION.md) covers the full manual setup.
+
+**Back up and restore training records**
+
+1. Schedule a maintenance window and finish or pause active training work as described in the [backup and recovery guide](BACKUP_RECOVERY.md). Keep the application state, provider template, secrets and optional n8n data in their designated backup processes.
+2. Follow the documented consistent application backup and integrity checks. Record the backup ID or checksum in a protected operations note.
+3. Rehearse restoration in a fresh data location with the matching application version. Check a known ticket, published article, attachment, learning record and delivery receipt. Keep automatic delivery disabled on the rehearsal copy.
+4. Save a record of the restore result. Restore into the active deployment only as an intentional recovery operation after a successful rehearsal.
+
+## Diagnose common problems
+
+| What you observe | What to check |
+|---|---|
+| You cannot sign in | Check the application username and operator-created password. Repeated failed attempts can temporarily rate-limit login. |
+| No ticket appears after Start lab | Look at the reservation state, worker health, prerequisite results, quota and verified initial condition. A preparation failure produces no successful ticket. |
+| A new ticket is blocked after escalation or validation | The current ticket still owns the global slot. Finish review, closure and verified cleanup, or ask the operator to recover the run. |
+| The terminal disconnects | Check the assigned run, login session, connection timeout and worker availability. Reconnect to the same active guest and recheck its identity. |
+| Root can read the handoff but the problem persists | Reproduce the symptom as the ticket's assigned Linux reader. Inspect permissions on each part of the path. |
+| Validation fails after you entered the expected command | Inspect actual guest state. Verify the target user, file, mode and contents. Validation reads state rather than matching your transcript. |
+| A ticket cannot close | Check the resolved state, saved investigation notes, approved evidence, resolution summary, published linked report and worker health. |
+| An article is missing from search | Check its author, publication state, scenario access and search terms. A learner can read another learner's linked report only after passing the same scenario. |
+| A notification is acknowledged but no chat message appears | Check the receiver execution, routing decision, deduplication ledger and channel credentials. Look up the same event ID at each step. |
+
+See the [acceptance evidence](ACCEPTANCE_TESTS.md) for tested paths and the [implementation status](../IMPLEMENTATION_STATUS.md) for scope and manual verification. Windows, VirtualBox templates, optional notification destinations and restored environments have installation-specific checks.

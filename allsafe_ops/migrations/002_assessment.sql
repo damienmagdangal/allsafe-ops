@@ -1,0 +1,2 @@
+ALTER TABLE runs ADD COLUMN limit_minutes INTEGER NOT NULL DEFAULT 0;
+PRAGMA user_version=2;
