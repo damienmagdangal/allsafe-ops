@@ -1,0 +1,2 @@
+# Allsafe Ops
+Read IMPLEMENTATION_STATUS.md and docs/SECURITY.md before provider changes. Run python -m unittest discover -s tests -v for regression tests. Set ALLSAFE_OPS_LIVE_DOCKER=1 to include disposable Docker tests. Keep private handler data outside static assets. Never attach to an existing user VM. Changes to scenario handlers require source review and a real guest test. Use synthetic records only. Keep the optional notification service external.
