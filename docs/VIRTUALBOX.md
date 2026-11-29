@@ -2,7 +2,7 @@
 
 Use this procedure for the Ubuntu 24.04 full-OS exercises. Preparation is manual. The worker requires one dedicated, powered-off template, its registration UUID, a private password file and a separate clone directory. A template stays offline after enrollment. Each exercise gets a new clone. The Docker exercises have a separate startup path in the [deployment manual](DEPLOYMENT.md).
 
-The commands below were checked against the VirtualBox 7.2 command reference on 28 November 2026. Live Windows 11, Ubuntu-host VirtualBox, Guest Additions, snapshot recovery and interactive VM terminal operation still require validation on a host with hardware virtualization. Record the host architecture and versions when completing the final checklist. [Oracle VBoxManage reference](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/vboxmanage.html)
+The team checked these commands against the VirtualBox 7.2 command reference on 28 November 2026. Use a host with hardware virtualization for live validation. Check Windows 11 and VirtualBox on Ubuntu. Check Guest Additions, snapshot recovery, and the interactive VM terminal. Record the host architecture and versions when completing the final checklist. [Oracle VBoxManage reference](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/vboxmanage.html)
 
 ## 1. Prepare the host
 
@@ -167,7 +167,7 @@ The last command should show `Value: approved`. Start the native worker from thi
 
 1. Sign in, inspect provider status, and choose an eligible VirtualBox exercise. The enrollment marker alone does not verify guest boot or terminal connectivity.
 2. Verify that a new `allsafe-<run UUID>` appears beneath the configured clone directory. Compare its VM UUID and disk attachments with the template. Leave the template powered off throughout.
-3. Inspect the clone's settings. Expect adapter 1 on a private internal network named after that clone, all other adapters disabled, no shared folder or device passthrough, 1 vCPU and the catalog memory. Run `VBoxManage showvminfo "<clone name>" --machinereadable` and `VBoxManage snapshot "<clone name>" list` on the host. The clean checkpoint should appear. Copy only sanitized findings into evidence.
+3. Inspect the clone's settings. Check that adapter 1 uses the private internal network named after the clone. Check that all other adapters are disabled. Check for 1 vCPU and the memory listed in the catalog. Check that the clone has no shared folders or device passthrough. Run `VBoxManage showvminfo "<clone name>" --machinereadable` and `VBoxManage snapshot "<clone name>" list` on the host. The clean checkpoint should appear. Copy only sanitized findings into evidence.
 4. Open the assigned browser terminal. Use `id`, `hostname`, `cat /etc/os-release` and `ip route` inside the guest. Check a typed command, paste, resize and reconnect. The guest terminal uses Guest Additions and Python inside the clone. It needs no inbound SSH port. A successful metadata query alone cannot verify terminal input.
 5. Write a synthetic marker during a practice session. Reset through Allsafe Ops. Verify that the marker disappears and the exercise's starting state returns. Close the lab and check that the clone is removed while the template remains registered and unchanged.
 6. Record host OS, VirtualBox and Guest Additions versions, scenario, pass/fail for each step, and timestamps in the acceptance record. If a check fails, pause generation. Verify clone ownership and review worker status before requesting recovery. Keep ambiguous VM files for manual review.

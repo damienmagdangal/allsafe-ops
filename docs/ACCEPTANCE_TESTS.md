@@ -6,7 +6,7 @@ ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=d
 ```
 
 ## Release workflow evidence
-The regression suite uses isolated temporary databases and private test accounts. The Docker and browser cases run against the built lab image on Linux. tests/test_shift_live.py launches separate native web and worker processes, Chromium and an authenticated local HTTP receiver.
+The regression suite uses isolated temporary databases and private test accounts. The Docker and browser cases run against the built lab image on Linux. `tests/test_shift_live.py` starts the native web and worker processes separately. It also starts Chromium and an authenticated local HTTP receiver.
 
 | V3 steps | Verified outcome | Evidence |
 |---|---|---|
@@ -25,7 +25,7 @@ For the complete browser shift, also set ALLSAFE_OPS_SHIFT_TEST=1. Install requi
 The dependency review found five low-severity npm entries and advisories against Pillow 12.3.0. The updated lock uses esbuild 0.28.2, KaTeX 0.18.2 and Pillow 13.0.0. Both npm audit and pip-audit reported zero known vulnerabilities for the reviewed locks after the changes. The Python audit checked pinned runtime requirements applicable to this Linux host. Guest OS packages, the Windows-only transport and external services need separate release review.
 
 ## Recorded run
-The Linux suite discovered **30 tests, 29 passed and one skipped** in 77.636 seconds, with ALLSAFE_OPS_LIVE_CATALOG=docker, ALLSAFE_OPS_LIVE_DOCKER=1, ALLSAFE_OPS_BROWSER_TESTS=1 and ALLSAFE_OPS_SHIFT_TEST=1. The single skip is the VirtualBox catalog test, which requires an enrolled template. Docker catalog acceptance covers nine guest lifecycles within one test method. The end-to-end browser case also edits the generated Markdown report and saves a revision before publication, then changes the theme through the mobile navigation at 390 pixels.
+The Linux suite discovered **30 tests**. In 77.636 seconds, **29 passed and one was skipped**. The run used `ALLSAFE_OPS_LIVE_CATALOG=docker` and `ALLSAFE_OPS_LIVE_DOCKER=1`. It also used `ALLSAFE_OPS_BROWSER_TESTS=1` and `ALLSAFE_OPS_SHIFT_TEST=1`. The single skip is the VirtualBox catalog test, which requires an enrolled template. Docker catalog acceptance covers nine guest lifecycles within one test method. The end-to-end browser test edits the generated Markdown report. It saves a revision before publication. It then changes the theme through the mobile navigation at 390 pixels.
 
 For the final Compose smoke check, the web service returned application Allsafe Ops and status ok. The worker reported Docker Ready and VirtualBox Not enrolled. The web container had no Docker socket. The test services were stopped after verification. No n8n instance, Telegram bot or Discord webhook was created.
 
@@ -35,9 +35,9 @@ An intermittent browser navigation failure occurred during an earlier run when a
 
 The clean baseline at 45723f4 reproduced the previous result with 29 passes and one VirtualBox skip. The checkout had no VBoxManage executable, VirtualBox driver, KVM device or enrolled VM. The Windows and full-VM gates remain open.
 
-The catalog acceptance command now opens a real terminal on the first guest of the selected provider. It resizes the PTY to 91 columns by 28 rows, sends a command, and waits for a unique marker, the expected guest hostname, and the size reported inside the shell. The Docker probe passed. Four host-independent VirtualBox metadata tests exercise LF and CRLF output, the exact registration UUID, clone location, extra network adapters and shared folders. These tests use recorded-format inputs and do not boot a virtual machine.
+The catalog acceptance command now opens a real terminal on the first guest of the selected provider. It resizes the PTY to 91 columns by 28 rows. It sends a command and waits for the shell output. It checks the unique marker, the guest hostname, and the reported size. The Docker probe passed. Four host-independent VirtualBox metadata tests exercise LF and CRLF output, the exact registration UUID, clone location, extra network adapters and shared folders. These tests use recorded-format inputs and do not boot a virtual machine.
 
-The Chromium navigation regression opens each of the 12 modules as an administrator at 1280 and 320 CSS pixels. It checks screen titles, current-page semantics, focus after navigation, menu state, Escape, the skip link, horizontal document overflow and keyboard access to overflowing content. A separate axe-core 4.11.0 review on the 12 narrow-screen module landing pages found keyboard-inaccessible scroll regions on Workboard and Administration. After the fixes, the WCAG 2 A, 2 AA and 2.1 AA rule sets reported zero violations on those views. Human screen-reader usability and populated detail/edit screens need further review.
+The Chromium navigation regression opens each of the 12 modules as an administrator at 1280 and 320 CSS pixels. It checks screen titles, current-page semantics, and focus after navigation. It tests menu state, Escape, and the skip link. It checks horizontal document overflow and keyboard access to overflowing content. A separate axe-core 4.11.0 review on the 12 narrow-screen module landing pages found keyboard-inaccessible scroll regions on Workboard and Administration. After the fixes, axe-core reported zero violations on those views. The scan used the WCAG 2 A, 2 AA, and 2.1 AA rule sets. Human screen-reader usability and populated detail/edit screens need further review.
 
 The refreshed Compose web service returned a successful /health response, and the worker reported Docker Ready and VirtualBox Not enrolled. The application was stopped after the smoke check. Dependency and image findings are recorded in [Security](SECURITY.md).
 

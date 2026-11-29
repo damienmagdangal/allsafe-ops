@@ -42,11 +42,11 @@ Use the department's full name in navigation and training records. Fictional dep
 
 A guest account such as `analyst01` can belong to the Linux group `allsafe-infra`. An Allsafe Ops account has a separate application login, role, session and work history. A Telegram bot username also has its own identity. The learner chooses an available one through BotFather.
 
-For optional notifications, use **Allsafe NOC Bot** on Telegram, **Allsafe Operations** for the Discord server, and **Allsafe Operations Bot** for the Discord webhook. Include the existing ticket reference, status and Manila time when the event carries them. Use a fixed severity label and a readable status. Document routes and credential handling in the [n8n course](N8N_INTEGRATION.md).
+Use **Allsafe NOC Bot** on Telegram. Name the Discord server **Allsafe Operations**. Name the Discord webhook **Allsafe Operations Bot**. Include the existing ticket reference, status and Manila time when the event carries them. Use a fixed severity label and a readable status. Document routes and credential handling in the [n8n course](N8N_INTEGRATION.md).
 
 ## Wordmark, type and color
 
-The original geometric A in the application shell uses a rising chevron and a triangular counterform. It appears alongside the product name so it can be recognized without color. The sidebar link has the accessible name “Allsafe Ops home.” Use the shape from the application shell when resizing it. Preserve its proportions and surrounding space.
+The original geometric A in the application shell uses a rising chevron and a triangular counterform. It appears beside the product name. Users can identify it without color. The sidebar link has the accessible name “Allsafe Ops home.” Use the shape from the application shell when resizing it. Preserve its proportions and surrounding space.
 
 The interface uses Inter where available with system sans-serif fallbacks. Monospaced text uses IBM Plex Mono where available with platform monospace fallbacks. Apply monospace to Linux commands, terminal output, paths, machine names and identifiers. Keep article paragraphs in the interface text face.
 

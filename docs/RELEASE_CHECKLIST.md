@@ -9,7 +9,7 @@
 - [ ] Enroll a clean VirtualBox template, verify its isolation and guest PTY, and run the nine VM exercises. Verify the optional Rocky variant on its own compatible template.
 - [x] Verify keyboard routing and reflow across all 12 module landing pages at desktop and 320-pixel widths.
 - [ ] Complete human screen-reader testing, including populated detail and editor views.
-- [x] Review Windows runtime wheel advisories and scan the guest and application OS packages. Install the published fixes and rescan.
+- [x] Review Windows runtime wheel advisories and scan the guest and application OS packages. Install the published fixes. Scan the images again.
 - [ ] Review remaining vendor advisories, n8n version-specific screens and final release evidence.
 
 Telegram and Discord delivery requires the learner's separate manual configuration. The core acceptance suite uses an authenticated loopback HTTP receiver.

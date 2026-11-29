@@ -1,7 +1,7 @@
 # Implementation status
 
 ## Verified baseline
-Resumed the existing repository at 647605c. The original status file only said development was in progress and the acceptance ledger was absent. The checkout contained uncommitted providers, catalog content, web/worker modules and editor assets. Those files were retained, connected, tested and committed. Nothing was recovered by resetting the checkout.
+Work resumed at commit `647605c`. The status file said development was in progress. The repository had no acceptance record. The checkout contained uncommitted providers, catalog content, web and worker modules, and editor assets. The team kept those files, integrated them, ran tests, and committed them.
 
 | Milestone | Current state |
 |---|---|

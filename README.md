@@ -1,12 +1,12 @@
 # Allsafe Ops
 
-An unofficial fictional Linux administration training environment for Allsafe Cybersecurity, Infrastructure Operations. It has no affiliation with a television production or real organization.
+Allsafe Ops is an unofficial Linux administration training environment. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
 
-Run a local Service Desk shift, investigate an isolated Linux guest, validate its state and publish the resulting incident report. The control plane uses FastAPI and SQLite. Docker and VirtualBox run separately from the web service. AI, hosted accounts and n8n are optional.
+Run a local Service Desk shift. Investigate an isolated Linux guest and validate its state. Publish the incident report. The control plane uses FastAPI and SQLite. Docker and VirtualBox run separately from the web service. AI, hosted accounts and n8n are optional.
 
 Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md) and [implementation status](IMPLEMENTATION_STATUS.md). See [upstream evaluation](docs/UPSTREAM_EVALUATION.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [backup and recovery](docs/BACKUP_RECOVERY.md) and the [n8n course](docs/N8N_INTEGRATION.md).
 
 ## Start a local shift
-On Ubuntu with Python 3.12 and Docker installed, run `./scripts/install.sh` from the repository root. Create a training account with `.venv/bin/python -m allsafe_ops add-user analyst01 --role Learner`. Start `.venv/bin/python -m allsafe_ops serve` and `.venv/bin/python -m allsafe_ops worker` in separate terminals. Open http://127.0.0.1:8000 and select **Infrastructure Lab → Restore the shift handoff**. The deployment manual includes Windows and Compose procedures.
+On Ubuntu with Python 3.12 and Docker installed, run `./scripts/install.sh` from the repository root. Create a training account with `.venv/bin/python -m allsafe_ops add-user analyst01 --role Learner`. Run `.venv/bin/python -m allsafe_ops serve` in one terminal. Run `.venv/bin/python -m allsafe_ops worker` in a second terminal. Open http://127.0.0.1:8000 and select **Infrastructure Lab → Restore the shift handoff**. The deployment manual includes Windows and Compose procedures.
 
 The catalog contains 18 scenarios covering 40 L1 competencies. All nine Docker scenarios have live acceptance evidence. The VirtualBox catalog requires host verification. See [competency coverage](docs/COMPETENCIES.md), [VirtualBox enrollment](docs/VIRTUALBOX.md), [technical decisions](docs/DECISIONS.md), [branding](docs/BRANDING.md), [third-party notices](THIRD_PARTY_NOTICES.md) and the [release checklist](docs/RELEASE_CHECKLIST.md).

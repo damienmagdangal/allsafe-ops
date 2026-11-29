@@ -54,7 +54,11 @@ docker compose logs worker
 
 Run `docker compose down` to stop the services while retaining records. Verify a backup before an update. Stop both services, install the reviewed version, initialize the database to run migrations, then restart both services. To uninstall, stop both services and retain the data directory or named volume and backup archive.
 
-Read [VirtualBox enrollment](VIRTUALBOX.md) for host-side VM requirements, [backup and recovery](BACKUP_RECOVERY.md) for data restoration, [security](SECURITY.md) for permissions, [the analyst handbook](USER_GUIDE.md) for practical work and [the optional n8n course](N8N_INTEGRATION.md) for manual notifications.
+- Enroll a VirtualBox host. [VirtualBox enrollment](VIRTUALBOX.md)
+- Back up or restore data. [Backup and recovery](BACKUP_RECOVERY.md)
+- Set service permissions. [Security](SECURITY.md)
+- Run a practice shift. [Analyst handbook](USER_GUIDE.md)
+- Set up optional notifications by hand. [n8n course](N8N_INTEGRATION.md)
 
 
 If your Docker builder uses a TLS-inspecting proxy, supply the approved CA bundle as a temporary build secret. From Bash on Ubuntu:

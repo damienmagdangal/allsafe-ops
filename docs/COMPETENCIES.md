@@ -12,7 +12,7 @@ The catalog has 18 original exercises and 40 state checks. Nine exercises use a 
 
 ## Exercise map
 
-A **live pass** covers provisioning, initial state, prerequisite tools in the guest, observable symptoms, repair, state verification, restoration and guest removal using the Docker adapter. The initial state of each graded exercise failed at least one check. **VM pending** means the handlers and practice material exist and passed static checks. The managed test host has no VBoxManage executable, VirtualBox driver or enrolled guest.
+A **live pass** uses the Docker adapter. The test provisions a guest and checks its initial state and required tools. It checks the reported symptoms and verifies the repair. It restores the starting state and removes the guest. The initial state of each graded exercise failed at least one check. **VM pending** means the handlers and practice material exist and passed static checks. The managed test host has no VBoxManage executable, VirtualBox driver or enrolled guest.
 
 | Exercise ID | Mode | Prerequisite exercises | Guest verification |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Run from the repository root after installing the application dependencies. Thes
 .venv/bin/python -m allsafe_ops.catalog.verify --provider docker
 ```
 
-The first command checks strict manifests, the 40 required competencies, the six modes, the prerequisite graph, privacy boundaries, import restrictions and shell syntax. The second command provisions a new labeled Docker guest for each exercise, runs reviewed preparation and symptom checks, verifies the initial assessment fails, applies a private fixture, validates the final state, restores its checkpoint and removes the guest. Free practice skips grading. A targeted rerun accepts one or more scenario IDs after the provider.
+The first command checks the manifests, the 40 required competencies, the six modes, and the prerequisite graph. It also checks privacy boundaries, import restrictions, and shell syntax. The second command provisions a new labeled Docker guest for each exercise. It runs the reviewed preparation and symptom checks. It verifies that the initial assessment fails. It applies a private fixture and validates the final state. It restores the checkpoint and removes the guest. Free practice skips grading. A targeted rerun accepts one or more scenario IDs after the provider.
 
 For an enrolled VirtualBox host, run the following only after preparing the dedicated template. Expect each scenario to allocate a new clone and delete its own clone on exit. The cron task can need 90 seconds to observe the first heartbeat. Record the VirtualBox version, guest build and exact output along with any failures.
 
