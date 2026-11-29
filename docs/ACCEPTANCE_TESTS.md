@@ -30,3 +30,15 @@ The Linux suite discovered **30 tests, 29 passed and one skipped** in 77.636 sec
 For the final Compose smoke check, the web service returned application Allsafe Ops and status ok. The worker reported Docker Ready and VirtualBox Not enrolled. The web container had no Docker socket. The test services were stopped after verification. No n8n instance, Telegram bot or Discord webhook was created.
 
 An intermittent browser navigation failure occurred during an earlier run when an article request finished after navigation to Service Desk. The final interface discards stale route results. A fresh full browser shift passed after this change in 14.304 seconds.
+
+## 29 November 2026 continuation
+
+The clean baseline at 45723f4 reproduced the previous result with 29 passes and one VirtualBox skip. The checkout had no VBoxManage executable, VirtualBox driver, KVM device or enrolled VM. The Windows and full-VM gates remain open.
+
+The catalog acceptance command now opens a real terminal on the first guest of the selected provider. It resizes the PTY to 91 columns by 28 rows, sends a command, and waits for a unique marker, the expected guest hostname, and the size reported inside the shell. The Docker probe passed. Four host-independent VirtualBox metadata tests exercise LF and CRLF output, the exact registration UUID, clone location, extra network adapters and shared folders. These tests use recorded-format inputs and do not boot a virtual machine.
+
+The Chromium navigation regression opens each of the 12 modules as an administrator at 1280 and 320 CSS pixels. It checks screen titles, current-page semantics, focus after navigation, menu state, Escape, the skip link, horizontal document overflow and keyboard access to overflowing content. A separate axe-core 4.11.0 review on the 12 narrow-screen module landing pages found keyboard-inaccessible scroll regions on Workboard and Administration. After the fixes, the WCAG 2 A, 2 AA and 2.1 AA rule sets reported zero violations on those views. Human screen-reader usability and populated detail/edit screens need further review.
+
+The refreshed Compose web service returned a successful /health response, and the worker reported Docker Ready and VirtualBox Not enrolled. The application was stopped after the smoke check. Dependency and image findings are recorded in [Security](SECURITY.md).
+
+**Final Linux run:** 35 discovered, 34 passed, one VirtualBox catalog skip, 110.450 seconds. All nine Docker scenarios and the Chromium incident-to-closure workflow passed on the rebuilt guest. Both the separate live terminal probe and the final suite completed after the Docker stream cleanup fix.

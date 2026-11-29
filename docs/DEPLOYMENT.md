@@ -65,3 +65,5 @@ docker compose up -d --no-build
 ```
 
 Set up the first account as described above. The build secret stays outside the image. Port 8000 must be free. An existing installation can select another port with the native serve command.
+
+For the 29 November image update, rebuild both the Docker training guest and the web/worker images before starting a new shift. The build needs access to the distributions' signed APT repositories to install the pinned security updates. Runtime Docker labs continue to use isolated networking.

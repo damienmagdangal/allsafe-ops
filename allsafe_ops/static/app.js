@@ -95,7 +95,7 @@ const heading = (name, sub = "", act = "") =>
   "</div>";
 const table = (heads, rs, empty) =>
   rs.length
-    ? '<div class="table-wrap"><table><thead><tr>' +
+    ? '<div class="table-wrap" tabindex="0"><table><thead><tr>' +
       heads.map((s) => "<th>" + esc(s) + "</th>").join("") +
       "</tr></thead><tbody>" +
       rs
@@ -163,6 +163,8 @@ async function api(path, method = "GET", data) {
   return j;
 }
 function login() {
+  setMenu(false);
+  document.title = "Analyst sign in · Allsafe Ops";
   document.body.classList.add("signed-out");
   app.innerHTML =
     '<section class="auth-card"><div class="eyebrow">ALLSAFE OPS</div><h1>Analyst sign in</h1><p>Infrastructure Operations · Allsafe Cybersecurity</p>' +
@@ -205,13 +207,34 @@ async function bootstrap() {
     .join("");
   await route();
 }
+function setMenu(open) {
+  document.body.classList.toggle("nav-open", open);
+  $("#menu").setAttribute("aria-expanded", String(open));
+}
 bind("menu", () => {
-  document.body.classList.toggle("nav-open");
-  $("#menu").setAttribute(
-    "aria-expanded",
-    document.body.classList.contains("nav-open"),
-  );
+  const open = !document.body.classList.contains("nav-open");
+  setMenu(open);
+  if (open) ($("#navigation [aria-current]") || $("#navigation a"))?.focus();
 });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+    setMenu(false);
+    $("#menu").focus();
+  }
+});
+$(".skip-link").addEventListener("click", event => {
+  event.preventDefault();
+  setMenu(false);
+  app.focus();
+});
+$("#navigation").addEventListener("click", event => {
+  const anchor = event.target.closest("a");
+  if (anchor && anchor.hash === location.hash) {
+    setMenu(false);
+    app.focus();
+  }
+});
+window.matchMedia("(max-width: 51rem)").addEventListener("change", () => setMenu(false));
 bind("logout", async () => {
   await api("logout", "POST");
   me = null;
@@ -921,7 +944,7 @@ async function board(edit) {
       "Move a card between columns or edit its column using the keyboard.",
       link("board/new", "New work item", "btn primary"),
     ) +
-    '<div class="kanban">' +
+    '<div class="kanban" role="region" aria-label="Workboard columns" tabindex="0">' +
     stages
       .map(
         (s) =>
@@ -1174,14 +1197,14 @@ async function manage(key, seq) {
     }),
   );
 }
-async function route() {
+async function route(focusContent = false) {
   if (!me) return;
   const seq = ++generation;
   clearTimeout(timer);
   const cleanup = teardown;
   teardown = null;
   await cleanup?.();
-  document.body.classList.remove("nav-open");
+  setMenu(false);
   const [key = "dashboard", id] = location.hash.slice(1).split("/");
   try {
     const overview = await api("overview");
@@ -1193,7 +1216,10 @@ async function route() {
       "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
     document.querySelectorAll(".nav-link").forEach((n) => {
-      n.classList.toggle("active", n.hash === "#" + parent);
+      const current = n.hash === "#" + parent;
+      n.classList.toggle("active", current);
+      if (current) n.setAttribute("aria-current", "page");
+      else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
     else if (key === "labs") labs();
@@ -1271,6 +1297,10 @@ async function route() {
         ) + queue(model.runs.filter((r) => r.state === "active"));
     else if (pages[key]) await manage(key, seq);
     else dashboard();
+    if (seq === generation) {
+      document.title = (app.querySelector("h1")?.textContent || "Operations Center") + " · Allsafe Ops";
+      if (focusContent) app.focus();
+    }
   } catch (e) {
     if (me && generation === seq) {
       app.innerHTML =
@@ -1280,5 +1310,5 @@ async function route() {
     }
   }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => route(true));
 bootstrap();

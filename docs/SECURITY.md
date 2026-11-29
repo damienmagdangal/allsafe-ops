@@ -12,3 +12,26 @@ Webhook destinations are operator-pinned by URL and IP. The sender connects to t
 The frontend lockfile and bundled library license inventory are included. The development audit identified low-severity advisories in esbuild and the transitive math dependency. Updating esbuild to 0.28.2 and pinning KaTeX 0.18.2 cleared all findings reported by npm audit. Recheck advisories before distributing a release.
 
 A native operator can allow credential rotation by provisioning a dedicated private directory and setting ALLSAFE_OPS_WEBHOOK_TOKEN_FILE. The application replaces the file atomically with owner-only permissions on POSIX. Both services must run as the same credential owner or have equivalent operating-system access. On Windows, restrict the directory ACL. The secret stays outside SQLite and the application backup.
+
+## Distribution package review, 29 November 2026
+Trivy 0.76.2 scanned exported Linux amd64 Docker images. The vulnerability database was updated at 01:03:49 UTC on 29 November 2026. The scan counted findings per installed package and advisory. A single advisory may apply to several binary packages.
+
+| Image after rebuild | Packages | Findings before → after | Remaining severities | Findings with a listed fix |
+|---|---:|---:|---|---:|
+| Ubuntu 24.04 training guest | 92 | 35 → 23 | 18 medium, 5 low | 0 |
+| Debian 13 application image shared by web and worker | 87 | 229 → 226 | 53 high, 79 medium, 81 low, 13 unknown | 0 |
+
+The build applies vendor packages through the signed APT repositories. The guest pins libc6 and libc-bin to 2.39-0ubuntu8.12. The application pins libzstd1 to 1.5.7+dfsg-1+deb13u1 and passwd and login.defs to 1:4.17.4-2+deb13u1. Rebuild the relevant images to pick up these updates. If a repository retires a pinned package, review the replacement version, rebuild and rescan.
+
+The 23 guest findings represent 14 unique advisory identifiers. The 226 application findings represent 100 unique identifiers. Debian lists 182 package findings as affected and 44 as fix deferred. High findings include util-linux binary packages, SQLite and OpenSSL. Keep them in release risk review and repeat the scans as vendor fixes become available. The application uses SQLite directly, and the worker uses TLS for HTTPS delivery. The scan establishes installed-package exposure. It does not establish runtime exploitability.
+
+For reproduction, build the two images, export each with docker save, and scan the archive with a trusted Trivy binary. The reviewed scanner image digest was sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb.
+
+```bash
+docker save -o /tmp/allsafe-lab.tar allsafe-ops-lab:1
+trivy image --input /tmp/allsafe-lab.tar --scanners vuln --pkg-types os --format json > /tmp/allsafe-lab-scan.json
+docker save -o /tmp/allsafe-web.tar allsafe-ops-web
+trivy image --input /tmp/allsafe-web.tar --scanners vuln --pkg-types os --format json > /tmp/allsafe-web-scan.json
+```
+
+The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 wheels downloaded, including pywin32 311. pip-audit on that explicit list reported zero known advisories. An actual Windows installation, named-pipe login to the Docker engine and VirtualBox execution still require a Windows host.

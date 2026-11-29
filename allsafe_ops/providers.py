@@ -175,11 +175,18 @@ class DockerTerminal:
     def close(self):
         import socket
 
-        try:
-            self.socket.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
-        self.stream.close()
+        # Unix Docker attaches through a SocketIO wrapper. Closing that wrapper
+        # alone releases its reference while the underlying socket stays open.
+        # The Windows named-pipe SDK exposes the stream directly.
+        if isinstance(self.socket, socket.socket):
+            try:
+                self.socket.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            finally:
+                self.socket.close()
+        if self.stream is not self.socket or not isinstance(self.socket, socket.socket):
+            self.stream.close()
 
 
 class VirtualBoxLab:
@@ -205,30 +212,36 @@ class VirtualBoxLab:
         )
 
     def info(self, name):
-        return self.call("showvminfo", name, "--machinereadable").stdout.decode(
-            errors="replace"
-        )
+        output = self.call("showvminfo", name, "--machinereadable").stdout
+        fields = {}
+        for line in output.decode(errors="strict").splitlines():
+            key, sep, value = line.partition("=")
+            if sep:
+                fields[key] = value.removeprefix('"').removesuffix('"')
+        return fields
 
     def owned(self):
         info = self.info(self.name)
-        path = re.search(r'^CfgFile="(.+)"$', info, re.M)
+        cfg = info.get("CfgFile")
         if (
-            not path
-            or Path(path[1]).resolve().parent != self.base / self.name
-            or f'UUID="{self.run}"' not in info
+            not cfg
+            or Path(cfg).resolve().parent != self.base / self.name
+            or info.get("UUID") != self.run
         ):
-            raise ProviderError("Guest path does not match the reserved clone.")
+            raise ProviderError("Guest path or UUID does not match the reserved clone.")
         return info
 
     def provision(self):
         info = self.info(self.template)
         if (
-            'VMState="poweroff"' not in info
-            or "SharedFolderName" in info
-            or re.search(
-                r'^(?:uartmode\d+|lptmode\d+)="(?:host|file|server|client|tcp)',
-                info,
-                re.M,
+            info.get("VMState") != "poweroff"
+            or any(k.startswith("SharedFolderName") for k in info)
+            or any(
+                re.fullmatch(r"(uartmode|lptmode)\d+", k)
+                and value.lower().startswith(
+                    ("host", "file", "server", "client", "tcp")
+                )
+                for k, value in info.items()
             )
         ):
             raise ProviderError(
@@ -300,20 +313,23 @@ class VirtualBoxLab:
         raise ProviderError("Guest Additions timed out.")
 
     def stop(self):
-        if 'VMState="running"' in self.owned():
+        if self.owned().get("VMState") == "running":
             self.call("controlvm", self.name, "poweroff")
 
     def inspect(self):
         info = self.owned()
         if (
-            'nic1="intnet"' not in info
-            or f'intnet1="{self.name}"' not in info
-            or "SharedFolderName" in info
-            or re.search(r'^nic(?:[2-9]|[1-9]\d+)="(?!none")', info, re.M)
+            info.get("nic1") != "intnet"
+            or info.get("intnet1") != self.name
+            or any(k.startswith("SharedFolderName") for k in info)
+            or any(
+                re.fullmatch(r"nic[0-9]+", k) and k != "nic1" and v != "none"
+                for k, v in info.items()
+            )
         ):
             raise ProviderError("VM isolation check failed.")
         return {
-            "state": "running" if 'VMState="running"' in info else "stopped",
+            "state": "running" if info.get("VMState") == "running" else "stopped",
             "network": "internal",
             "template": self.template,
             "memory_mb": self.spec["resources"]["memory_mb"],

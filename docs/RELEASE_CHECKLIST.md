@@ -7,9 +7,11 @@
 - [x] Start the web and restricted worker in Docker Compose and inspect health.
 - [ ] Run the native Windows 11 installation and Docker named-pipe checks.
 - [ ] Enroll a clean VirtualBox template, verify its isolation and guest PTY, and run the nine VM exercises. Verify the optional Rocky variant on its own compatible template.
-- [ ] Complete a manual keyboard, narrow-screen and screen-reader pass on all modules.
-- [ ] Recheck dependency advisories, n8n version-specific screens, and final release evidence.
+- [x] Verify keyboard routing and reflow across all 12 module landing pages at desktop and 320-pixel widths.
+- [ ] Complete human screen-reader testing, including populated detail and editor views.
+- [x] Review Windows runtime wheel advisories and scan the guest and application OS packages. Install the published fixes and rescan.
+- [ ] Review remaining vendor advisories, n8n version-specific screens and final release evidence.
 
 Telegram and Discord delivery requires the learner's separate manual configuration. The core acceptance suite uses an authenticated loopback HTTP receiver.
 
-The latest Linux Python dependency and npm lock audits returned zero known findings. Remaining dependency review includes the guest OS images and Windows-only components.
+The latest Linux Python dependency and npm lock audits returned zero known findings. See docs/SECURITY.md for the separate OS scan counts and Windows wheel review.
