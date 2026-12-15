@@ -96,3 +96,40 @@ docker build -t allsafe-ops-lab:1 lab
 ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
 node --test tests/network-tools.mjs
 ```
+
+## Linux System Administration pathway
+
+Run these commands from the repository root. Install the test requirements and Chromium first. The live tests use disposable Docker guests. Keep real homelab systems outside the tests.
+
+```bash
+docker build -t allsafe-ops-lab:1 lab
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/*tools.mjs
+.venv/bin/python -m scripts.linux_inventory
+git diff --exit-code -- docs/LINUX_INVENTORY.md
+```
+
+| Check | Evidence |
+|---|---|
+| SQLite upgrades | The tests preserved earlier guest lab results, archived networking results and schema 4 progress, time and practice notes. |
+| Linux content | The tests traversed all 57 units in order. They checked all 194 questions with incorrect and correct answers. |
+| Grading | The tests checked order, explicit variants, case-sensitive flags, octal input, hints, retries, duplicate submissions and first scores. |
+| Access | Locked URLs and API requests failed. A reference opened without credit. The combined project required both pathways. |
+| Chromium | The tests checked both home cards, mobile and desktop layouts, SVG diagrams, direct assessment, review, reload and terminal reset. |
+| Records | The tests checked Service Desk links, private KMS drafts, Mermaid rendering, bookmarks, search and separate accounts. |
+| Tools | Tests checked terminal isolation, dependencies, cron previews, allocation, all 4,096 permission patterns, Bash limits and configuration fragments. |
+| Existing operations | The Docker catalog, live analyst shift, backup recovery, editor, authorization and notification tests passed. |
+
+The first full run passed 50 tests in 173.099 seconds. The live VirtualBox test skipped because this host lacks an enrolled template. All nine JavaScript tests passed.
+
+### Selected practical checks
+
+- Ubuntu 24.04.5 ran in a disposable Docker container with networking disabled. Hard links, symbolic links and a checksum-based archive restore passed.
+- Bash parsed both scripts from Topics 34 and 53. Topic 34 rejected invalid input with status 2. The Topic 53 test kept blue on failure and selected green on success.
+- Python 3.12 produced structured inventory results for healthy and unhealthy fixtures. The Topic 49 script rejected malformed numeric input with status 2.
+
+These checks cover the listed cases. Live boot, RHEL-family services, Proxmox, paid clouds and household devices remain outside this test run.
+
+### Final Linux regression run
+
+The final run passed 50 tests in 148.600 seconds. No tests failed. Only the live VirtualBox catalog skipped. All nine JavaScript tests passed again. The regression checks now cover the progress indicator immediately after passing. They also check that stopping PostgreSQL causes a failed database check and HTTP 502 in both advanced challenges. The inventory matched all 194 distinct Linux question prompts.

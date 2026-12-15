@@ -11,6 +11,8 @@
 - [ ] Complete human screen-reader testing, including populated detail and editor views.
 - [x] Review Windows runtime wheel advisories and scan the guest and application OS packages. Install the published fixes. Scan the images again.
 - [x] Test the network upgrade, topic prerequisites, three challenges, practice records and KMS drafts.
+- [x] Test the Linux pathway upgrade, 57 units, direct assessment, diagrams, simulations, practice tickets and KMS drafts.
+- [ ] Check current certification objectives and validate the remaining distribution-specific commands. See the [Linux checklist](LINUX_IMPLEMENTATION.md).
 - [x] Verify lesson and diagram layouts at 320 and 1280 pixels. See the [network checklist](NETWORK_IMPLEMENTATION.md).
 - [ ] Repeat the Ubuntu guest package scan after the update to libc6 and libc-bin 2.39-0ubuntu8.13.
 - [ ] Review remaining vendor advisories, n8n version-specific screens and final release evidence.

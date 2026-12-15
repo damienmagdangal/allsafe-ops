@@ -1,6 +1,7 @@
 """Exercise keyboard navigation and reflow on the authenticated web application."""
 
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -123,6 +124,10 @@ class Navigation(unittest.TestCase):
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.get_by_role("link", name="Linux System Administration").click()
+            expect(page).to_have_url(url + "/#linux")
+            page.get_by_role(
+                "link", name="Analyst Development Program", exact=True
+            ).last.click()
             expect(page).to_have_url(url + "/#roadmap")
             page.locator('a[href="#scenario/handoff-permissions"]').first.click()
             expect(page.locator("h1")).to_have_text("Restore the shift handoff")
@@ -309,3 +314,145 @@ class Navigation(unittest.TestCase):
                     overflow = page.evaluate("""() => [...document.querySelectorAll("html, .unit .panel, .net-evidence, .quiz, .practice")]
                        .filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+2).map(n=>n.className)""")
                     self.assertEqual(overflow, [], (n, width))
+
+    def test_linux_acceleration(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            page.set_default_timeout(7000)
+            page.get_by_role(
+                "link", name="Linux System Administration", exact=True
+            ).click()
+            expect(page.locator(".course-nav a")).to_have_count(11)
+            page.get_by_text("View Roadmap", exact=True).click()
+            expect(page.locator(".rail li")).to_have_count(57)
+            page.goto(url + "/#linux/19/assessment")
+            expect(page.get_by_role("alert")).to_contain_text("INC-LNX-001")
+            page.locator(".rail").first.get_by_text(
+                "Attempt Assessment", exact=True
+            ).click()
+            expect(page.locator("#assessment-start")).to_be_in_viewport()
+            page.set_viewport_size({"width": 320, "height": 850})
+            forms = page.locator(".quiz")
+
+            def check(i):
+                forms.nth(i).get_by_role("button", name="Check Answer").click()
+
+            forms.first.get_by_label("gateway").check()
+            check(0)
+            forms.first.get_by_text("Show hint").click()
+            expect(forms.first).to_contain_text("Read the first response")
+            forms.first.get_by_label("fin01").check()
+            check(0)
+            for i, value in enumerate(["uname -r", "x86_64", "12"], 1):
+                forms.nth(i).locator("input").fill(value)
+                check(i)
+            expect(page.locator(".quiz-score")).to_contain_text("4 of 5 attempted")
+            for i, value in enumerate(
+                ["Collect symptoms", "Design permanent fix", "Restore service"]
+            ):
+                forms.last.locator("select").nth(i).select_option(label=value)
+            check(4)
+            expect(page.locator("#review")).to_contain_text("Direct assessment")
+            expect(page.locator("#linux-status")).to_have_text("Completed")
+            expect(page.get_by_label("Pathway progress")).to_have_js_property(
+                "value", 1
+            )
+            page.reload()
+            expect(page.locator(".quiz-score")).to_contain_text("80% · Passed")
+            page.get_by_text("Review your KMS draft").click()
+            expect(page.get_by_label("Article Markdown")).to_have_value(
+                re.compile(".*Gotchas", re.DOTALL)
+            )
+            page.get_by_text("Preview", exact=True).click()
+            expect(
+                page.frame_locator("iframe").first.locator("main")
+            ).to_have_attribute("aria-label", "Rendered diagram", timeout=12000)
+            page.goto(url + "/#linux/terminal")
+            command = page.get_by_label("Linux command")
+            command.fill("touch persistent")
+            command.press("Enter")
+            expect(page.get_by_role("log")).to_contain_text("touch persistent")
+            page.reload()
+            command.fill("ls")
+            command.press("Enter")
+            expect(page.get_by_role("log")).to_contain_text("note\npersistent")
+            page.get_by_text("Reset exercise").click()
+            expect(page.get_by_role("log")).to_contain_text("Ready.")
+            page.goto(url + "/#desk")
+            page.locator('a[href="#linux/1"]').click()
+            expect(page.locator("h1")).to_have_text(
+                "Introduction to Linux Administration"
+            )
+            page.locator("#bookmark").click()
+            expect(page.locator("#toast")).to_contain_text("Saved command reference")
+            page.goto(url + "/#linux/knowledge")
+            page.get_by_role("searchbox").fill("uname")
+            expect(page.locator(".library")).to_contain_text("Command reference")
+
+    def test_linux_units_and_tools(self):
+        from playwright.sync_api import expect
+
+        from allsafe_ops.db import transaction
+        from allsafe_ops.linux import COURSE, ORDER
+
+        with self.signed_in() as (page, url):
+            page.set_default_timeout(7000)
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            with transaction() as db:
+                db.executemany(
+                    "INSERT INTO pathway(uid,unit,completed) VALUES(1,?,'2026-01-01')",
+                    [(n + 1000,) for n in ORDER],
+                )
+            for n in ORDER:
+                page.goto(url + f"/#linux/{n}")
+                expect(page.locator("h1")).to_have_text(COURSE[n]["title"])
+                expect(page.locator(".unit h2")).to_have_count(12)
+                expect(page.locator(".device-node").first).to_be_visible()
+                expect(page.get_by_label("Linux command")).to_be_enabled()
+                for width in (320, 1280):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    overflow = page.evaluate("""() => [...document.querySelectorAll("html, .unit .panel, .net-evidence, .quiz, .practice")]
+                     .filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.scrollWidth,n.clientWidth])""")
+                    self.assertEqual(overflow, [], (n, width))
+                box = page.locator(".practice")
+                if n == 10:
+                    box.get_by_label("Octal").fill("2770")
+                    expect(box.get_by_label("Symbolic")).to_have_value("rwxrws---")
+                if n == 16:
+                    box.get_by_text("Preview schedule").click()
+                    expect(box.locator("output")).to_contain_text("+08:00")
+                if n == 18:
+                    page.locator("[data-reference] summary").first.click()
+                    expect(page.locator("[data-reference] div").first).to_contain_text(
+                        "Official reference"
+                    )
+                if n == 20:
+                    box.locator("textarea").fill(
+                        "UUID=LAB-42 /srv/data ext4 defaults 0 2"
+                    )
+                    box.get_by_text("Validate change").click()
+                    expect(box.locator("output")).to_contain_text("Approved")
+                if n == 23:
+                    box.get_by_role("combobox").first.select_option(
+                        label="Lesson evidence"
+                    )
+                    box.get_by_role("searchbox").fill("EROFS")
+                    expect(box.locator("output")).to_have_text("12:00:04 Immich EROFS")
+                if n == 34:
+                    box.get_by_text("Run script").click()
+                    expect(box.locator("output")).to_contain_text("Exit status 1")
+                if n == 54:
+                    for i in [1, 2]:
+                        box.get_by_text("Receive F17").click()
+                        expect(box.locator("fieldset output")).to_contain_text(
+                            f"{i} observations · 1 incident"
+                        )
+                    box.get_by_text("Approve simulated rollback").click()
+                    expect(box.locator("fieldset output")).to_contain_text("HTTP 200")
+            page.goto(url + "/#linux/stats")
+            expect(page.locator("main")).to_contain_text(
+                "Simulated practical challenge passed · 3/3"
+            )
+            self.assertEqual(errors, [])

@@ -6,8 +6,71 @@ You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Ope
 
 Open **Operations Center**. Each card shows your current activity, progress and estimated remaining time.
 
-- **Linux System Administration** opens **Analyst Development Program**. Select a Linux scenario to start a shift.
+- **Linux System Administration** opens the Linux dashboard. Select **Analyst Development Program** to open the existing guest lab roadmap.
 - **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
+
+## Start Linux System Administration
+
+Sign in and open **Operations Center → Linux System Administration**. On the default local installation, open [Introduction to Linux Administration](http://127.0.0.1:8000/#linux/1).
+
+The pathway has 54 topics and three required challenges. The estimate is 78 hours. At 7–10 hours each week, allow about 8–12 weeks. Change your weekly hours in **Settings**. The date is a forecast. No deadline applies.
+
+| Stage | Topics | Required simulation | Passing score |
+|---|---|---|---|
+| Easy | 1–18 | INC-LNX-001 · Restore a Department Server | 7 of 8 |
+| Medium | 19–36 | CHG-LNX-001 · Deploy and Recover an Application Server | 8 of 9 |
+| Hard | 37–54 | PRJ-LNX-001 · Enterprise Linux Operations Platform | 8 of 10 |
+
+1. Select **Learning Path**. Expand a stage and module. On a small screen open **Linux menu** to switch sections.
+2. Select **Start Lesson** for guided work. Select **Attempt Assessment** for the direct route. You can use either route for any unlocked unit.
+3. Read the mission and evidence. Select components in **Visual explanation**. Compare the state before and after a change. Use **Next step** or play, pause and restart the flow.
+4. Review command privileges and risk before a lab change. Use **Copy** for one command. Check every path and example value before use.
+5. Run the guided exercise. Attempt the independent task before opening its two hints. Save actual lab observations separately.
+6. Use the assessment shortcut or **Ready for assessment**. Each question has a **Check Answer** action. Open the hint after a missed answer.
+7. Attempt every question. A pass needs 3 of 3, 4 of 4 or 4 of 5 correct for topics. Retry any missed answer. Correct answers stay saved.
+8. Review first-attempt errors and the KMS draft. Select **Next Topic** or **Practical challenge**. The last challenge awards pathway completion.
+
+The completion method reflects the route used for the passing submission. Challenges always record **Practical challenge**. Use **Return to lesson** for guided help. Keep only one study tab open. Time tracking uses visible page time and assessment focus. It excludes external labs and may miss brief intervals.
+
+### Terminal and exercise tools
+
+The **Terminal Playground** and each embedded terminal have separate saved machines. Use only synthetic data. The app saves commands and output in your account. Reset affects only that machine. It leaves assessment scores and tickets unchanged.
+
+| Tool | First exercise |
+|---|---|
+| Terminal Playground | Run `help`, `help ls`, `pwd`, `ls -li` and `cat /etc/os-release`. Use Up and Down for history. Drag the output panel to resize it. |
+| Filesystem Explorer | Expand the tree under a terminal. Follow the app.log link and compare file ownership. |
+| Permission calculator | Enter 2770. Change the object type and umask. Compare creation permissions with existing permissions. |
+| Process and service simulator | Start ledger before PostgreSQL. Start PostgreSQL and retry ledger. Fork a worker and stop its parent. |
+| Cron expression trainer | Preview `15 2 * * 1-5` in Asia/Manila. Compare three future execution times. |
+| Storage and LVM simulator | Compare disk, partition and logical volume sizes. Change inode use and the mount UUID independently. |
+| Log analysis | Filter the timed storage incident or choose **Lesson evidence** for the current case. |
+| Performance dashboard | Compare CPU, memory and I/O symptoms for three workloads. Check your diagnosis. |
+| Bash playground | Edit the supplied script. The interpreter supports the displayed syntax. Run complete scripts only in a separate test VM. |
+| Configuration workbench | Select a fragment and change only its faulty value. The check compares the exact approved exercise text. |
+
+Use `evidence` in a lesson terminal for the original recording. It remains unchanged when you edit the simulated machine. The terminal implements a command subset. It cannot run arbitrary programs, contact your network or change the host. `repair config`, `repair cron` and `check` are simulation controls. Use the configuration workbench and the recorded evidence for commands outside the terminal subset.
+
+### Service Desk and documentation
+
+Each Linux lesson and challenge has a practice ticket. Open an unlocked ticket from **Troubleshooting Tickets** or **Service Desk**. Section J gives the impact, evidence, acceptance criteria and escalation conditions. Record the changes, test results, remaining risks and handoff owner. Select **Save ticket**. **Add to Workboard** creates a separate task. Simulated work does not reserve an operational guest.
+
+The first pass creates an editable KMS draft. Select **Review your KMS draft** to edit it. **Save to KMS** creates another draft with the selected sections. You can include the diagram or simulated terminal output. **Bookmark commands** creates a separate command reference. Search by command, service, error or ticket ID in **Knowledge Base**. Review the draft in Markdown or the visual editor before publishing. Never save real keys or secrets.
+
+### Competency evidence
+
+Open **Progress and Statistics** to compare stage results, module progress, attempts, time, hints and 19 competency domains.
+
+- **Unassessed** means you have no pass in that domain.
+- **Foundational** means one related topic passed. **Developing** means multiple related topics passed.
+- **Demonstrated in simulation** means you passed a related challenge using supplied evidence.
+- **Independently practiced** means you passed a related unit and marked all its hands-on checks yourself.
+
+Self-checks do not certify live server work. Guest lab assessments in **Analyst Development Program** retain their original validation and results.
+
+**Related Topics** displays read-only concepts from the other track. Opening a reference gives no assessment credit. After both final challenges, open the optional **Combined infrastructure capstone** on the Linux dashboard.
+
+See the [Linux curriculum, ticket and assessment inventory](LINUX_INVENTORY.md) for the full sequence.
 
 ## Start Network Administration
 

@@ -7,22 +7,22 @@ export function meter(units) {
     <progress aria-label="Completed" max="${units.length}" value="${done}"></progress></div>`;
 }
 
-export function serviceQueue({ model, panel, link }) {
-  const rows = model.network
+export function serviceQueue({ model, panel, link }, track = "network") {
+  const rows = model[track]
     .filter((t) => t.unlocked && t.ticket)
     .map(
       (t) =>
-        `<div class="list-row">${link("network/" + t.id, t.ticket + " · " + t.title)}<span class="badge">${t.record || "Open"}</span></div>`,
+        `<div class="list-row">${link(track + "/" + t.id, t.ticket + " · " + t.title)}<span class="badge">${t.record || "Open"}</span></div>`,
     );
   return panel(
-    "Network practice tickets",
+    track === "linux" ? "Linux practice tickets" : "Network practice tickets",
     rows.join("") +
       "<p class='small'>Simulated work uses no provider guest or daily ticket quota.</p>",
   );
 }
 
-export function report({ model, panel, link, esc }) {
-  const units = model.network;
+export function report({ model, panel, link, esc }, track = "network") {
+  const units = model[track];
   const sum = (k) => units.reduce((a, t) => a + t[k], 0);
   const next = units.find((t) => t.challenge && !t.passed);
   const revision = units.filter(
@@ -44,7 +44,7 @@ export function report({ model, panel, link, esc }) {
     <p>First-attempt accuracy · ${sum("first")} / ${sum("attempted")} checked questions
       ${sum("attempted") ? "(" + Math.round((sum("first") * 100) / sum("attempted")) + "%)" : ""}</p>
     <p>${sum("retries")} retries · ${sum("hints")} distinct lesson and answer hints</p>
-    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : "Network Administration pathway complete"}</p>
+    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : (track === "linux" ? "Linux System Administration" : "Network Administration") + " pathway complete"}</p>
     <p class="small">Assessment results do not certify live infrastructure skills.</p>`,
     ) +
     panel(
@@ -52,7 +52,7 @@ export function report({ model, panel, link, esc }) {
       revision
         .map(
           (t) =>
-            `<p>${link("network/" + t.id, t.title)} · ${t.retries} retries · ${t.hints} hints</p>`,
+            `<p>${link(track + "/" + t.id, t.title)} · ${t.retries} retries · ${t.hints} hints</p>`,
         )
         .join("") || "No missed answers or hints yet.",
     ) +
@@ -62,7 +62,7 @@ export function report({ model, panel, link, esc }) {
         .filter((t) => t.attempted)
         .map(
           (t) =>
-            `<p>${link("network/" + t.id, t.title)} · first ${t.first_score === null ? "pending" : t.first_score + "%"} · current ${t.score}% · ${t.retries} retries · ${t.completed ? esc(t.completed.slice(0, 10)) : "In progress"}</p>`,
+            `<p>${link(track + "/" + t.id, t.title)} · first ${t.first_score === null ? "pending" : t.first_score + "%"} · current ${t.score}% · ${t.retries} retries · ${t.method ? esc(t.method) + " · " + t.assessment_seconds + " s · " : ""}${t.completed ? esc(t.completed.slice(0, 10)) : "In progress"}</p>`,
         )
         .join("") || "No answers checked.",
     ) +
@@ -95,6 +95,12 @@ export async function archive({ api, panel, esc: e }) {
 export function recordPanel({ esc: e }, t, d) {
   if (!t.ticket) return "";
   return `<details><summary>${e(t.ticket)} · ${d.case.priority} · Practice ticket</summary>
+    ${
+      d.case.details
+        ? `<h3>${e(d.case.symptom)}</h3><p>${e(d.case.details)}</p><p>${e(d.case.timeline)}</p>
+     <p>Close after recording the outcome, verification and handoff owner. Include the KMS record ID.</p>`
+        : ""
+    }
     <p>Impact · ${e(d.case.impact)}</p><p>Objectives · ${e(t.objectives.join(" · "))}</p>
     <p>Use the topology and case evidence in E and F.</p><p>Acceptance · ${e(d.verify)}</p>
     <p>Escalation · ${e(d.case.escalate)}</p><p>Rollback · ${e(d.rollback)}</p>
@@ -161,6 +167,7 @@ export function connectRecords(ui, t, d) {
         }
       };
   }
+  const track = d.track || "network";
   const title = (t.ticket ? t.ticket + " · " : "") + t.title;
   const kinds = [
     "Personal note",
@@ -173,13 +180,23 @@ export function connectRecords(ui, t, d) {
     "Change record",
     "Glossary",
   ];
+  if (track === "linux")
+    kinds.push(
+      "Standard operating procedure",
+      "Troubleshooting note",
+      "Architecture documentation",
+      "Recovery procedure",
+      "Technical note",
+    );
+  const category =
+    (track === "linux" ? "Linux pathway" : "Network") + " / " + t.id;
   const related = model.articles.filter(
-    (a) => a.category === "Network / " + t.id,
+    (a) => a.category === category && a.mine,
   );
   $("#notes").innerHTML =
     `<label>Lesson notes and lessons learned<textarea id="takeaway"></textarea></label>
     <label>Draft type<select id="kind">${kinds.map((k) => "<option>" + k + "</option>").join("")}</select></label>
-    <div class="actions"><button id="kms">Save to KMS</button>${link("network/knowledge", "Search network articles")}</div>
+    <div class="actions"><button id="kms">Save to KMS</button>${link(track + "/knowledge", "Search " + track + " articles")}</div>
     ${related.map((a) => `<p>${link("article/" + a.id, a.id + " · " + a.title)} · ${e(a.status)}</p>`).join("")}
     <details><summary>Answer history at page load</summary>${d.history.map((r) => `<p>${e(r.at)} · Q${r.question} · ${e(JSON.parse(r.answer))} · ${r.correct ? "Correct" : "Missed"}</p>`).join("") || "No earlier attempts."}</details>`;
   bind("#kms", async () => {
@@ -188,16 +205,24 @@ export function connectRecords(ui, t, d) {
         .filter(Boolean)
         .join("\n");
     const result = await api("knowledge", "POST", {
-      kind: kind === "Glossary" ? "Knowledge base article" : kind,
+      kind: [
+        "Glossary",
+        "Architecture documentation",
+        "Technical note",
+      ].includes(kind)
+        ? "Knowledge base article"
+        : kind === "Recovery procedure"
+          ? "Runbook"
+          : kind,
       title: kind + " · " + title,
-      category: "Network / " + t.id,
-      tags: "network " + (t.ticket || "") + " " + kind,
-      body: markdown(t, d, kind, notes),
+      category,
+      tags: track + " " + (t.ticket || "") + " " + kind,
+      body: d.compose ? d.compose(kind, notes) : markdown(t, d, kind, notes),
     });
     if (ui.active()) location.hash = "article/" + result.id;
   });
   bind("#case-save", async () => {
-    await api("network/" + t.id + "/ticket", "PUT", {
+    await api(track + "/" + t.id + "/ticket", "PUT", {
       notes: $("#resolution").value,
       status: $("#case-state").value,
     });
@@ -206,9 +231,12 @@ export function connectRecords(ui, t, d) {
   bind("#to-board", async () => {
     const result = await api("tasks/0", "PUT", {
       title,
-      platform: "Network Administration",
+      platform:
+        track === "linux"
+          ? "Linux System Administration"
+          : "Network Administration",
       minutes: t.minutes,
-      notes: ("#network/" + t.id + "\n" + $("#resolution").value).slice(
+      notes: ("#" + track + "/" + t.id + "\n" + $("#resolution").value).slice(
         0,
         8000,
       ),

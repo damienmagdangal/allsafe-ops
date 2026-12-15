@@ -1,0 +1,125 @@
+37 Linux Boot Process and System Recovery
+config|D|boot01|/etc/fstab, /boot, /boot/efi, /etc/default/grub
+INC-LNX-116. A VM entered emergency mode after a storage change. Recover without altering the host bootloader.
+Trace the boot sequence|Recover a failed lab mount
+BIOS or UEFI firmware starts a bootloader such as GRUB. GRUB loads a kernel and initial RAM filesystem (initramfs). Early userspace finds the root volume. systemd then starts targets and mount units. Emergency mode provides minimal services. A rescue ISO can inspect an offline system if root cannot start.
+UEFI~Firmware|GRUB~Loader~Select entry|Kernel~initramfs~Load|systemd~local-fs.target~Mount root|Login~multi-user.target~Start services
+Boot interrupted|Kernel loaded
+GRUB loaded kernel · root mounted\nTimed out waiting for UUID=LAB-24\nDependency failed for /srv/data\nblkid: UUID=LAB-42 TYPE=ext4\nsystemd entered emergency.target
+journalctl -xb\nsystemctl --failed\nsudo blkid\nsudo findmnt --verify
+-x adds catalog explanations when available. -b selects this boot. --failed lists failed units. blkid identifies signatures. --verify checks the mount table.
+Ubuntu uses update-initramfs and RHEL uses dracut. Neither needs to run for a simple fstab typo. WSL2 and LXC cannot rehearse guest GRUB recovery.
+Use the fstab workbench or a disposable VM console with a snapshot and rescue media. Verify root already mounted.|Identify the mismatched data UUID. Back up fstab. Change only that entry in the example.|Verify the table. On an isolated recovery VM reload systemd and test sudo mount /srv/data before systemctl default.|Inspect the boot target and dependent service after a controlled restart.
+Expect the correct data source in findmnt and a normal login. Verify systemctl --failed again.
+Reinstalling GRUB cannot repair this failed data mount. Preserve the boot disk.
+Restore the known-good disposable snapshot from the hypervisor if recovery fails.
+Distinguish an initramfs prompt with no root volume from this incident.|Determine how far boot progressed.|Look for a successful root mount before systemd messages.
+www.freedesktop.org/software/systemd/man/latest/bootup.html
+order~Order the normal boot stages.~UEFI|GRUB|Kernel and initramfs|systemd targets~Firmware hands control to the loader before userspace starts.~Start before the kernel.
+exact~Which UUID should replace the missing value?~LAB-42~blkid identifies the attached data volume.~Compare the UUIDs.
+choice~Which file should receive the first reviewed correction?~/etc/fstab::/etc/default/grub|/etc/hosts~A data mount failed after root loaded.~Identify the failed subsystem.
+
+38 Linux Performance Engineering
+performance|R|compute01|/proc/pressure, /proc/meminfo, /sys/devices/system/node
+INC-LNX-117. A batch service slows interactive requests. Determine whether the server is running out of memory.
+Compare CPU, memory and I/O pressure|Choose a baseline-driven response
+The scheduler shares CPUs among runnable tasks. Saturation queues work. Linux reclaims page cache under pressure. Sustained swap activity can stall requests. I/O wait alone does not identify a disk. Pressure Stall Information (PSI) reports time lost to contention. NUMA systems group memory near CPUs. Remote memory access can increase latency.
+Batch~Workers|Memory~Page reclaim~Allocate|Swap~Page I/O~Evict|Requests~Latency~Stall
+PSI elevated|Headroom restored
+4 CPUs · baseline memory some avg10=0.10\nCPU busy 31% · MemAvailable 70 MiB of 4096\nvmstat si 1550 so 1880 KiB/s · memory some avg10=28.10\nDisk await 4 ms · CPU queue 1
+vmstat 1 4\ncat /proc/pressure/memory\nfree -m\niostat -xz 1 3
+vmstat samples four times. Compare later si and so rates. PSI some measures stalls for at least one task. avg10 covers ten seconds. free -m shows MiB. iostat -xz reports active device latency.
+On RHEL and Ubuntu verify PSI support in /proc/pressure. sysstat supplies iostat. Container counters can differ from host totals.
+Compare the three simulated workloads. Identify the constrained resource in each.|Match the recording to the dashboard by symptoms. Compare memory stalls with the baseline.|Model a smaller batch concurrency and repeat the baseline measurements. Do not create exhaustion on the host.
+Low available memory, paging and high memory PSI support memory pressure. Confirm service latency recovers with lower concurrency.
+Low free memory alone may reflect useful cache. Check available memory and stalls.
+Return the model to Alpha. Revert any disposable workload limit after the comparison.
+Diagnose high load with idle CPU and high device wait.|Check blocked tasks in vmstat.|Compare disk queues and I/O pressure.
+docs.kernel.org/accounting/psi.html
+number~How many MiB remain available?~70~MemAvailable estimates available capacity.~Use the memory row.
+choice~Which resource has the strongest evidence of contention?~Memory::CPU|Network~Swap activity and memory PSI rose together.~Compare the reported stalls.
+multi~Which observations support the diagnosis?~Sustained paging|Elevated memory PSI::CPU queue below core count|Low disk latency~Paging and memory stalls directly support pressure.~Use the memory counters.
+
+39 Kernel and Resource Management
+service|S|worker01|/etc/systemd/system/worker.service.d, /proc/sys, /sys/fs/cgroup
+A worker triggers an out-of-memory event. Limit the test service without changing shared kernel parameters.
+Read cgroup limits|Apply and undo a runtime service limit
+The kernel schedules work and manages virtual memory. Modules extend drivers. sysctl exposes kernel parameters. Namespaces isolate views. Control groups account for and limit resources. ulimit sets process limits inherited from a shell. An out-of-memory (OOM) kill can affect one cgroup even when the host has free memory.
+Worker~Service processes|cgroup~MemoryMax~Account pages|Kernel~OOM event~Enforce limit
+128 MiB cap|512 MiB cap
+worker.service memory peak 220 MiB · MemoryMax=128M\nmemory.events oom_kill 1 · host available 3 GiB\napproved lab ceiling 512M · CPUQuota=50%
+systemctl show worker -p MemoryMax\nsudo systemctl set-property --runtime worker.service MemoryMax=512M CPUQuota=50%\nsysctl vm.swappiness\nulimit -n
+-p selects one property. --runtime avoids a persistent override. CPUQuota=50% permits half of one CPU over time. sysctl reads a parameter without assignment. -n shows the open file limit.
+Verify cgroup v2 with stat -fc %T /sys/fs/cgroup. Use a full VM for kernel or module exercises on either distribution.
+Use the evidence or a throwaway systemd VM with a bounded worker. Save existing limits.|Compare the working set with the memory ceiling. Apply the approved runtime values only to the test worker.|Check the result with systemctl show. Observe normal requests and changes to memory.events without forcing an OOM.
+Expect MemoryMax=536870912 bytes and no new kills during ordinary work. Check CPU throttling against latency.
+A shell ulimit change does not automatically change a system service.
+Restore recorded runtime values after stopping the test workload or revert the lab snapshot.
+Explain why a 200 percent CPU quota can use two cores.|Quota percentages refer to one CPU.|Compare the service budget with available processors.
+www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html
+number~What was the original memory ceiling in MiB?~128~The limit was below the observed peak.~Read MemoryMax.
+exact~Which option keeps the override temporary?~--runtime~Runtime properties expire at reboot.~Find the long flag.
+choice~What explains the kill despite free host memory?~A service cgroup limit::A DNS timeout|A full boot disk~The service had a lower local ceiling.~Compare peak and cap.
+
+40 Advanced Storage Engineering
+storage|D|pve-test|LVM thin pool, /etc/pve/storage.cfg, ZFS dataset properties
+INC-LNX-112. Proxmox reports storage pressure even though the guest has free space. Protect workloads before the thin pool fills.
+Distinguish pool and guest capacity|Plan a verified storage recovery
+Thin provisioning assigns virtual capacity before allocating physical blocks. Data and metadata can fill independently. ZFS pools contain datasets with checksums and quotas. Scrubs verify blocks and can repair from redundancy. Snapshots retain old blocks. Send and receive support replication. iSCSI exposes block devices over IP. Multipathing groups routes to the same logical disk.
+Guest~40% used|Thin pool~Physical extents~Write|Volume group~20 GiB free~Allocate
+Data 98%|Capacity restored
+pool size 100 GiB · Data% 98 · Meta% 91\nVG free 20 GiB · guest df 40% used\nZFS archive scrub 0 errors · separate storage
+sudo lvs -a -o lv_name,lv_size,data_percent,metadata_percent\nsudo vgs\nzpool status\nzfs list -o name,used,avail
+-a includes internal volumes. -o selects fields. vgs reports free extents. zpool status shows device and scrub health. zfs list reports dataset space. Run each only on its relevant lab system.
+Proxmox is Debian-based. RHEL commonly uses LVM thin storage. ZFS requires separately supported packages. Use the supplied recording for ZFS.
+Set thin data to 98 and metadata to 91. Compare guest free space with the host alert.|Pause planned growth. Estimate the effect of adding 15 GiB of data space. Reserve extents for metadata and verify backups.|Model the new data percentage and track metadata separately. Review retained snapshots with their owners before approved cleanup.
+With 98 GiB allocated across 115 GiB expect about 85.2 percent data use. The metadata alert remains independent.
+Extending a virtual guest disk can worsen pool exhaustion. Never delete shared snapshots on assumption.
+Reset the model. For real storage changes require a tested migration or restore plan before allocating capacity.
+Plan an alert when metadata grows faster than data.|Track both columns over time.|Estimate time to full independently for each counter.
+man7.org/linux/man-pages/man7/lvmthin.7.html
+number~How many GiB remain in the data pool before extension?~2~Two percent of 100 GiB remains.~Use the pool size and Data%.
+number~How many GiB remain in the VG after allocating 15 GiB from 20?~5~The VG supplies the new extents.~Subtract from free space.
+multi~Which counters require separate monitoring?~Data percent|Metadata percent::Guest wallpaper|DNS TTL~Either allocation can exhaust the pool.~Inspect the two lvs fields.
+
+41 Enterprise Identity and Authentication
+logs|R|auth01|/etc/sssd/sssd.conf, /etc/krb5.conf, /etc/nsswitch.conf
+A branch cannot sign in after DNS maintenance. Local accounts still work. Preserve emergency access.
+Separate discovery, time and identity lookup|Validate the domain path in order
+LDAP provides directory records. Active Directory uses DNS service discovery and Kerberos tickets. Kerberos requires synchronized clocks. SSSD caches identities and can apply central sudo policy. PAM handles login checks. Certificate-based authentication also depends on trust and validity dates. A cached identity alone cannot prove live authentication.
+Login~PAM|SSSD~Identity cache~Request identity|Directory~LDAP and Kerberos~Discover via DNS
+SRV missing|Discovery restored
+09:02 _kerberos._tcp.corp.test SRV NXDOMAIN\n09:05 private DNS restored · SRV dc01.corp.test\n09:06 KRB_AP_ERR_SKEW · clock 720 s fast · policy 300 s\n09:10 synchronized · SSSD online · id ana@corp.test succeeds
+dig +short SRV _kerberos._tcp.corp.test\ntimedatectl status\nsystemctl status sssd\nid ana@corp.test
++short prints DNS answers. SRV locates a service. timedatectl reports synchronization. status checks SSSD. id tests name resolution through configured identity sources.
+RHEL commonly uses authselect, realmd and chronyd. Ubuntu can use realmd with SSSD and chrony or systemd-timesyncd. Verify local versions.
+Select Lesson evidence. Trace the failed SRV query. Compare the result after DNS restoration.|Calculate the clock offset against policy. Plan restoration of the approved time source before retrying.|Check SSSD status and identity lookup. Require a fresh authorized lab login and review central sudo grants separately.
+Expect a valid DC record, synchronized time and successful lookup. Treat live login as a separate check.
+Deleting the identity cache can remove offline access. Do not change domain time or expose keytabs.
+Clear the filter. Keep local console access and revert only the disposable DNS profile if rehearsing.
+Explain a successful id lookup during a directory outage.|Check whether SSSD is offline.|Distinguish cached records from fresh tickets.
+documentation.ubuntu.com/server/how-to/sssd/with-active-directory/
+number~How many seconds above policy was the clock offset?~420~720 minus 300 gives 420.~Subtract the tolerance.
+exact~Which record type enables service discovery here?~SRV~SRV records locate Kerberos services.~Read the query type.
+order~Order the recorded recovery checks.~Private DNS|Clock synchronization|SSSD online|Identity lookup~Discovery and time precede the final lookup.~Follow the timeline.
+
+42 Enterprise Logging and Security Operations
+logs|R|logs01|/etc/rsyslog.d, /etc/systemd/journald.conf.d, /var/log/audit
+Security Operations must explain a service interruption across three servers and preserve the change evidence.
+Correlate a shared change ID|Separate file changes from service symptoms
+rsyslog forwards events. journald can use Storage=persistent with disk limits. Auditd records configured security events. File integrity monitoring compares trusted hashes. Loki indexes labels and OpenSearch supports indexed document queries. Set retention by policy. Protect log access and synchronize clocks before correlation.
+App nodes~UTC events|Collector~rsyslog~Forward|Loki~Service labels~Store|Analyst~Timeline~Query
+Clock mismatch|UTC normalized
+10:01:00Z cfg01 audit change C42 ledger.conf\n10:01:02Z app01 integrity hash changed C42\n10:01:04Z app01 invalid port · stopped\n10:01:05Z proxy01 upstream refused · 502\n10:02:10Z app01 restore C42 · healthy
+journalctl --utc -u ledger --since 10:00\nsudo ausearch -k ledger_config -i\nsudo rsyslogd -N1
+--utc normalizes timestamps. -u filters a unit. --since bounds time. ausearch -k selects an existing audit key and -i interprets values. rsyslogd -N1 checks syntax without starting another daemon.
+Ubuntu uses auditd and RHEL uses the audit package. Confirm rsyslog installation on minimal systems. Keep logs within approved retention limits.
+Filter Lesson evidence by C42. Record the configuration item and integrity event.|Clear the filter and correlate the application exit with the proxy symptom.|Write a UTC timeline with impact, authorized change reference and recovery. Keep raw logs restricted.
+The application stopped before the proxy 502. Verify the restored configuration hash and a healthy request before closure.
+A hash difference alone cannot identify unauthorized intent. Compare the approved change record.
+Clear filters. Keep sanitized references and preserve original audit evidence.
+Plan a retention check for a collector with incomplete events.|Check forwarding queues and timestamps.|Compare local journal counts with received records.
+www.freedesktop.org/software/systemd/man/latest/journald.conf.html
+exact~Which change ID correlates the events?~C42~The audit and integrity rows share this identifier.~Compare the first two lines.
+exact~Which server logged the downstream 502?~proxy01~The proxy reported refusal after the app stopped.~Read the origin field.
+number~How many seconds elapsed from the service stop to the 502?~1~The events occurred at seconds four and five.~Compare the UTC timestamps.

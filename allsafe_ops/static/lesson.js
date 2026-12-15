@@ -1,8 +1,9 @@
+import { related, bindReferences } from "./linux-records.js";
 import { diagram } from "./diagram.js";
 import { practice, segmentation, resilience } from "./practice.js";
 import { recordPanel, connectRecords } from "./network-records.js";
 
-function question(q, n, e) {
+export function question(q, n, e) {
   const value = q.result?.answer,
     type = q.kind;
   let controls;
@@ -120,7 +121,7 @@ export function lessonPage(ui, t, d, nav) {
       "K · Knowledge consolidation",
       `<p>${e(d.verify)}</p>${code(d.command)}<p>Remember · ${e(d.mistake)}</p>
       <p>Official reference · <a href="${e(d.reference)}" rel="noopener noreferrer" target="_blank">${e(new URL(d.reference).hostname + d.reference.split(new URL(d.reference).hostname)[1])}</a></p>
-      <div id="notes"></div><div id="next"></div>`,
+      ${related(ui, d)}<div id="notes"></div><div id="next"></div>`,
     ) +
     "</article>";
   const $ = (s) => app.querySelector(s);
@@ -134,19 +135,67 @@ export function lessonPage(ui, t, d, nav) {
     $(".practice").after(extra);
     resilience(extra);
   }
+  bindReferences(ui);
   connectRecords(ui, t, d);
+  return bindLesson(ui, t, d, map);
+}
+
+export function bindLesson(ui, t, d, map, direct = false) {
+  const { app, esc: e, api, notice, link } = ui;
+  const track = d.track || "network",
+    base = track + "/" + t.id;
+  const $ = (s) => app.querySelector(s);
   function score(state) {
+    if (track === "linux") {
+      $("#linux-status").textContent = state.passed
+        ? "Completed"
+        : state.attempted === state.total
+          ? "Needs Review"
+          : state.attempted || state.ready
+            ? "Assessment Pending"
+            : "In Progress";
+      $('progress[aria-label="Pathway progress"]').value =
+        ui.model.linux.filter((x) => x.id !== t.id && x.passed).length +
+        Number(state.passed);
+      $("#review").innerHTML =
+        (state.passed
+          ? "<h3>Assessment review</h3><p>" +
+            e(state.method) +
+            " · Best " +
+            state.best +
+            "% · First " +
+            state.first_score +
+            "% · " +
+            state.retries +
+            " retries · " +
+            state.assessment_seconds +
+            " s</p>" +
+            "<p>" +
+            e(d.verify) +
+            "</p>" +
+            (state.draft
+              ? link("article/" + state.draft, "Review your KMS draft", "btn")
+              : "")
+          : state.retries >= 2 || state.attempted - state.first >= 2
+            ? link(base, "Review the guided lesson", "btn")
+            : "") +
+        (state.missed.length
+          ? "<p>Review first-attempt errors</p><ul>" +
+            state.missed.map((x) => "<li>" + e(x) + "</li>").join("") +
+            "</ul>"
+          : "");
+    }
     $(".quiz-score").textContent =
       `${state.score}% · ${state.passed ? "Passed" : state.attempted + " of " + d.questions.length + " attempted · Not passed yet"}`;
     $("#next").innerHTML = state.passed
       ? d.next
         ? link(
-            "network/" + d.next,
+            track + "/" + d.next,
             d.next > 54 ? "Practical challenge" : "Next Topic",
             "btn primary",
           )
         : link(
-            "network/stats",
+            track + "/stats",
             "Pathway complete · View progress",
             "btn primary",
           )
@@ -179,6 +228,8 @@ export function lessonPage(ui, t, d, nav) {
     try {
       await api(base + "/ready", "POST");
       button.hidden = true;
+      if (track === "linux")
+        $("#linux-status").textContent = "Assessment Pending";
       $(".quiz input,.quiz select")?.focus();
     } catch (err) {
       notice(err.message);
@@ -237,7 +288,12 @@ export function lessonPage(ui, t, d, nav) {
       }
       fieldset.disabled = true;
       try {
-        const r = await api(base + "/answers/" + n, "POST", { answer });
+        const elapsed = track === "linux" ? tick(true) : 0;
+        const r = await api(base + "/answers/" + n, "POST", {
+          answer,
+          direct,
+          elapsed,
+        });
         if (!ui.active()) return;
         show(r.result);
         if (r.attempted >= d.attempted && r.score >= d.score) {
@@ -253,7 +309,32 @@ export function lessonPage(ui, t, d, nav) {
   }
   let last = performance.now();
   let visible = !document.hidden;
-  function tick() {
+  let assessing = direct;
+  const assessment = $("#assessment-start");
+  if (assessment) {
+    assessment.closest(".panel").addEventListener("focusin", () => {
+      if (!assessing) {
+        tick();
+        assessing = true;
+      }
+    });
+    app.addEventListener(
+      "focusin",
+      function change(event) {
+        if (!ui.active()) return app.removeEventListener("focusin", change);
+        if (
+          assessing &&
+          event.target.closest(".panel") &&
+          !assessment.closest(".panel").contains(event.target)
+        ) {
+          tick();
+          assessing = false;
+        }
+      },
+      { signal: map.controller.signal },
+    );
+  }
+  function tick(submitting = false) {
     const now = performance.now(),
       seconds = Math.min(30, Math.floor((now - last) / 1000));
     last = now;
@@ -269,9 +350,10 @@ export function lessonPage(ui, t, d, nav) {
           "Content-Type": "application/json",
           "X-CSRF-Token": ui.me.csrf,
         },
-        body: JSON.stringify({ seconds }),
+        body: JSON.stringify({ seconds, assessing: assessing && !submitting }),
       }).catch(() => {});
     }
+    return submitting && visible ? seconds : 0;
   }
   const visibility = () => {
     tick();
@@ -280,6 +362,7 @@ export function lessonPage(ui, t, d, nav) {
   document.addEventListener("visibilitychange", visibility);
   const timer = setInterval(tick, 30000);
   return () => {
+    map.controller?.abort();
     clearInterval(timer);
     map.stopDiagram?.();
     document.removeEventListener("visibilitychange", visibility);

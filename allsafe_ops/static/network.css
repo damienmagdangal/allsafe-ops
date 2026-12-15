@@ -386,3 +386,110 @@
 .device-node[data-changed="true"] {
   border-bottom: 3px solid var(--info);
 }
+.level-1 {
+  color: var(--accent);
+}
+.level-2 {
+  color: var(--warn);
+}
+.level-3 {
+  color: var(--danger);
+}
+.linux .module {
+  padding: 0.6rem 0.25rem;
+}
+.linux > .panel,
+.linux .panel-body,
+.linux .rail,
+.linux details,
+.linux label,
+.sandbox,
+.linux .library {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.linux .net-evidence,
+.linux pre,
+.sandbox pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  word-break: break-word;
+}
+.linux .sandbox pre {
+  resize: vertical;
+  height: 16rem;
+  min-height: 6rem;
+  overflow: auto;
+  background: #08131d;
+  color: #aff3da;
+  padding: 0.8rem;
+  border-radius: 0.45rem;
+}
+.linux textarea {
+  width: 100%;
+  min-height: 7rem;
+  font-family: var(--mono);
+}
+.linux button,
+.linux .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.linux .actions {
+  margin: 0.7rem 0;
+}
+.linux .practice:empty {
+  display: none;
+}
+.linux .practice input[type="checkbox"] {
+  width: auto;
+}
+.linux .check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.linux .check-grid label {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+.linux #assessment-start:focus {
+  outline: 2px solid var(--accent);
+}
+.linux .rail .open {
+  border-inline-start: 2px solid var(--accent);
+  padding-left: 0.4rem;
+}
+.linux .rail .open::before {
+  left: -1.84rem;
+}
+@media (max-width: 36rem) {
+  .linux .rail .open::before {
+    left: -1.34rem;
+  }
+  .linux .rail .open {
+    padding: 0;
+  }
+  .linux .check-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mobile-learning {
+  margin-bottom: 0.7rem;
+}
+.mobile-learning .course-nav .btn {
+  font-size: 0.81rem;
+  padding: 0.4rem 0.25rem;
+}
+.linux .practice .check-grid label:has(input[type="number"]) {
+  display: block;
+}
+.linux .practice .check-grid input[type="number"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}

@@ -1,0 +1,125 @@
+25 Persistent Network Configuration
+config|S|ops01|/etc/netplan/60-lab.yaml, /etc/NetworkManager/system-connections
+The operations VM lost its default route and DNS after restart. Recover the isolated adapter from the console.
+Select the active network manager|Verify a persistent route and resolver
+Netplan generates settings for systemd-networkd or NetworkManager. DHCP can supply addresses, routes and DNS. A manual profile needs all three. Runtime ip changes disappear on restart. WSL2 can regenerate resolver settings independently of the Windows adapter.
+ens18~10.10.30.25/24|Gateway~10.10.30.1~Default route|Pi-hole~10.10.30.53~DNS lookup
+via 10.10.99.1|via 10.10.30.1
+ens18 10.10.30.25/24 · gateway 10.10.99.1 · DNS 10.10.30.99\napproved DHCP offer router 10.10.30.1 DNS 10.10.30.53
+ip -br addr\nip route\nresolvectl status\nsudo netplan generate\nsudo netplan try --timeout 60
+-br gives a brief address list. route shows next hops. resolvectl shows DNS for systemd-resolved. generate parses YAML. try temporarily applies it for 60 seconds pending confirmation.
+On RHEL inspect nmcli connection show. On a cloned lab profile use nmcli con mod lab ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns "" then nmcli con up lab from console.
+Back up the active lab profile. Keep console access. Confirm a DHCP offer exists.|Choose Netplan in the workbench. Enable dhcp4 and remove stale manual settings from the isolated profile only.|Validate and try from the console. Confirm only after checking the approved gateway and resolver.
+Check ip route and getent hosts ledger.test after a lab reboot. Expect the offered router and working DNS.
+Two managers can compete for one interface. Check the renderer and all merged files.
+Restore the saved profile from console. Verify the actual state after any automatic timeout.
+Plan a static replacement for the same subnet.|Identify a free host address first.|Define addresses, a default route and nameservers.
+netplan.readthedocs.io/en/stable/netplan-try/
+ip~Which gateway in the approved offer is on the local subnet?~10.10.30.1~It shares the client prefix.~Read the DHCP router.
+ip~Which resolver replaces the stale address?~10.10.30.53~The offer identifies the resolver.~Find the DNS option.
+number~How many seconds does the example allow for confirmation?~60~The timeout sets the confirmation window.~Read the final argument.
+
+26 Network File Services
+shell|S|nfs01|/etc/exports, /etc/fstab, /etc/samba/smb.conf
+INC-LNX-107. A Debian guest can mount reports. A Windows 11 analyst using WSL2 reports a timeout.
+Configure one read-only NFS export|Separate transport failure from identity mismatch
+Network File System (NFS) presents remote directories. AUTH_SYS commonly depends on numeric identities. Samba serves SMB shares with authentication and filesystem permissions. A timeout suggests a path or service issue. Permission denied after mounting points to access controls. A persistent network mount can delay boot.
+Client~10.10.30.25|NFSv4~TCP 2049~Private LAN|Reports~/srv/reports~Read-only export
+No route|Private route
+/srv/reports 10.10.30.25(ro,sync,root_squash)\nLinux client findmnt: 10.10.30.10:/srv/reports nfs4\nWSL2 ip route get 10.10.30.10 → Network is unreachable
+sudo exportfs -rav\nsudo mount -t nfs -o vers=4,ro 10.10.30.10:/srv/reports /mnt/reports\nfindmnt /mnt/reports
+exportfs -r reapplies exports, -a includes all and -v reports changes. mount -t selects NFS. -o specifies version and read-only mode. findmnt shows the active source.
+Ubuntu uses nfs-kernel-server and nfs-common. RHEL uses nfs-utils and nfs-server. Preserve SELinux and limit firewalld to the lab client.
+Use two isolated VMs with the example roles. Install the approved NFS packages. Create /srv/reports and a readable sample file.|Back up exports. Add the example line. Apply it on the dedicated server. Create /mnt/reports on the client and mount it.|Read the sample as the intended user. Compare the WSL2 route with the Windows VPN path. Check kernel NFS support before retrying.
+Verify the export with exportfs -v and findmnt. Use _netdev,nofail for an optional persistent lab mount after successful testing.
+A working Windows share does not guarantee WSL2 routing or kernel support. Never broaden the export to hide a timeout.
+Unmount the test client first. Restore exports and reapply them on the lab server.
+Investigate a readable mount that denies access to one employee.|Check the user’s numeric identity.|Compare id and ls -ln on both machines.
+documentation.ubuntu.com/server/how-to/networking/install-nfs/
+number~Which TCP port does this NFSv4 lab use?~2049~The server listens for NFS on 2049.~Read the architecture panel.
+exact~Which export option maps remote root to an anonymous identity?~root_squash~It prevents automatic root privilege on the server.~Inspect the last export option.
+choice~What should the WSL2 analyst check first?~Route to the server::Change ownership|Make the export writable~The route lookup failed before access checks.~Read the WSL2 message.
+
+27 Web Server Administration
+config|S|web01|/etc/nginx/sites-available, /var/log/nginx/error.log
+INC-LNX-109. The internal status page works but application requests return HTTP 502.
+Validate a server block|Recover the dynamic upstream
+Nginx server blocks and Apache virtual hosts select sites by name. A document root supplies static files. A proxy passes dynamic requests to an application. HTTP 403 indicates forbidden access. A 502 often indicates an upstream connection or response failure.
+Browser~status.test|Nginx~127.0.0.1:8088~Host header|Ledger~127.0.0.1:8080~Proxy
+Upstream 8081|Upstream 8080
+server { listen 127.0.0.1:8088; server_name status.test; root /srv/site; location /api { proxy_pass http://127.0.0.1:8081; } }\nGET / 200 · GET /api 502\nconnect() failed (111: Connection refused)\nss LISTEN 127.0.0.1:8080
+sudo nginx -t\nss -lnt\ncurl -i -H 'Host: status.test' http://127.0.0.1:8088/api
+-t tests Nginx syntax. ss -lnt lists TCP listeners. curl -i displays response headers and -H sets the virtual host. A successful parse cannot test an upstream.
+Ubuntu uses apache2 and apache2ctl configtest. RHEL uses httpd and httpd -t. RHEL Nginx commonly reads /etc/nginx/conf.d/*.conf. Verify SELinux access.
+Use a disposable Nginx VM. Create /srv/site/index.html and an api file. Start python3 -m http.server 8080 --bind 127.0.0.1 from that directory.|Save the server block under /etc/nginx/conf.d/status.conf on the lab host. Check syntax before sudo systemctl reload nginx.|Test both paths. Match the logged port to ss. Correct the port in the workbench and lab block. Validate and reload.
+Expect HTTP 200 for / and /api with the correct Host header. Inspect new error log lines.
+Changing file permissions cannot start a missing upstream.
+Stop the private Python server. Restore the prior block, validate and reload only the lab service.
+Diagnose a 403 when the index exists.|Check execute on each parent directory.|Inspect namei -l and the web service identity.
+nginx.org/en/docs/beginners_guide.html
+number~Which HTTP status affected the application path?~502~The static request succeeded while the upstream failed.~Read GET /api.
+number~Which port should proxy_pass target?~8080~The application listens on the reported socket.~Match ss with the proxy destination.
+order~Order the safe Nginx update.~Edit lab copy|Check syntax|Reload service|Probe application~Validate before affecting traffic.~The probe follows activation.
+
+28 Reverse Proxies and Certificate Management
+config|S|proxy01|Nginx Proxy Manager proxy host, lab-ca.pem
+INC-LNX-114. Staff cannot open Immich through the internal proxy. The certificate renewal alert was missed.
+Validate a TLS chain and hostname|Replace an expired lab certificate
+A reverse proxy terminates Transport Layer Security (TLS) and forwards requests upstream. The leaf certificate must cover the requested name. Intermediates link it to a trusted certificate authority (CA). Internal clients need the approved CA root. Name resolution and time affect verification.
+Client~photos.test|Proxy~TLS 443~Validate chain|Immich~2283~Private upstream
+Expired leaf|Renewed chain
+UTC 2026-06-10\nsubjectAltName DNS:photos.test\nnotAfter=Jun 01 00:00:00 2026 GMT\nverify error:num=10:certificate has expired\nupstream HTTP 200
+openssl s_client -connect photos.test:443 -servername photos.test -verify_hostname photos.test -verify_return_error -CAfile lab-ca.pem\ncurl --cacert lab-ca.pem -I https://photos.test/
+-connect selects the endpoint. -servername selects the virtual host. -verify_hostname checks identity. -verify_return_error stops on failure. -CAfile and --cacert select the test CA. -I requests headers.
+Ubuntu stores local trust anchors under /usr/local/share/ca-certificates. RHEL uses /etc/pki/ca-trust/source/anchors. Use the lab CA file directly here.
+Verify private DNS and UTC time. Read the sample expiry and upstream result.|In a disposable Nginx Proxy Manager instance create a proxy host for photos.test to the isolated Immich address on port 2283.|Use SSL Certificates to import an approved renewed lab chain and matching private key locally. Select it on the proxy host. Keep keys outside KMS.|Repeat both checks. Add an expiry alert with a 30-day warning.
+Require a trusted chain, matching hostname, future expiry and an expected application response.
+Bypassing certificate checks hides the incident. An upstream HTTP 200 does not prove TLS validity.
+Remove the isolated proxy host or restore its known-good certificate binding. Leave home services unchanged.
+Diagnose a valid certificate issued only to files.test.|Inspect subjectAltName.|Compare the exact browser hostname.
+docs.openssl.org/3.0/man1/openssl-s_client/
+number~Which verification error number appears?~10~The recording explicitly identifies expiration.~Read the number after num.
+exact~Which hostname must the renewed certificate cover?~photos.test~Clients request the proxy hostname.~Inspect subjectAltName.
+choice~Which repair addresses the recorded fault?~Renew the leaf and serve its chain::Restart Immich|Disable trust checks~The upstream works and the leaf expired.~Compare the two dates.
+
+29 Database Administration Fundamentals
+shell|D|db01|PostgreSQL pg_hba.conf, postgresql.conf, app connection profile
+INC-LNX-110. The restored application cannot connect to its PostgreSQL database. Keep the original database intact.
+Restore a sample dump into a fresh database|Separate authentication from connection saturation
+PostgreSQL roles grant login and object privileges separately. pg_hba.conf controls client authentication. MariaDB uses accounts with user and host parts. Connection pools reuse sessions. Hitting a connection limit differs from a rejected credential. Preserve logs and avoid placing passwords in shell history.
+Ledger~App role|PostgreSQL~5432~Authenticate|ledger_copy~Restored rows~Query
+Old secret|Approved profile
+pg_isready: accepting connections\nsessions 8/100\nFATAL: password authentication failed for user "ledger_app"\nledger_copy invoices count 42
+pg_dump -Fc ledger_sample -f sample.dump\ncreatedb ledger_copy\npg_restore --no-owner -d ledger_copy sample.dump\npsql -d ledger_copy -c 'SELECT count(*) FROM invoices;'
+-Fc creates a custom archive. -f names its output. createdb creates a new database. --no-owner skips ownership restoration. -d selects the target. -c runs a fixed query. Use an authorized lab owner.
+Ubuntu clusters often use /etc/postgresql/<version>/main. RHEL often uses /var/lib/pgsql/data. Query SHOW config_file for the real path. MariaDB uses mariadb-dump.
+On a disposable cluster use an approved sample database with an invoices table. Verify ledger_copy is absent.|Create the dump, new database and restore in order. Use only trusted input. Check the row count.|Compare the connection limit and FATAL line. Restore the approved lab connection profile. Grant only required CONNECT, schema USAGE and table SELECT to the reporting role.
+Connect as the application role with a secure prompt. Expect 42 rows in the fixture. Confirm new authentication errors stop.
+A successful database health probe does not verify the application credentials.
+Return to the previous isolated profile. Revert the disposable VM snapshot after securing the test evidence.
+Diagnose a successful login followed by permission denied for table invoices.|Separate login from object privileges.|Check the role’s table grants.
+www.postgresql.org/docs/current/backup-dump.html
+choice~Which layer failed in the recording?~Password authentication::Connection limit|Listener startup~The server accepted connections and rejected the login.~Inspect FATAL.
+number~How many restored invoice rows should the sample contain?~42~The verification query counts 42.~Read the last line.
+exact~Which restore target keeps the sample database separate?~ledger_copy~The command selects a fresh database.~Read the -d argument.
+
+30 Application Support and Deployment
+service|S|app02|/etc/ledger.conf, /opt/ledger, ledger.service
+INC-LNX-119. A configuration deployment broke the application health check. Roll back without changing the database.
+Trace the service environment|Recover the last working configuration
+An application depends on a runtime, service account, configuration and reachable data store. An environment file supplies startup variables. Runtime directories must be writable by the service account. A health endpoint tests behavior after deployment. Keep prior versions and compatible database schemas.
+Release~v2|Environment~PORT setting~Read profile|ledger~Service account~Start|Health~HTTP~Probe
+PORT=bad|PORT=8080
+09:10 release v1 healthy · PORT=8080\n09:12 v2 config PORT=bad\n09:13 ledger: invalid integer PORT\npostgresql active · /health connection refused
+systemctl cat ledger\njournalctl -u ledger -n 20\ncurl -fsS http://127.0.0.1:8080/health
+cat displays the unit and overrides. -u filters the journal and -n limits rows. curl -f fails on HTTP errors, -s hides progress and -S retains errors.
+EnvironmentFile can point to /etc/default on Ubuntu or /etc/sysconfig on RHEL. Inspect the unit before choosing a file.
+In a lab create a private health file containing OK. Serve its directory with python3 -m http.server 8080 --bind 127.0.0.1 and verify the example request.|Review the recorded v2 failure. In the terminal inspect cat /etc/ledger.conf. Run repair config then systemctl restart ledger.|Compare the restored value, socket and application response. In a real rehearsal redeploy only after peer review.
+Expect PORT=8080, active ledger, a listening socket and HTTP 200 on the lab endpoint.
+Changing the application account cannot repair an invalid integer. Do not log secret environment values.
+Stop the temporary Python server. Restore the recorded v1 package and profile in the disposable environment.
+Plan a rollback when the release changed the database schema.|Check backward compatibility.|Test the previous binary against an isolated data copy.
+www.freedesktop.org/software/systemd/man/latest/systemd.exec.html
+text~Which release was last healthy?~v1|1~The baseline preceded the change.~Use the earliest health line.
+exact~Which value did the parser reject?~bad~PORT expects a number.~Read the v2 assignment.
+multi~Which checks demonstrate application recovery?~Healthy HTTP response|Expected listening socket::Deployment started|Database process alone~Check both the listener and user path.~Look above the database layer.

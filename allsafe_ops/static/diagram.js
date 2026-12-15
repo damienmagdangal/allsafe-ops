@@ -64,16 +64,21 @@ const changes = {
 // Each entry names a device, its logical role and its incoming physical link.
 export function diagram(root, d, e) {
   const nodes = d.diagram.map((x) => x.split("~"));
-  const [device, oldValue, newValue, restrict] = changes[d.id];
+  const system = Boolean(d.transition);
+  const [device, oldValue, newValue, restrict] = system
+    ? [d.changedNode, ...d.transition]
+    : changes[d.id];
   // Capacity, stale data and policy errors can still forward a packet.
-  const degraded = [
-    3, 4, 5, 12, 28, 33, 35, 36, 40, 44, 47, 48, 50, 52, 53, 54,
-  ].includes(d.id);
+  const degraded =
+    !system &&
+    [3, 4, 5, 12, 28, 33, 35, 36, 40, 44, 47, 48, 50, 52, 53, 54].includes(
+      d.id,
+    );
   let before = false;
   const roleAt = (i) => {
     if (i !== device) return nodes[i][1];
     if (before) return oldValue;
-    return [3, 6, 10, 41].includes(d.id) ? newValue : nodes[i][1];
+    return system || [3, 6, 10, 41].includes(d.id) ? newValue : nodes[i][1];
   };
   const flow = d.flow.length
     ? d.flow
@@ -83,13 +88,13 @@ export function diagram(root, d, e) {
     return { a: +a - 1, b: +b - 1, label };
   });
   root.innerHTML = `<div class="topology">
-    <div class="inline"><strong>Simulated traffic</strong><span class="badge">No live capture</span></div>
-    <div class="toolbar"><button data-act="view">Physical view</button><button data-act="state">Before change</button>
+    <div class="inline"><strong>${system ? "Simulated system" : "Simulated traffic"}</strong><span class="badge">${system ? "No live host" : "No live capture"}</span></div>
+    <div class="toolbar"><button data-act="view">${system ? "Dependency view" : "Physical view"}</button><button data-act="state">Before change</button>
     <button aria-label="Zoom in" data-act="in">+</button><button aria-label="Zoom out" data-act="out">−</button>
     <button data-act="reset">Fit</button><button data-act="full">Full screen</button></div>
     <p class="comparison"></p>
-    <div class="canvas" tabindex="0" aria-label="Topology. Drag or scroll to pan. Select a device for details."><div class="drawing"></div></div>
-    <div class="toolbar"><button data-act="play">Play flow</button><button data-act="step">Next packet</button>
+    <div class="canvas" tabindex="0" aria-label="Diagram. Drag or scroll to pan. Select a device for details."><div class="drawing"></div></div>
+    <div class="toolbar"><button data-act="play">Play flow</button><button data-act="step">${system ? "Next step" : "Next packet"}</button><button data-act="restart">Restart flow</button>
     <span class="small">→ Direction · ✓ Forward · × Block · △ Check</span></div>
     <p class="packet" role="status"></p><div class="callout device"></div>
     <details><summary>Text description</summary><p>Example links and original device details</p><p>${e(d.edges.map(([a, b, label]) => nodes[a][0] + " (" + nodes[a][1] + ") via " + label + " to " + nodes[b][0] + " (" + nodes[b][1] + ").").join(" "))}</p>
@@ -143,13 +148,15 @@ export function diagram(root, d, e) {
         return narrow ? `M${x} ${y}H22V${v}H${u}` : `M${x} ${y}V26H${u}V${v}`;
       })
       .join(" ");
-    drawing.innerHTML = `<svg width="${Math.round(w * zoom)}" height="${Math.round(h * zoom)}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Example network">
+    drawing.innerHTML = `<svg width="${Math.round(w * zoom)}" height="${Math.round(h * zoom)}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Example architecture">
       <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="${color}"/></marker></defs>
       <path stroke="var(--border-strong)" stroke-width="2" fill="none" d="${paths}"/>
       ${nodes
         .map(([name, role, link], i) => {
           const [a, b] = pos(i);
-          const label = physical ? link || "Source interface" : roleAt(i);
+          const label = physical
+            ? link || (system ? "Start" : "Source interface")
+            : roleAt(i);
           return `<foreignObject x="${a - (narrow ? 93 : 80)}" y="${b - 45}" width="${narrow ? 186 : 160}" height="90">
           <button xmlns="http://www.w3.org/1999/xhtml" class="device-node" data-id="${i}" data-changed="${i === device}" aria-pressed="${selected === i}">
           ${icon(i === 0 ? "terminal" : i === nodes.length - 1 ? "server" : "network", 17)}${e(name)}<small>${e(label)}</small></button></foreignObject>`;
@@ -196,17 +203,38 @@ export function diagram(root, d, e) {
       return;
     }
     const act = b.dataset.act;
-    if (act === "play" && timer) return stop();
-    stop();
-    if (act === "play") {
-      index = 0;
+    if (act === "play" && timer) {
+      stop();
+      drawing.querySelector("svg").pauseAnimations?.();
+      b.textContent = "Resume";
+      return;
+    }
+    if (act === "play" && b.textContent === "Resume") {
+      drawing.querySelector("svg").unpauseAnimations?.();
       timer = setInterval(next, 1900);
       b.textContent = "Pause";
+      return;
+    }
+    stop();
+    if (act === "restart") {
+      index = 0;
+      before = false;
+      $('[data-act="state"]').textContent = "Before change";
+    }
+    if (act === "play" || act === "restart") {
+      timer = setInterval(next, 1900);
+      $('[data-act="play"]').textContent = "Pause";
     }
     if (act === "step") return next();
     if (act === "view") {
       physical = !physical;
-      b.textContent = physical ? "Logical view" : "Physical view";
+      b.textContent = system
+        ? physical
+          ? "Component view"
+          : "Dependency view"
+        : physical
+          ? "Logical view"
+          : "Physical view";
     }
     if (act === "state") {
       before = !before;

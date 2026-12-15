@@ -37,3 +37,23 @@ Migration 003 stores the original network results in `network_progress`. Migrati
 FastAPI calculates scores from the saved answers. It checks all previous completion dates before returning a lesson or accepting an update. A transaction records each attempt and any new completion date together. Checklist selections and practice ticket status cannot grant credit.
 
 Keep unit and question IDs stable when updating content. Changing the meaning or position of an existing question requires a migration for saved answers. Regenerate the [public inventory](NETWORK_INVENTORY.md) after a change. Run the [acceptance tests](ACCEPTANCE_TESTS.md#network-administration-pathway) before deployment.
+
+## Linux System Administration
+
+The Linux dashboard uses `#linux`. The original guest roadmap stays at `#roadmap`. The client uses the same unit numbers in both pathways. Each API route names its track. The first challenge has ID 55 and follows Topic 18. Challenges 56 and 57 follow Topics 36 and 54.
+
+| Component | Responsibility |
+|---|---|
+| `allsafe_ops/linux/*.lesson` | Store nine private modules with fixed questions, answers, explanations, lab evidence and references. |
+| `linux/__init__.py` and `linux/records.py` | Read and check unit definitions. Prepare ticket details, competency mappings, diagrams and draft sections. |
+| `network.py` | Register two instances of Pathway. Check all prerequisites and grade answers inside SQLite transactions. |
+| `linux/sandbox.py` | Parse a bounded command language. Update a virtual filesystem and services. Preview cron schedules with zoneinfo. |
+| `linux.js` and `linux-records.js` | Show the Linux dashboard, lessons, assessment shortcuts, references, drafts, practice records and statistics. |
+| `lesson.js`, `diagram.js` and `network-records.js` | Share assessment controls, study timers, SVG diagrams and Service Desk controls across both tracks. |
+| `linux-tools.js` | Render ten tools. Use local data for exercises and the authenticated API for terminal state and cron previews. |
+
+Migration 005 adds completion method, assessment time and a draft link to `pathway`. It preserves existing records. Network keeps keys 1–57 in the shared progress, attempt and practice ticket tables. Linux adds 1000 to the unit ID in those tables. The separate `linux_labs` table uses the account ID and original unit ID. Unit 0 identifies the standalone playground.
+
+The first Linux pass creates a private draft in the same transaction. Later review preserves that draft and the original completion method. A correct answer cannot lose credit. The current score is also the best score. References omit questions and private answer data. The combined project endpoint checks both pathways.
+
+Run `python -m scripts.linux_inventory` after curriculum changes. Review the [public inventory](LINUX_INVENTORY.md) and run the [acceptance suite](ACCEPTANCE_TESTS.md#linux-system-administration-pathway).

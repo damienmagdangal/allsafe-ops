@@ -12,3 +12,6 @@
 10. Store answers and first-attempt results on the server. Compute scores from one entry per question. Record attempts separately. Use the ordered unit IDs in allsafe_ops/pathway to enforce the full sequence on every read and write.
 11. Display practice tickets in Service Desk and support a linked Workboard task. Use a separate practice table because operational tickets require a provider run. This avoids allocating Linux guests or consuming daily quota for simulations. Practice ticket resolution is independent of assessment completion.
 12. Use the existing KMS draft and revision endpoints. Store Mermaid source with a human-readable lesson link and evidence. Keep network scenarios synthetic. The browser never executes commands or changes infrastructure.
+13. Keep the original Linux provider labs and their verified results separate from the Linux pathway. Reuse the Network assessment engine. Reserve unit keys 1001–1057 for Linux in shared tables.
+14. Use a separate synthetic filesystem for each learner and exercise. Never send simulated input to a guest, worker, host shell or external service. Use a bounded interpreter for Bash practice.
+15. Create one editable KMS draft on the first Linux pass. Keep lab self-checks, practice ticket closure and assessment credit separate. Gate the optional combined project on both final assessments.

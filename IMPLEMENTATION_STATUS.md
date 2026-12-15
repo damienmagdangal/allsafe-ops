@@ -60,3 +60,11 @@ Migration 004 preserves the previous nine-topic records for review. It stores ne
 Network simulations do not need a guest provider. The [deployment manual](docs/DEPLOYMENT.md) covers installation and upgrades. No n8n configuration changed.
 
 The final pathway run passed 42 tests. The live VirtualBox catalog skipped because this host lacks an enrolled template. All four JavaScript tests passed. The Linux lab image built with the revised Ubuntu package pins. See [final test results](docs/ACCEPTANCE_TESTS.md#final-pathway-run) and [remaining release checks](docs/NETWORK_IMPLEMENTATION.md#remaining-release-checks).
+
+## Linux System Administration pathway
+
+The [Linux checklist](docs/LINUX_IMPLEMENTATION.md) covers milestones 1–21. The [inventory](docs/LINUX_INVENTORY.md) lists nine modules, 54 topics, 167 topic questions and 27 challenge questions. The pathway includes 57 practice tickets, ten tools and 19 competency domains.
+
+Migration 005 preserves guest lab history and Network progress. Each pathway has its own prerequisites and assessment results. Linux supports direct assessment, guided practice, three challenges and automatic KMS drafts. The original guest lab roadmap remains available under **Analyst Development Program**.
+
+See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#linux-system-administration-pathway) for test results. Follow the [upgrade instructions](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before deploying. Start with [Introduction to Linux Administration](http://127.0.0.1:8000/#linux/1) on a local installation.

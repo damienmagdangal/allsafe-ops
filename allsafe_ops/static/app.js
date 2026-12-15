@@ -1,3 +1,4 @@
+import { linuxPage } from "./linux.js";
 import { serviceQueue } from "./network-records.js";
 import { learningCards, networkPage } from "./network.js";
 import { icon } from "./icons.js";
@@ -1208,13 +1209,13 @@ async function route(focusContent = false) {
   teardown = null;
   await cleanup?.();
   setMenu(false);
-  const [key = "dashboard", id] = location.hash.slice(1).split("/");
+  const [key = "dashboard", id, mode] = location.hash.slice(1).split("/");
   try {
     const overview = await api("overview");
     if (seq !== generation) return;
     model = overview;
     const parent =
-      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard" }[key] ||
+      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard", linux: "dashboard" }[key] ||
       key ||
       "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
@@ -1225,13 +1226,13 @@ async function route(focusContent = false) {
       else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
-    else if (key === "network") {
-      $("#breadcrumb").textContent = "Network Administration";
+    else if (key === "network" || key === "linux") {
+      $("#breadcrumb").textContent = key==="linux" ? "Linux System Administration" : "Network Administration";
       const ui = {
         app, api, esc, panel, heading, link, notice, me, model,
         active: () => seq === generation,
       };
-      const clean = await networkPage(ui, id);
+      const clean = await (key==="linux" ? linuxPage : networkPage)(ui, id, mode);
       if (!ui.active()) {
         clean?.();
         return;
@@ -1252,7 +1253,7 @@ async function route(focusContent = false) {
           link("labs", "Browse labs", "btn primary"),
         ) +
         panel("Tickets and sessions", queue(model.runs)) +
-        serviceQueue({ model, panel, link });
+        serviceQueue({ model, panel, link }) + serviceQueue({ model, panel, link }, "linux");
     else if (key === "assessment")
       app.innerHTML =
         heading(
@@ -1318,6 +1319,7 @@ async function route(focusContent = false) {
     if (seq === generation) {
       document.title = (app.querySelector("h1")?.textContent || "Operations Center") + " · Allsafe Ops";
       if (focusContent) app.focus();
+      if (key==="linux" && mode==="assessment") {const target=app.querySelector("#assessment-start"); target?.focus();target?.scrollIntoView();}
     }
   } catch (e) {
     if (me && generation === seq) {

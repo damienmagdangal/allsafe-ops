@@ -1,0 +1,127 @@
+19 Disks, Partitions and Block Devices
+storage|C|store01|/dev/disk/by-id, /dev/disk/by-uuid
+Operations ordered a disposable 8 GiB virtual disk. An incorrect selection could destroy the boot volume.
+Match a virtual serial to a device|Identify partition tables and existing signatures
+SATA connects rotating hard disks and solid-state drives. NVMe commonly uses PCIe for flash storage. Virtual devices may hide the physical medium. A partition table defines regions on a disk. GPT supports large disks and redundant metadata. Legacy MBR commonly allows four primary entries. Device names can change across boots.
+VM hardware~Serial LAB08|Disk~8 GiB~Attach|Partition~Unallocated~Inspect GPT
+Unidentified|LAB08 matched
+NAME SIZE SERIAL TYPE MOUNTPOINTS\nvda 40G OS40 disk\nvda1 40G part /\nvdb 8G LAB08 disk\nblkid: vda1 TYPE=ext4 UUID=ROOT
+lsblk -o NAME,SIZE,SERIAL,TYPE,MOUNTPOINTS\nsudo blkid\nsudo fdisk -l\nsudo parted -l
+lsblk -o selects columns. blkid reads signatures. fdisk and parted -l list disk layouts. Missing signatures alone do not prove a disk is empty.
+RHEL uses util-linux and parted. Both families can resolve stable /dev/disk/by-id links when the controller exposes a serial.
+Capture the original disk list. In a powered-off disposable VM attach a new 8 GiB disk with a unique serial.|Boot and compare the new list. Check the serial, size, mount points and original VM attachment.|Follow the matching by-id link with readlink -f. Record the disk without writing a partition table.
+Expect one new 8 GiB disk and an unchanged root mapping. Stop if a serial is missing or duplicated.
+An unmounted disk may still contain data or belong to a storage pool.
+Power down the guest. Detach only the added disk after verifying its serial. Keep the backing file until review.
+Identify an NVMe partition after a device renumbering.|Compare persistent identifiers.|The partition UUID follows the filesystem across a name change.
+man7.org/linux/man-pages/man8/lsblk.8.html
+exact~Which serial identifies the added disk?~LAB08~It matches the requested capacity and VM record.~Read the disk row without a mounted child.
+exact~Which recorded partition contains root?~vda1|/dev/vda1~The slash mount marks the running system.~Inspect MOUNTPOINTS.
+multi~Which checks are necessary before approving the disposable target?~Match VM attachment and serial|Inspect signatures and mounts::Pick the last device name|Assume every unmounted disk is empty~Multiple independent checks protect data.~Compare guest and hypervisor evidence.
+
+20 Filesystem Administration
+config|D|store01|/etc/fstab, /srv/data
+A test mount entry puts a test VM at risk of emergency boot. Correct the persistent mapping.
+Identify a filesystem by UUID|Validate a persistent mount before reboot
+A filesystem maps names to stored data. ext4 supports journaling. XFS grows online and typically cannot shrink. Btrfs supports copy-on-write subvolumes. A mount attaches a filesystem to a directory. fstab records the source, target, type, options, dump flag and check order. A wrong mount can hide local files.
+Disk~Verified partition|ext4~UUID LAB-42~Read signature|/srv/data~Mount point~Attach
+LAB-24|LAB-42
+blkid: UUID="LAB-42" TYPE="ext4"\n/etc/fstab: UUID=LAB-24 /srv/data ext4 defaults 0 2\nmount: cannot find UUID=LAB-24
+sudo blkid\nsudo findmnt --verify --verbose\nsudo mount /srv/data\nfindmnt /srv/data
+blkid identifies the filesystem. --verify checks fstab. --verbose explains each finding. mount with a directory reads its entry. findmnt confirms the active source.
+RHEL often defaults to XFS. Use the observed TYPE and the distribution’s check policy. Use xfs_repair only on a detached recovery copy.
+Use the supplied formatted partition. For a new blank VM partition only, confirm serial, size and absence of data before creating ext4 with the VM disk utility.|Back up /etc/fstab. In the workbench replace the transposed UUID. LAB-42 represents an example UUID.|On a VM use the real UUID. Create an empty mount directory. Validate the file, run sudo systemctl daemon-reload and mount only this target.
+findmnt /srv/data must show the expected filesystem. Check an isolated reboot only after validation and console access.
+Never run a repair utility on a mounted writable filesystem.
+Stop lab writers. Run sudo umount /srv/data only for the verified test mount. Restore fstab, reload and verify again.
+Review a second entry with the correct UUID but wrong filesystem type.|Read TYPE in blkid.|Compare it with field three.
+man7.org/linux/man-pages/man5/fstab.5.html
+exact~Which UUID belongs in this exercise entry?~LAB-42~The observed signature identifies the source.~Use blkid.
+number~Which check order does the recorded data entry request?~2~The last field is the pass number.~Read the final column.
+command~Which command reports the active mount at /srv/data?~findmnt /srv/data|findmnt --target /srv/data~findmnt shows the live source.~Use the mount query tool.
+
+21 Logical Volume Management
+storage|D|app01|/dev/vg_lab/data, /srv/data
+The application needs another 4 GiB before import. Extend only the disposable data volume.
+Trace PV to VG to LV|Verify filesystem growth after allocation
+Logical Volume Manager (LVM) divides physical volumes (PVs) into extents. A volume group (VG) pools them. A logical volume (LV) consumes extents. A filesystem has its own size. Snapshots retain changed blocks. Thin volumes allocate on write and can collectively exceed physical capacity.
+PV~24 GiB|vg_lab~4 GiB free~Pool extents|data~20 GiB LV~Allocate|ext4~Mounted~Grow
+Capacity alert|24 GiB LV
+pvs LAB08 24g\nvgs vg_lab VSize 24g VFree 4g\nlvs data LSize 20g\ndf /srv/data 20G · 18G used
+sudo pvs\nsudo vgs\nsudo lvs\nsudo lvextend -r -L +4G /dev/vg_lab/data\ndf -h /srv/data
+pvs, vgs and lvs show each layer. -L specifies size. The plus adds capacity. -r requests filesystem growth. df -h shows usable space after metadata.
+RHEL often uses XFS. Verify xfs_growfs on the mounted target when separate growth is required. ext4 uses resize2fs on the LV.
+Confirm backup, independent recovery and exact test LV mapping. Use the simulator for the sample.|Set the LV to 24 GiB. Compare free VG space before and after.|On a disposable VM only, verify free extents and supported filesystem growth before the sample extension. Recheck lvs and df.
+The ideal model has 0 GiB VG free and 6 GiB filesystem free. Real metadata reduces usable space.
+A larger LV alone does not ensure the filesystem grew. Do not attempt a live shrink for rollback.
+Reset the model. Restore a verified backup to a fresh disposable volume if a real rehearsal needs reversal.
+Plan a further 2 GiB extension with no VG space left.|Inspect the enclosing disk and partition.|Grow the backing layer first or add a verified spare PV.
+man7.org/linux/man-pages/man8/lvextend.8.html
+number~How many GiB can the VG supply without expansion?~4~VFree is available capacity.~Use vgs.
+number~After adding 4 GiB how large is the LV in GiB?~24~The plus adds four to twenty.~Check the initial LSize.
+exact~Which short flag requests filesystem growth?~-r|--resizefs~Resizefs extends the filesystem too.~Look before the size flag.
+
+22 RAID and Storage Redundancy
+storage|D|backup01|/proc/mdstat, /etc/mdadm/mdadm.conf
+A backup mirror lost one member. Keep the remaining copy intact and confirm recovery.
+Calculate redundant capacity|Recognize degraded and rebuilding arrays
+RAID 0 stripes without protection. RAID 1 mirrors copies. RAID 5 uses one disk equivalent for parity. RAID 6 uses two. RAID 10 stripes mirror pairs. Linux mdadm manages software arrays. A hardware controller can hide members. ZFS combines storage management with checksums. RAID cannot recover an accidental deletion.
+Two disks~32 GiB each|md mirror~RAID 1~Write both|Filesystem~32 GiB~Expose block device
+[U_]|[UU]
+md0 : active raid1 labA[0] labB[1](F)\n33554432 blocks [2/1] [U_]\nreplacement rebuild 47% → [UU]
+cat /proc/mdstat\nsudo mdadm --detail /dev/md0
+mdstat lists active arrays and rebuild progress. --detail shows member roles. Use the example path only when it matches a verified disposable array.
+RHEL typically uses /etc/mdadm.conf. Ubuntu commonly uses /etc/mdadm/mdadm.conf. Both can monitor /proc/mdstat.
+Start the two-disk RAID 1 model. Record raw and usable capacity.|Fail one disk. Compare the degraded state with [U_]. Verify a separate backup before simulated replacement.|Select Replace and rebuild. Compare the result with [UU]. Test a four-disk RAID 6 with two failures.
+The mirror retains 32 GiB usable with one failed member. Confirm both members return and compare a restored file checksum.
+A degraded mirror has no protection against another member failure.
+Reset the simulator. Never detach a real member to reproduce this case.
+Compare four 32 GiB members in RAID 5 and RAID 10.|Count parity or mirror copies.|Compare three data disks with two mirror pairs.
+man7.org/linux/man-pages/man8/mdadm.8.html
+number~How many active members remain in the recorded degraded pair?~1~The second number in [2/1] counts active members.~Count the U markers.
+number~What is the ideal usable GiB of four 32 GiB disks in RAID 6?~64~Two disk equivalents hold parity.~Subtract two before multiplication.
+choice~Which state shows the mirror restored?~[UU]::[U_]|47 percent rebuilding~Both members are up.~Check the final state.
+
+23 Storage Diagnostics and Recovery
+logs|R|pve-test|Kernel journal, SMART report, /srv/photos
+INC-LNX-111. Immich on a Proxmox lab host stops accepting uploads. Preserve evidence before recovery.
+Correlate EIO with device events|Separate likely failure domains and plan recovery
+EIO means an input/output operation failed. EROFS means the filesystem is read-only. EXT4 can remount read-only after a journal error to limit damage. SMART health summarizes drive indicators. CRC errors can point to a link problem. One passing summary cannot clear media, cable, power or controller faults. High latency can precede a timeout.
+Immich~Uploads|EXT4~Journal~Write|Controller~SATA path~Submit I/O|Disk~SMART~Complete
+Emergency read-only|Verified restored copy
+12:00:00 ata2.00 failed command WRITE FPDMA QUEUED · timeout\n12:00:01 ata2 hard resetting link · controller reset\n12:00:02 Immich write EIO\n12:00:03 EXT4-fs error · Remounting filesystem read-only\n12:00:04 Immich EROFS\nSMART PASSED · pending 0 · UDMA_CRC_Error_Count 12 → 39
+journalctl -k -b --utc\nfindmnt /srv/photos\nsudo smartctl -a /dev/disk/by-id/LAB-SERIAL\niostat -xz 1 3
+-k selects kernel events. -b limits the boot. findmnt shows ro or rw. smartctl -a reports health for a verified example serial. iostat -x shows extended latency and -z hides idle devices.
+Use smartmontools and sysstat on both families. For NVMe review nvme smart-log on the verified controller. A guest may expose only a virtual disk.
+Select Lesson evidence. Trace the timeout through the controller reset to the two application errors.|Plan a write freeze and escalation. Verify the backup and identify shared disks on the controller. Preserve logs before reboot.|Compare rising CRC counts with pending sectors. Plan one offline cable, port or power check at a time under change control.|Recover from a known-good backup to isolated healthy storage. Check filesystem consistency offline on a copy before any repair.
+Compare restored checksums and a test upload on the copy. Check for new resets and rising counters under normal load.
+Do not force a read-write remount. The evidence does not prove the disk itself failed.
+Clear filters. Keep the original volume offline for investigation. Discard only a failed recovery copy.
+Investigate simultaneous resets on three drives with stable media counters.|Look for shared parts of the path.|Compare controller and power events against individual serials.
+docs.kernel.org/admin-guide/ext4.html
+exact~Which application error precedes the protective remount?~EIO~The failed write occurs before EXT4 changes state.~Compare seconds 02 and 03.
+exact~Which error follows the read-only remount?~EROFS~The filesystem now rejects writes.~Read the final Immich line.
+number~By how much did the CRC count rise?~27~39 minus 12 is 27.~Calculate the counter delta.
+multi~Which actions fit this evidence?~Preserve device logs|Investigate the SATA path|Verify a restore copy::Force writable mode|Declare the disk healthy~Time-correlated resets require evidence and recovery safeguards.~Protect data before assigning blame.
+order~Order the observed events.~Write timeout|Controller reset|EIO|EXT4 remount|EROFS~The remount follows the failed write.~Follow the timestamps.
+
+24 Backup and Restore Administration
+shell|C|backup01|Scratch directory, archive and SHA256SUMS
+INC-LNX-115. A Nextcloud restore lacks the expected report. Verify the archive before replacing any data.
+Create and verify an archive|Measure data loss and recovery time
+Keep three copies on two media types with one off-site copy. Full backups capture everything. Incremental backups capture changes. rsync can mirror deletions. Restic adds encrypted snapshots and retention. Store recovery keys separately. Recovery point objective (RPO) limits lost data. Recovery time objective (RTO) limits outage duration.
+Source~Report|Archive~Independent copy~Back up|Restore~Empty directory~Extract|Hash~SHA-256~Verify
+Wrong path|Hash matches
+08:00 last backup · 08:20 failure · 08:45 recovered\nfirst restore: report: No such file\narchive list: data/report\nsecond restore: data/report: OK
+mkdir data restore\necho approved > data/report\nsha256sum data/report > SHA256SUMS\ntar -cf backup.tar data\ntar -tf backup.tar\ntar -xf backup.tar -C restore
+In a new empty directory mkdir creates folders. > writes a new file. sha256sum records content. tar -c creates, -t lists, -x extracts, -f names the archive and -C selects the destination.
+GNU tar and coreutils work on both families. Install approved backup tools separately. Coordinate database-consistent Nextcloud backups.
+On a VM use mktemp -d and enter the printed scratch directory. Run the commands through the archive listing.|Simulate loss with mv data held. Extract into restore. Run (cd restore && sha256sum -c ../SHA256SUMS).|Compare the result with the recording. Record RPO and RTO exposure. Plan an encrypted off-site copy and test key recovery.
+Expect data/report: OK in the restore directory. Verify the path and contents before any cutover.
+A snapshot on the original pool can disappear with that pool.
+Move held back to data. Remove the scratch directory only after confirming its unique path.
+Assess the recovery against a 15-minute RPO and 30-minute RTO.|Measure two different intervals.|Use backup to failure for data loss and failure to recovery for downtime.
+www.gnu.org/software/tar/manual/tar.html
+number~How many minutes of changes are at risk?~20~The backup predates failure by twenty minutes.~Start at 08:00.
+number~How many minutes did recovery take after failure?~25~08:45 minus 08:20 is 25 minutes.~Exclude the backup interval.
+exact~Which relative path must the restore include?~data/report~The archive preserves the parent directory.~Inspect the listing.

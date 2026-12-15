@@ -151,7 +151,7 @@ def overview(user=Depends(authenticate)):
             s["eligible"] = set(s["prerequisites"]) <= set(verified)
         docs = rows(
             db,
-            "SELECT a.id,a.title,a.status,a.kind,a.run,a.updated FROM articles a WHERE "
+            "SELECT a.id,a.title,a.status,a.kind,a.run,a.updated,a.category,a.uid=:uid AS mine FROM articles a WHERE "
             + VISIBLE
             + " ORDER BY a.updated DESC",
             {"uid": uid},
@@ -176,6 +176,8 @@ def overview(user=Depends(authenticate)):
             "attempts": attempts,
             "completed": verified,
             "network": network.progress(db, uid),
+            "linux": network.systems.progress(db, uid),
+            "related": network.linux.RELATED,
             "catalog": list(specs.values()),
             "articles": docs,
             "tasks": rows(db, "SELECT * FROM tasks WHERE uid=? ORDER BY id", (uid,)),

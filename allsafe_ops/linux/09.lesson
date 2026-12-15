@@ -1,0 +1,154 @@
+49 Python for Linux Administration
+shell|C|inventory01|inventory.csv, health.py, health.json
+Infrastructure needs a structured inventory from approved hosts. Missing observations must never appear healthy.
+Parse an approved inventory|Generate a structured health report with error handling
+A Python virtual environment separates dependencies. CSV suits tabular input. JSON works for APIs and structured output. Parse trusted YAML with a safe loader. subprocess.run accepts a fixed argument list. Never build a shell string from inventory values. A REST client needs authentication, timeouts and response checks. Use a local fixture here.
+CSV~Approved nodes|Python~Validate fields~Read|JSON~Health report~Serialize
+Missing status|Explicit error
+inventory.csv\nhost,status\nweb01,200\nweb02,503\nhealth.py\nimport csv, json, logging, subprocess\nfrom pathlib import Path\ntry:\n    kernel = subprocess.run(["uname","-r"], check=True, capture_output=True, text=True, timeout=3).stdout.strip()\n    with open("inventory.csv") as f:\n        rows = [{"host": r["host"], "ok": int(r["status"]) == 200} for r in csv.DictReader(f)]\n    Path("health.json").write_text(json.dumps({"collector": kernel, "nodes": rows}))\nexcept (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as exc:\n    logging.error("Collection failed: %s", exc)\n    raise SystemExit(2)
+python3 -m venv .venv\n.venv/bin/python health.py\n.venv/bin/python -m json.tool health.json
+-m runs a module. venv creates an isolated interpreter. json.tool validates and formats JSON. check=True raises on failure. timeout limits the collector to three seconds. The kernel belongs to the collector.
+Ubuntu may need python3-venv. RHEL provides versioned Python packages. Use Python 3.9 or later and leave the system interpreter untouched.
+In an empty scratch directory split the recording into inventory.csv and health.py. Omit the filename headings.|Run the three commands. Compare both ok fields with the HTTP statuses.|Rename the report before testing malformed input. Change the second status to invalid. Check echo $? and the error log.
+Expect web01 true and web02 false. Invalid input must return 2. A collection success does not mean all services passed.
+A stale report can survive a failed run. Check the exit status and report timestamp together.
+Remove only the scratch virtual environment and sample files after review.
+Extend the report with a separate count of unhealthy nodes.|Filter rows with false ok values.|Count after successful parsing.
+docs.python.org/3/library/subprocess.html
+exact~Which node returns a failed health observation?~web02~Its 503 differs from the success code.~Read the CSV.
+number~What exit status indicates a parsing exception?~2~The exception handler raises SystemExit with two.~Read the final line.
+choice~Which kernel does the collector record?~Local collector kernel::Every remote kernel|The API server kernel~uname executes on the local collector.~Inspect the fixed subprocess.
+
+50 Git and Configuration Management
+shell|C|config01|Git working tree, ledger.conf, .gitignore
+A merged change points at the wrong port. Recover shared history through a reviewed reversal.
+Inspect a configuration diff|Prepare a reversible change on a branch
+Git records snapshots as commits. A branch names a sequence of work. Pull requests collect review and approval. Conflicting edits require a decision about intended behavior. A revert records an inverse change. Rewriting a shared branch can discard colleagues’ work. Store secrets separately and rotate any exposed credential.
+Branch~Fix proposal|Review~Peer approval~Compare|Main~Recorded change~Merge
+Port drift|Reviewed revert
+commit a42cf01\n-PORT=8080\n+PORT=8081\nexpected listener 8080 · health failed
+git status --short\ngit switch -c repair-port\ngit show HEAD\ngit revert --no-edit HEAD\ngit diff HEAD~1 HEAD
+--short summarizes changes. switch -c creates a branch. show displays a commit. --no-edit accepts the revert message. HEAD~1 selects the previous commit. Inspect the diff before approval.
+Current Ubuntu and RHEL Git support switch. Older installations can use git checkout -b repair-port.
+Create a disposable local repository with git init. Write PORT=8080 in ledger.conf. Use git add ledger.conf and git commit -m baseline with an authorized local identity.|Change only the port to 8081 and commit the fixture. Confirm the working tree is clean and the latest commit is the faulty one.|Create the repair branch and revert that commit. Inspect the diff. Record the proposed review and health check without pushing anywhere.
+Expect PORT=8080 and a new revert commit. Confirm git log --oneline retains both earlier commits.
+.gitignore cannot remove a secret from existing history.
+Keep the example branch private. Discard only the scratch repository after recording the diff.
+Resolve a mock conflict when two branches change the same port.|Check the listener contract before selecting a line.|Validate the merged file and review both parents.
+git-scm.com/docs/git-revert
+number~What port must the reversal restore?~8080~The previous setting matches the listener.~Read the removed line.
+command~Which command reverses the latest fixture commit without opening an editor?~git revert --no-edit HEAD~It creates an inverse commit.~Use the option that accepts the message.
+choice~What should happen before merging the repair?~Peer review and health validation::Delete shared history|Commit a live token~A reviewed change preserves auditability.~Follow the approval path.
+
+51 Ansible and Fleet Administration
+config|C|control01|inventory.ini, site.yml, templates/ledger.conf.j2
+INC-LNX-120. Automation updated web01 but stopped before web02. Verify drift and constrain the recovery batch.
+Run a local check-mode rehearsal|Verify idempotency across two targets
+Ansible runs modules from a control node against inventory hosts. A playbook orders tasks. Variables render templates. Handlers respond to changes. Roles package related tasks. Vault encrypts sensitive values at rest. Idempotency means repeating the desired state causes no further changes. Check mode depends on module support.
+Control node~Reviewed Git|web01~First batch~Apply|web02~Next batch~Verify first
+Partial rollout|Both consistent
+inventory.ini\n[lab]\nweb01 ansible_connection=local\nweb02 ansible_connection=local\nsite.yml\n- hosts: lab\n  serial: 1\n  gather_facts: false\n  tasks:\n    - ansible.builtin.copy:\n        content: "PORT=8080"\n        dest: "{{ playbook_dir }}/{{ inventory_hostname }}.conf"\n        mode: '0640'\nIncident log: web01 changed=1 · web02 failed=1 destination denied
+ansible-inventory -i inventory.ini --graph\nansible-playbook -i inventory.ini site.yml --syntax-check\nansible-playbook -i inventory.ini site.yml --check --diff\nansible-playbook -i inventory.ini site.yml
+-i selects inventory. --graph lists groups. --syntax-check parses the play. --check predicts supported changes. --diff displays differences. Use only sanitized content. The final command writes two local files.
+Use a supported ansible-core release in a control VM. Both aliases run locally in this rehearsal. RHEL managed nodes may use a different Python interpreter.
+Split the inventory and play into separate files in a private scratch directory. Exclude the incident line.|Select Ansible in the workbench. Restrict the batch to one. Confirm both aliases use local connection and separate filenames.|Verify destination ownership before the syntax and check runs. Apply only within the scratch directory. Repeat to measure drift.
+Expect changed=0 and failed=0 for both on the second clean run. Correct the destination before retrying the failed batch.
+Two local aliases share a machine. Distinct destination names prevent one alias from masking another.
+Remove the two generated lab files or restore the previous versions from the scratch repository.
+Modify only web02.conf and predict the next diff.|Compare desired content with each file.|Use --limit web02 in check mode.
+docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html
+number~How many hosts enter each batch?~1~serial limits batch size.~Find serial.
+exact~Which alias failed in the incident log?~web02~Its failed count is one.~Read the recap.
+number~What changed count indicates convergence on a clean repeat?~0~No further changes are necessary.~Use the definition of idempotency.
+
+52 Cloud Administration and Infrastructure as Code
+shell|C|plan01|main.tf, variables.tf, cloud-init user-data, protected state
+Allsafe needs a private Linux hosting plan. Estimate capacity and reject unnecessary public access before procurement.
+Validate an offline Terraform design|Map compute, identity and storage controls
+AWS EC2 and Azure Virtual Machines run guest operating systems. Attach persistent block storage separately from temporary disks. Private subnets need planned routes and DNS. IAM roles or managed identities grant scoped access. cloud-init initializes new instances. Terraform modules bundle resources. State maps configuration to real objects and may contain secrets.
+Git~Variables|Terraform~Plan~Validate|Private subnet~Linux VMs~Propose|Backup~Encrypted storage~Protect
+Public IP requested|Private only
+variable "nodes" { default = 2 }\nlocals { disk_gib = 40 }\noutput "total_gib" { value = var.nodes * local.disk_gib }\nProposed design: two private VMs · 40 GiB each · no public IP · daily backups
+terraform fmt -check\nterraform init -backend=false\nterraform validate\nterraform plan -refresh=false
+fmt -check checks formatting. init -backend=false skips remote backend setup. validate checks the configuration. plan -refresh=false skips refresh. Only the supplied provider-free example belongs in this exercise.
+Use an approved Terraform CLI on Ubuntu or RHEL. For a local alternative plan two Proxmox full clones with separate cloud-init identities.
+Use a new empty directory without cloud credentials. Copy only the three HCL declarations to main.tf.|Run the checks or calculate the output on paper. Keep this example free of providers, resources and remote modules.|Map private VM roles, storage encryption, backup retention and managed identity. Record cost alerts, decommission owner and cleanup checks. Do not apply.
+The provider-free plan outputs total_gib 80. No cloud resources are required. Review any unexpected resource action as a stop condition.
+Disabling refresh is not a network isolation control. Review every provider and module first.
+Remove the scratch directory after confirming no resources exist. Keep real state in protected storage.
+Estimate total disk for one extra node.|Use the default disk size.|Change only the node count to three.
+developer.hashicorp.com/terraform/cli/commands/validate
+number~What total capacity in GiB does the sample output calculate?~80~Two nodes each request 40 GiB.~Multiply count by disk size.
+command~Which command validates the initialized Terraform configuration?~terraform validate~It checks syntax and internal consistency.~Read the third command.
+multi~Which choices fit the approved design?~Private subnet|Scoped managed identity::Public administrative port|Embedded long-lived keys~The design limits exposure and credentials.~Check whether public access is required.
+
+53 CI/CD and Application Operations
+bash|C|runner01|deploy.sh, .github/workflows, .gitlab-ci.yml
+Quality Assurance rejected a green release after its health probe failed. Keep the working blue instance active.
+Build a local validation pipeline|Reject an unhealthy release and roll back
+Continuous integration tests changes before merge. Continuous delivery prepares a reviewed deployable artifact. GitHub Actions and GitLab CI run jobs from YAML. Build once, record the image digest and promote the tested artifact. Blue-green deployment switches between two environments. Rolling deployment replaces small batches. Both need rollback checks.
+Commit~Candidate|CI~Validation~Test|Green~Staged build~Probe|Blue~Current traffic~Decide
+Green 503|Blue retained
+#!/usr/bin/env bash\nset -eu\ngrep -qx 'PORT=8080' green.conf || exit 2\ntest -s green.html || exit 3\nif grep -qx OK green.health; then\n  echo green > active\nelse\n  echo blue > active\n  exit 1\nfi\nSample run: green.health=FAIL · status 1 · active=blue
+bash -n deploy.sh\nbash deploy.sh\necho $?\ncat active
+-n checks syntax. set -e exits on unhandled errors and -u rejects unset variables. grep -qx quietly matches a whole line. test -s requires nonempty content. The active file models traffic selection.
+Use Bash explicitly across distributions. Ubuntu /bin/sh may use dash. A runner can use a pinned container image instead of host tools.
+In a new directory create green.conf with PORT=8080, green.html with a sample page and active containing blue.|Create green.health with FAIL. Save the Bash lines as deploy.sh without the sample result. Validate syntax and run.|Verify the failed gate. Change green.health to OK, repeat and inspect active. Require operator approval before a real traffic switch.
+The first run returns 1 and retains blue. The second returns zero and selects green. An invalid port returns 2.
+A successful build does not prove that a deployed application can serve traffic.
+Write blue back to the scratch active file. Verify the working artifact before removing the temporary project.
+Add a gate for a missing configuration file.|Check file readability before parsing.|Use test -r and a separate failure code.
+docs.github.com/en/actions/get-started/understand-github-actions
+text~Which environment handles requests after a failed health gate?~blue~The failure branch restores blue.~Inspect the else branch.
+number~Which exit status marks an empty application file?~3~The size check exits with three.~Find test -s.
+order~Order the release controls.~Validate configuration|Test artifact|Probe candidate|Switch traffic~The candidate must pass before promotion.~Start with the configuration.
+
+54 Site Reliability Engineering and Automated Operations
+performance|C|sre01|Alert rules, incident template, manual workflow notes
+Two identical alerts opened duplicate incidents. The on-call engineer needs one ticket and an explicit recovery decision.
+Calculate an error budget|Route a deduplicated incident for human approval
+Site Reliability Engineering (SRE) uses measurable targets to manage reliability. A service level indicator (SLI) measures behavior. A service level objective (SLO) sets its target. The error budget is the allowed shortfall. Metrics show scale, logs explain events and traces show request paths. Automate repetitive toil while retaining approval for changes.
+Probe~Service health|Alertmanager~Fingerprint~Group|Service Desk~Incident~Open or update|Engineer~Approval~Review
+Duplicate events|One incident
+Window 10000 requests · 9980 good · SLO 99.9%\n09:00 F17 HTTP 503\n09:01 F17 HTTP 503\n09:04 approval pending · remediation held
+curl -fsS --max-time 5 https://ledger.test/health\njournalctl -u ledger --since 09:00
+-f returns failure on HTTP errors. -sS suppresses progress but keeps errors. --max-time bounds the probe in seconds. -u and --since limit the journal by unit and time.
+Use curl on either family. Verify the service unit name before querying systemd. Use the built-in manual n8n guide only for optional training.
+Compute failed requests and allowed failures. Compare the current budget with the release policy.|Submit the two recorded alerts to the simulated workflow. Check that F17 updates one practice incident.|Prepare a rollback command for review. Require a human decision before the simulated action. Record the verification and capacity recommendation.|Design an optional n8n route to Telegram or Discord on paper. Include a retry limit and redact secrets. Do not install or configure a receiver.
+Expect one incident, two observations and no action while approval is pending. Verify a healthy probe after simulated recovery.
+A notification acknowledgment does not authorize a change. Account for forecast growth before raising thresholds.
+Reset the local workflow. Keep the ticket record for review. No live notification is sent.
+Compare request success with latency as a second SLI.|Define a good response threshold.|Count successful but slow requests separately.
+sre.google/sre-book/service-level-objectives/
+number~How many failed requests does this SLO allow?~10~0.1 percent of 10000 is ten.~Subtract the target from 100 percent.
+number~How many failures exceed the budget?~10~Twenty failures exceed ten allowed by ten.~Calculate observed failures first.
+choice~How should the second F17 alert affect the ticket queue?~Update the existing incident::Create another incident|Restart automatically~The fingerprint identifies repeated evidence.~Match the event IDs.
+multi~Which steps belong before a live remediation?~Confirm incident scope|Obtain human approval::Publish credentials|Suppress all future alerts~The operator owns the change decision.~Separate notification from authorization.
+
+57 Enterprise Linux Operations Platform
+logs|S|ops-platform|Git configuration, Ansible inventory, Compose, HAProxy, backup manifest
+PRJ-LNX-001. Allsafe needs a reliable Linux platform for two offices. Lead the deployment and resolve a failed rollout before the operations handoff.
+Design a segmented multi-server topology and reusable template|Verify identity, persistent storage and firewall access|Deploy the application, database, reverse proxy and redundant backends|Configure centralized logs, alerts and scheduled backups|Demonstrate repeatable Ansible deployment and Git review|Verify restoration and incident recovery|Submit cloud plan, RCA, recovery procedure and operational handoff
+Design around failure domains. Place application replicas on separate logical hosts. Keep identity, database and backups independently recoverable. A successful load balancer probe does not prove every replica works. Compare configuration versions and per-node telemetry. A rollback requires a verified artifact, operator approval and a repeatable test.
+Staff~VLAN 20|HAProxy~HTTPS 443~Approved ingress|web01~Healthy~Probe A|web02~Config drift~Probe B|Database~Private 5432~App identity
+One replica down|Both healthy
+Template Ubuntu 24.04 · web01 and web02 · db01 · logs01\nStaff VLAN 20 → VIP 443 · Guest VLAN 50 denied\nPostgreSQL accepts app identity only · LV /srv/data\n02:00 backup verified · restore 42 rows checksum OK\n10:01 Git C77 via Ansible serial 1 · web02 PORT=8081\n10:02 proxy checks port 8080 · web02 refused · web01 HTTP 200\n10:03 logs01 F17 · rollout paused\n10:06 approved revert C77 · web02 PORT=8080\n10:08 both ready · repeat play changed=0
+git show HEAD\nansible-playbook -i inventory.ini site.yml --check --diff\ndocker compose ps\njournalctl --utc -u ledger\ncurl -I https://ledger.test/health
+show identifies the change. -i selects the fleet. --check --diff previews drift. ps shows container state. --utc aligns service timestamps. -I checks headers. Compare both backends independently.
+Use Ubuntu Server 24.04 in the model. For a RHEL design document SELinux labels, firewalld zones, NetworkManager profiles and tested package sources.
+In KMS draw the private VIP, two application nodes, database and collector. Assign owners and isolate the training network. Use Topic 43 to model a clean template and two full clones.|Record the identity lookup and fallback console from Topic 41. Map persistent storage, application-only database grants and host filtering. Deny Guest access.|Reuse Topic 45 to model the application, database volume and reverse proxy. Enable both simulated backends. Confirm requests alternate.|Design UTC forwarding to logs01 and one alert per failure. Schedule a daily encrypted backup. Verify the recorded independent restore and manifest.|Commit the sample configuration locally. Rehearse the Topic 51 playbook with one server per batch. Pause the rollout on F17.|Filter Lesson evidence by web02. Disable backend B. Keep A serving. Compare C77 with the proxy port and record approval before reverting.|Restore B, test both requests and confirm zero drift. Prepare an automated health report with Topic 49. Add a private, costed cloud migration design using Topic 52.|Submit a KMS RCA, recovery procedure and change record. Link their IDs in the project notes. Hand off alert thresholds, backup owner, recovery tests and open risks.
+Require both backends healthy, expected segmentation, 42 restored rows, zero drift and a documented seven-minute change-to-recovery timeline. The port mismatch explains the partial outage.
+A successful VIP response can hide lost redundancy. Check each probe before resuming deployment.
+Stop the simulated rollout. Revert the bad configuration through review. Restore from the clean template and verified backup only if rollback fails. Remove disposable copies.
+Design recovery from loss of db01 while both application nodes are healthy.|Check dependencies below the load balancer.|Verify the restore point before reconnecting application writers.
+sre.google/workbook/incident-response/
+number~Which VLAN may reach the VIP in the evidence?~20~Staff uses the approved source network.~Read the ingress rule.
+number~What database port should remain private?~5432~The architecture identifies the PostgreSQL endpoint.~Inspect the final component.
+exact~Which host lost readiness?~web02~The second host refused the proxy check.~Read 10:02.
+exact~Which change introduced the mismatch?~C77~The deployment record identifies the change.~Find the Git entry.
+number~Which port restores compatibility with the proxy?~8080~The health check targets 8080.~Compare the two configurations.
+number~How many minutes separate deployment from both nodes becoming ready?~7~10:08 minus 10:01 gives seven minutes.~Measure from deployment.
+number~Which restored invoice count is required?~42~The verified backup supplies the baseline.~Read the restore evidence.
+choice~Why did a VIP probe still return 200?~One healthy backend remained::The database became public|The change succeeded everywhere~web01 continued serving traffic.~Inspect the first node.
+order~Order the approved incident response.~Pause rollout|Compare node configuration|Approve revert|Restore and retest|Document RCA~Containment and evidence come before a controlled repair.~Begin by limiting impact.
+multi~Which evidence supports the operational handoff?~Both backend probes|Verified restore checksum|Zero change on repeat play::A single successful VIP request|An unreviewed change~The team needs redundancy, recovery and repeatability evidence.~Check all three engineering goals.

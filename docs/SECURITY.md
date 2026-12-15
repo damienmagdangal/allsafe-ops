@@ -3,6 +3,10 @@ Use a dedicated training host. Run the web service without a Docker socket or hy
 
 Application passwords use scrypt with individual random salts. Browser sessions expire after eight hours. The cookie is HttpOnly and SameSite Strict. Changes require a session-specific CSRF token. The terminal checks the Origin, assigned analyst, active session and run state. Its worker grant expires in eight seconds and is consumed once. Closing a session revokes terminal access. Guest command output is streamed and is not automatically recorded. Review evidence manually before saving it. Redaction cannot identify every secret.
 
+The Linux pathway uses a separate simulated terminal. It reads and writes synthetic files inside the learner’s SQLite record. It keeps the last 60 commands and up to 4,096 output characters per command. Never enter real credentials, sensitive data or production logs. Reset removes the current simulated machine. It leaves previous backups, saved KMS articles and ticket notes intact.
+
+The browser runs the Bash exercises with a limited interpreter. No exercise sends command text to the operating system. The API checks prerequisites before it accepts a simulated terminal command for a lesson. Keep private curriculum files outside the static directory.
+
 Docker guests have no network or bind mounts. They use a read-only image and bounded tmpfs mounts. The Docker provider sets CPU, memory, and PID limits. It restricts guest capabilities. A guest root account can change exercise fixtures. Assessment measures lab state and is suitable for practice, not high-stakes certification. Private handlers, grading fixtures and root causes live outside static routes. An operator with source access can inspect them.
 
 When a worker stops during an operation, recovery holds the reservation. Inspect the worker and its owned guest. Clear the emergency stop, then select Recover lab as administrator. Recovery of a ticket rebuilds its guest. Stop the worker before external host maintenance. Never reuse an unrelated VM as a template.

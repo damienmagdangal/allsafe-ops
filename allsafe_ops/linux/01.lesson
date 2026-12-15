@@ -1,0 +1,127 @@
+1 Introduction to Linux Administration
+shell|R|fin01|/etc/os-release, /proc/uptime
+Finance needs a maintenance window. Verify the server identity before the change manager approves a reboot.
+Identify the running kernel and distribution|Report hostname, architecture and uptime
+The Linux kernel manages memory, processors and devices. Userspace programs request resources through system calls. A distribution adds libraries, tools and package policies. L1 collects symptoms. L2 restores services. L3 designs permanent fixes. Administrators provision, patch, monitor and eventually retire servers. Record each host before changing it.
+Bash~Userspace|Kernel~Linux~System call|CPU~x86_64~Schedule work
+Unknown release|6.8.0-52-generic
+$ hostname\nfin01\n$ cat /etc/os-release\nNAME="Ubuntu"\nVERSION_ID="24.04"\n$ uname -r\n6.8.0-52-generic\n$ uname -m\nx86_64\n$ uptime\n09:10 up 12 days, 3:04
+hostname\ncat /etc/os-release\nuname -r\nuname -m\nuptime
+hostname names the host. cat reads the release file. uname -r shows the running release and -m shows machine architecture. uptime reports time since boot.
+RHEL 9 and Debian use the same commands. A container can report its host kernel alongside a different userspace.
+Run each command in the terminal.|Match fin01 to the maintenance ticket. Stop on a mismatch.|Record the five fields and compare the uptime with the last change.
+Repeat hostname and uname -r. Expect fin01 and 6.8.0-52-generic in this recording.
+An installed kernel package can differ from the booted kernel.
+Close the session. No change is required.
+Compare a Debian LXC guest with its Proxmox host. Identify the shared component.|Separate release files from hardware.|Compare uname -r on both sides.
+man7.org/linux/man-pages/man1/uname.1.html
+choice~Which host needs the maintenance record?~fin01::fin10|gateway~hostname returned fin01.~Read the first response.
+command~Which command prints only the running kernel release?~uname -r|uname --kernel-release~The release flag selects the running kernel version.~Look for the release flag.
+exact~Which machine architecture does the sample report?~x86_64~The machine field identifies the architecture.~Check uname -m.
+number~How many complete days has this host been up?~12~Three extra hours do not complete another day.~Read the field before days.
+match~Match the escalation level to the work.~L1|L2|L3::Collect symptoms|Restore service|Design permanent fix~Each level has a different responsibility.~Start with first contact.
+
+2 Linux Laboratory Setup
+shell|C|lab01|VM hardware settings, /etc/ssh/sshd_config
+Allsafe training needs an Ubuntu VM. A bad adapter choice could expose the lab to the home network.
+Select isolated resources|Verify console and private SSH recovery
+A hypervisor gives each virtual machine a kernel and virtual hardware. LXC shares the host kernel. Windows Subsystem for Linux 2 (WSL2) uses a managed virtual machine. Neither replaces a boot recovery VM. A snapshot records a point in time. Losing its storage can also lose the snapshot.
+Windows 11~SSH client|Host-only link~Private segment~TCP 22|Ubuntu VM~lab01~Console fallback
+Bridged to home|Host-only
+lab01 · 2 vCPU · 2048 MiB · 24 GiB\nadapter host-only · 192.168.56.12/24\n$ systemctl is-active ssh\nactive\nsnapshot: clean-install
+ip -br addr\nsystemctl is-active ssh\nssh trainee@192.168.56.12
+ip -br abbreviates the address list. is-active checks the SSH daemon. ssh connects as trainee. Compare the first host key fingerprint with the VM console.
+RHEL uses sshd. Use systemctl is-active sshd. Keep firewalld limited to the private lab.
+Verify an Ubuntu Server 24.04 LTS ISO checksum. Create a new VM with the sample resources.|In VirtualBox choose Host-only. In Proxmox use an internal bridge without a physical uplink and a second private client.|Boot the ISO. Select only the blank virtual disk. Create trainee and select OpenSSH Server. Eject the ISO after installation.|Use the VM console to assign an unused private address. Check the daemon. Connect from the private client.|Shut down and snapshot clean-install. Boot, create a test file, then revert the lab snapshot.
+Reconnect through the console and SSH. Confirm the test file disappeared and the key still matches.
+An isolated bridge without a client has no path from Windows.
+Remove only the training VM and its private adapter after verifying its ID.
+Plan recovery when SSH stops on a Proxmox clone.|Find an access method independent of IP.|Use the hypervisor console to inspect the daemon.
+documentation.ubuntu.com/server/tutorial/basic-installation/
+number~How many MiB does the evidence allocate?~2048~The VM has 2 GiB of RAM.~Use the memory field.
+choice~Which access path still works after disabling the guest NIC?~Hypervisor console::SSH|SFTP~The console uses the hypervisor.~Avoid an IP dependency.
+order~Order the safe recovery rehearsal.~Install the guest|Save clean snapshot|Create test file|Revert snapshot~The clean snapshot must precede the test change.~Preserve a clean state first.
+
+3 Terminal and Shell Fundamentals
+shell|R|ops01|Bash history, /usr/share/man
+A handoff mentions an unfamiliar flag. Explain it before a support analyst relies on the output.
+Read a manual synopsis|Capture command success immediately
+Bash reads a command name, options and arguments. A prompt ending in $ usually marks an ordinary user. Tab completes names. History recalls commands and may retain secrets. Environment variables such as PATH guide command lookup. Exit status zero usually indicates success.
+Prompt~Bash|Program~ls~Parse arguments|Status~$?~Return result
+Unknown option|Documented -a
+$ type ls\nls is /usr/bin/ls\n$ ls -a\n.  ..  .profile  note\n$ echo $?\n0
+type ls\nhelp cd\nman ls\nls -a\necho $?
+type identifies a shell builtin or executable. help documents builtins. man opens the manual. -a includes hidden entries. echo prints the last status.
+RHEL minimal images may need man-db and man-pages. Bash help still works without manuals.
+Read help ls in the simulator. On a VM use man ls and search for /all. Press q to quit.|Compare ls with ls -a. Use Tab to complete a filename on a VM.|Check echo $? immediately on the VM. Inspect history without copying secrets.
+The recording shows .profile and status 0. Verify the option in the manual.
+Running another command first replaces the status.
+Quit the pager. Leave the shell configuration unchanged.
+Find documentation for cd and explain why it changes your current shell.|Check type cd.|A child cannot change its parent’s working directory.
+www.gnu.org/software/bash/manual/bash.html
+exact~Which short flag includes .profile?~-a~All entries include dot files.~Read the sample ls invocation.
+command~What command prints the previous exit status?~echo $?|echo "$?"~Bash expands the status parameter.~Look for the question mark.
+choice~Where should you look up a Bash builtin first?~help::uptime|hostname~help documents shell builtins.~Consider who implements cd.
+
+4 Linux Filesystem Hierarchy
+tree|R|ledger01|/etc/ledger.conf, /var/log/app.log, /run/ledger.pid
+Ledger support cannot locate runtime data after a restart. Separate transient files from durable configuration.
+Locate configuration and logs|Trace an executable to its service unit
+The filesystem starts at /. Home directories live under /home. /etc holds host settings. /usr contains packaged programs. /opt holds add-on software. /var holds changing data. /tmp and /run can lose contents. /proc shows process and kernel state. /sys exposes devices and drivers. /dev contains device nodes.
+Root~ /|/etc~Configuration~Host settings|ledger.service~Unit~ExecStart|/opt/ledger~Application~Launch
+Missing unit path|systemd/system
+/etc/ledger.conf PORT=8080\n/etc/systemd/system/ledger.service ExecStart=/opt/ledger\n/var/log/app.log 09:01 ERROR db\n/run/ledger.pid absent after reboot
+ls -l /etc\ncat /etc/systemd/system/ledger.service\ncat /var/log/app.log
+ls -l lists access and ownership. cat shows the unit and application messages. ExecStart names the executable.
+RHEL uses the same local unit path. Distribution units often live under /usr/lib/systemd/system.
+Open / in the explorer. Inspect /etc and ledger.conf.|Follow systemd/system to the local unit and record ExecStart.|Find the error under /var/log. Explain why a PID file under /run needs recreation.
+Read the unit again. Expect /opt/ledger and a separate configuration file under /etc.
+Keeping permanent settings in /run loses them on reboot.
+Return to /home/ana. No files changed.
+Choose a location for temporary export files and a separate location for persistent logs.|Consider the boot lifetime.|Compare /tmp with /var/log.
+refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html
+exact~Which executable does the unit start?~/opt/ledger~ExecStart specifies that path.~Read the unit line.
+choice~Which directory should contain the transient PID file?~/run::/usr|/home~Runtime data belongs under /run.~Look for the missing file.
+match~Match each virtual directory to its contents.~proc|sys|dev::Process state|Device attributes|Device nodes~Linux exposes different kernel views.~Start with process IDs.
+
+5 File and Directory Management
+tree|C|ops01|/home/ana/release, /home/ana/current
+Operations needs a stable name for a release file. Preserve an earlier version during a rename.
+Build an application tree|Distinguish hard links from symbolic links
+An absolute path starts with /. Relative paths start in the working directory. A directory maps names to inodes. An inode holds metadata and references data. Hard links share an inode on one filesystem. A symbolic link stores a target path. Renaming the target can break it.
+current~Symbolic link|release/v1~Directory entry~Resolve path|inode 201~File contents~Lookup
+Target missing|Path restored
+$ ls -li release\n201 -rw-r--r-- ana staff v1\n201 -rw-r--r-- ana staff stable\n202 lrwxrwxrwx ana staff current -> /home/ana/release/v1
+mkdir release\ntouch release/v1\nln release/v1 release/stable\nln -s /home/ana/release/v1 release/current\nls -li release
+mkdir creates the directory. touch creates a missing file. ln creates a hard link. -s selects a symlink. ls -li includes inode and metadata.
+GNU coreutils uses these options on Ubuntu, Debian and RHEL.
+Start in /home/ana and run the commands in order.|Use cp release/v1 release/backup to create a separate copy. Run mv release/v1 release/v2.|Compare cat release/current with cat release/stable. Restore the original name using mv release/v2 release/v1.
+Repeat ls -li release. Expect two equal inode numbers. The symlink resolves again after restoration.
+Copying creates a separate inode. Check the path with pwd before removal.
+Remove only the four exercise names with rm one at a time. Reset the simulated machine.
+Design a link from /home to a file on a separate /srv mount.|Check filesystem boundaries.|Only one link type can cross filesystems.
+www.gnu.org/software/coreutils/manual/coreutils.html
+number~Which inode belongs to stable in the recording?~201~It shares v1’s inode.~Compare the first column.
+choice~Which name breaks when v1 moves to v2?~current::stable|backup~The symlink still points at v1.~Follow the arrow.
+exact~Which ln flag creates the symbolic link?~-s|--symbolic~The default creates a hard link.~Inspect the second ln.
+
+6 File Searching and Text Processing
+logs|R|app01|/var/log/app.log
+The NOC reports recurring application failures. Count the affected component without changing the log.
+Filter errors|Group and count repeated fields
+Standard input feeds a command. Standard output carries results. A pipe sends output to the next input. Redirection with > replaces a file. find searches live paths. locate reads an index that can be stale. grep matches patterns. In a regular expression ^ marks line start. uniq groups adjacent duplicates.
+app.log~Three lines|grep~Error rows~Filter|sort~Grouped names~Extract field|uniq~Counts~Aggregate
+All rows|Two errors
+09:01 ERROR db\n09:02 OK api\n09:03 ERROR db\n$ grep ERROR app.log | cut -d ' ' -f3 | sort | uniq -c\n2 db
+find /var/log -name app.log\ngrep -n ERROR /var/log/app.log\nhead -n 3 app.log\ntail -n 1 app.log\nwc -l app.log
+find -name matches filenames. grep -n prints line numbers. head and tail select first and last lines. wc -l counts newlines. cut -d sets the delimiter. -f3 selects field three. sort groups values before uniq -c counts them.
+Ubuntu offers plocate. RHEL repositories may supply mlocate or plocate. Verify freshness with find.
+Select Lesson evidence. Filter ERROR. In the terminal try grep -n ERROR /var/log/app.log.|In a scratch directory on a VM save the first three rows as app.log. Use less app.log and press q to quit.|Run the example pipeline. Compare its total with grep ERROR app.log piped to wc -l.
+Expect 2 db. Check the two original timestamps before reporting recurrence.
+Repeated spaces can shift fields with a single-space delimiter.
+Clear the filter. Remove only your scratch copy.
+Count successful API events during 09:02.|Anchor the timestamp with ^.|Filter OK before extracting the component.
+www.gnu.org/software/grep/manual/grep.html
+number~How many database failures occurred?~2~The first and third lines match.~Exclude the API success.
+order~Order the field counting pipeline.~grep|cut|sort|uniq~Filter, extract, group and count.~Equal values must be adjacent before counting.
+command~Complete the last pipeline stage to count duplicates.~uniq -c|uniq --count~The count flag prefixes each group.~Read the final command after sort.

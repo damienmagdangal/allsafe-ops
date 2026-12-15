@@ -1,0 +1,125 @@
+7 Linux Text Editors
+config|C|web01|/etc/nginx/conf.d/ledger.conf
+A web change points at an old port. Review a copy before any reload.
+Edit a configuration safely|Compare and restore a backup
+Nano displays shortcuts. Ctrl means hold Control. Vim separates normal and insert modes. Configuration changes need a backup, a small diff and a syntax check. A valid file can still name the wrong upstream.
+Editor~Working copy|Diff~Port change~Compare backup|Validator~nginx -t~Parse
+8081|8080
+$ diff -u lab.bak lab.conf\n-proxy_pass http://127.0.0.1:8081;\n+proxy_pass http://127.0.0.1:8080;\nnginx: configuration file test is successful
+cp -p lab.conf lab.bak\nnano lab.conf\ndiff -u lab.bak lab.conf\nvim lab.conf\nnginx -t
+cp -p preserves metadata where permitted. diff -u shows context. Minus marks the old line. nginx -t checks the complete installed configuration with sufficient read access.
+RHEL minimal guests may offer vi. Install vim-enhanced on an approved guest. Ubuntu uses vim.
+Select Nginx in the workbench. Replace only 8081 and validate.|In a scratch copy back up lab.conf. In Nano use Ctrl+W to find 8081. Edit, save with Ctrl+O and exit with Ctrl+X.|Compare the diff. In Vim use /8080 and Enter. Use i to edit, Esc to return and :q! to discard or :wq to save.
+Restore with cp -p lab.bak lab.conf. diff -u should print nothing. Validate the full lab configuration separately.
+nginx -t without a custom path does not inspect a loose snippet.
+Restore lab.bak and keep the diff for review. No production reload is necessary.
+Review a log rotation retention change from zero to seven.|Find rotate in the fragment.|Compare only the changed number.
+www.nano-editor.org/dist/latest/nano.html
+number~Which upstream port does the added line use?~8080~Plus marks the added line.~Read the second proxy line.
+exact~Which Vim command discards unsaved changes and exits?~:q!~The exclamation mark forces exit without saving.~Start with the quit command.
+command~Which command checks the installed Nginx configuration?~nginx -t|sudo nginx -t~Test mode parses the full configuration.~Look for the test flag.
+
+8 User Account Management
+shell|C|hr01|/etc/passwd, /etc/shadow, /home/trainee
+HR needs a temporary contractor account. Remove access at the end of the assignment without losing records.
+Create a human account|Verify offboarding controls
+The numeric user ID (UID) owns files. /etc/passwd stores identity, home and shell fields. Restricted /etc/shadow stores password hashes and aging data. Service accounts often use nologin. Password locking alone leaves other authentication paths available.
+HR request~Approved dates|Account~UID 1102~Create home|Login~Bash~Check expiry
+Never expires|Expiry recorded
+trainee:x:1102:1102:Temporary:/home/trainee:/bin/bash\n$ passwd -S trainee\ntrainee L 12/01/2026 0 99999 7 -1
+sudo useradd -m -s /bin/bash trainee\ngetent passwd trainee\nsudo passwd -S trainee\nsudo chage -l trainee
+useradd -m creates a home and -s selects the shell. getent queries configured identity sources. passwd -S shows status. chage -l lists aging rules.
+Ubuntu also offers interactive adduser. RHEL useradd defaults vary. Use explicit home and shell options.
+Confirm getent passwd trainee is empty in a disposable VM. Create only this lab user.|Set an approved test password interactively with sudo passwd trainee. Use sudo chage -E 2030-01-01 trainee for sample expiry.|Offboard with sudo usermod -L -e 1 trainee. Revoke assigned keys and inspect loginctl user-status trainee for sessions.
+Verify L with passwd -S and an expired account with chage -l. Confirm the home remains.
+Locking a password does not terminate an active session.
+Revert the lab snapshot. Keep real employee files under retention policy.
+Assess whether an account with /usr/sbin/nologin needs an interactive shell.|Determine who starts its service.|Check the service unit User field.
+man7.org/linux/man-pages/man8/useradd.8.html
+number~What UID appears in the account line?~1102~The third field is the UID.~Count colon-separated fields.
+exact~Which login shell is configured?~/bin/bash~The last field sets the shell.~Read after the home path.
+multi~Which offboarding controls address access beyond password login?~Revoke assigned keys|Review active sessions::Rename the home directory|Change the comment~Keys and live sessions need separate review.~Consider existing access.
+
+9 Group Management
+shell|C|fin01|/etc/group, /srv/finance
+New analyst Ana needs Finance files while retaining existing Staff access. The next reporting shift starts soon.
+Create a department group|Append and verify membership
+The primary group supplies a default group ID (GID). Supplementary groups grant other access. A setgid directory passes its group to new files. Running processes retain their existing group lists until a fresh login.
+ana~UID 1000|finance~GID 1100~Supplementary group|/srv/finance~Shared data~Check membership
+staff only|staff and finance
+$ id ana\nuid=1000(ana) gid=1000(staff) groups=1000(staff)\n$ getent group finance\nfinance:x:1100:
+getent group finance\nsudo groupadd finance\nsudo usermod -aG finance ana\nid ana\ngroups ana
+getent checks for an existing group. groupadd creates a missing group only. usermod -a appends to the -G list. id reports numbers and groups lists names.
+The shadow-utils commands work on both families. Centrally managed groups require directory approval.
+Check for finance first. Skip groupadd in the example because the group exists.|Run usermod -aG finance ana in the simulation. Inspect /etc/group with cat.|Use groups ana. On a lab VM start a new login before testing the shared directory.
+id ana should show staff and finance. Verify the primary group remains staff.
+Using -G without -a can remove existing supplementary memberships.
+On a VM use sudo gpasswd -d ana finance only if this lab added the membership. Reset the simulator.
+Add a test auditor without changing the auditor’s primary GID.|Compare primary and additional groups.|Use append mode and check id after login.
+man7.org/linux/man-pages/man8/usermod.8.html
+number~What is the Finance GID?~1100~The group database supplies the numeric ID.~Use the finance row.
+command~Which command appends finance for ana?~usermod -aG finance ana|sudo usermod -aG finance ana|usermod -a -G finance ana~Append preserves existing groups.~Combine append with supplementary groups.
+text~Which primary group must remain unchanged?~staff~The gid field names staff.~Read the initial id output.
+
+10 File Ownership and Permissions
+permissions|C|fin01|/srv/finance
+INC-LNX-101. Ana belongs to Finance but cannot enter its shared directory. The team must edit files privately.
+Calculate directory access|Restore group collaboration
+Permissions apply to owner, group and other. Read is 4, write is 2 and execute is 1. Directory read lists names. Execute permits traversal. Write plus execute changes entries. A creation mask removes requested bits. Existing files keep their modes.
+ana~finance member|/srv/finance~root:finance~Group check|report~Private records~Traverse
+0700|0770
+$ ls -ld /srv/finance\ndrwx------ root finance /srv/finance\nid ana → groups=staff,finance\nPolicy: owner and group full access. Others none.
+ls -ld /srv/finance\nsudo chown root:finance /srv/finance\nsudo chmod 770 /srv/finance\numask
+-l shows details. -d selects the directory itself. chown sets owner and group. chgrp finance changes just the group. chmod g+rwx adds group bits. umask prints the creation mask.
+Both families use the same mode bits. Also review SELinux labels on RHEL and ACLs on either system.
+Enter 0700 in the calculator. Select group read, write and execute.|In the terminal run usermod -aG finance ana. Check the owner first. Apply only the missing bits.|Run ls -l /srv. On a disposable VM test creating a scratch file as Ana and verify an unrelated user cannot enter.
+Expect drwxrwx--- and group finance. With umask 027 a requested 0666 file becomes 0640.
+Directory write alone cannot traverse a directory.
+Remove only the test file. Restore the recorded owner and mode 0700 in the lab.
+Give the owner full access and grant the group read and traversal only.|Start with owner value seven.|Combine group read and execute.
+www.gnu.org/software/coreutils/manual/html_node/File-permissions.html
+mode~What octal mode satisfies the stated policy without special bits?~0770~Each full class contributes seven. Others get zero.~Add 4, 2 and 1 twice.
+mode~Which octal mode describes a file requested as 0666 with mask 027?~0640~The mask removes group write and all other access.~Clear masked bits, starting from a file.
+choice~Which directory permission permits traversal?~Execute::Read|Write~Search permission allows path lookup.~Consider entering a directory.
+
+11 Administrative Privileges
+shell|C|support01|/etc/sudoers, /etc/sudoers.d/ledger-status
+Service Desk needs to inspect ledger status. Full root access exceeds the approved request.
+Delegate one fixed command|Validate policy and denied actions
+Root has UID zero. su switches identity. sudo evaluates policy for a named caller and records privileged operations. visudo locks and parses policy. Restrict arguments, executable ownership and writable dependencies. Avoid granting an interactive pager.
+ana~Support login|sudoers~Command match~Evaluate request|systemctl~Status only~Run as root
+Broad grant|Exact command
+ana ALL=(root) /usr/bin/systemctl --no-pager status ledger.service\n$ sudo -l -U ana\n(root) /usr/bin/systemctl --no-pager status ledger.service
+sudo visudo -f /etc/sudoers.d/ledger-status\nsudo visudo -c\nsudo -l -U ana
+-f selects the new policy file. -c checks syntax. sudo -l lists permissions and -U selects the test account. --no-pager disables the interactive viewer.
+Ubuntu commonly delegates through sudo and RHEL through wheel. Review /var/log/auth.log or /var/log/secure when rsyslog collects authentication messages.
+Keep an administrator console open on a snapshot. Check ana has no broad grants.|Enter the single policy line with visudo. Verify the binary path with command -v systemctl.|Check syntax before leaving. From the test account run the exact status command. Inspect sudo -l to exclude restart.
+Only the fixed status command should appear. Confirm the sudo event in the journal.
+An existing group grant can still allow unrelated commands.
+Use the retained console to remove only the new drop-in. Recheck visudo -c.
+Design read-only status delegation for a second service.|Keep the executable path fixed.|Change only the approved unit name.
+www.sudo.ws/docs/man/sudoers.man/
+command~Which command checks all sudoers syntax?~visudo -c|sudo visudo -c~Check mode parses the policy.~Find the check flag.
+choice~Which action does this rule authorize?~Read ledger status::Restart ledger|Open a root shell~The arguments are fixed.~Match the full command.
+exact~Which flag removes the pager?~--no-pager~The command writes directly to standard output.~Read the long option.
+
+12 Package Management
+shell|C|tools01|/etc/apt/sources.list.d, /etc/yum.repos.d
+Support needs jq to validate inventory. An old mirror prevents dependency resolution.
+Preview a package transaction|Confirm package provenance and version
+APT resolves dependencies from repository metadata. DPKG tracks installed Debian packages. DNF resolves RPM packages. Signed metadata or package signatures establish trust in configured publishers. Refreshing metadata differs from upgrading packages. Review removals before applying updates.
+Signed mirror~Metadata|APT~Resolve dependencies~Read index|DPKG~Install jq~Unpack
+libjq1 unavailable|Matched candidate
+jq depends on libjq1 (= 1.7.1-lab)\nlibjq1 candidate: none\nAfter mirror refresh: jq and libjq1 1.7.1-lab\n$ jq --version\njq-1.7.1
+apt-cache policy jq libjq1\napt-get -s install jq\nsudo apt update\nsudo apt install jq\ndpkg -s jq
+policy shows candidates. apt-get -s simulates installation. apt update refreshes indexes. install applies the transaction. dpkg -s shows installed status. The lab version is synthetic.
+Use dnf info jq, dnf install --assumeno jq, sudo dnf install jq and rpm -q jq. Review dnf upgrade separately.
+Use the evidence on an offline host. On a disposable guest check trusted sources and available candidates.|Refresh only approved indexes. Repeat the simulation. Stop if an unexpected removal appears.|Install jq after review. Run jq --version and check installed status.
+Expect a matching library candidate and a working jq command. Verify the signed origin.
+Disabling signature checks does not fix an incomplete repository.
+If this lab added jq, review apt-get -s remove jq before sudo apt remove jq. On RHEL review sudo dnf remove jq.
+Explain how a stale mirror changes an upgrade plan.|Compare installed and candidate versions.|Check the dependency version from the same source.
+documentation.ubuntu.com/server/how-to/software/package-management/
+exact~Which missing package prevents installation in the sample?~libjq1~The dependency has no candidate.~Read the second line.
+command~Which command previews the Ubuntu install?~apt-get -s install jq|apt-get --simulate install jq~Simulation resolves the proposed transaction.~Use apt-get simulation mode.
+order~Order a trusted recovery.~Review sources|Refresh metadata|Simulate install|Install and verify~Review trust before fetching or installing.~Begin with the publisher.

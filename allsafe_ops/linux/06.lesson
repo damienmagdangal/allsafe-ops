@@ -1,0 +1,152 @@
+31 Advanced Permissions and Access Control
+permissions|C|share01|/srv/reports, ACL backup file
+INC-LNX-108. An application receives Permission denied despite a named group entry. Recover shared access without broad permissions.
+Calculate effective ACL rights|Verify new file inheritance
+Access control lists (ACLs) add named users and groups. The mask caps named entries and group rights. Default ACLs apply to new children. SGID directories inherit group ownership. The sticky bit limits deletion in shared directories. SUID executables can change effective identity. Linux capabilities divide privileged operations into smaller rights. Audit both.
+reporter~finance member|ACL mask~Effective group rights~Limit entry|reports~Directory~Search
+r--|rwx
+group:finance:rwx  #effective:r--\nmask::r--\nother::---\npolicy: Finance must create files and traverse
+getfacl /srv/reports\nsudo setfacl -m g:finance:rwx,m::rwx /srv/reports\nsudo setfacl -m d:g:finance:rwx /srv/reports
+getfacl prints the ACL. setfacl -m modifies entries. g names a group, m sets the mask and d creates a default. Review every masked entry before widening the mask.
+Install acl on either family if missing. Check SELinux with ls -Z on RHEL when discretionary permissions are correct.
+Use an isolated directory with only the listed group. Save getfacl /srv/reports > reports.acl.|Apply the access and default entries. In the calculator model SGID with group collaboration.|Create a scratch file as a member. Compare its ACL with an older file and test an unrelated identity.
+Confirm Finance can traverse and create. Check getfacl on the child. File creation mode may remove execute.
+A default ACL does not update existing children. Changing the mask affects other named entries.
+Remove the test file. Use sudo setfacl --restore=reports.acl for the verified lab path.
+Give auditors inherited read access without write access.|Directories require search permission.|Compare default directory rights with regular file creation mode.
+man7.org/linux/man-pages/man5/acl.5.html
+exact~Which mask limits Finance in the evidence?~r--~The ACL mask restricts the group entry.~Read mask::.
+choice~Which ACL applies automatically to new children?~Default ACL::Owner ACL alone|Sticky bit~The default list provides inheritance.~Look for the d prefix.
+mode~What mode combines SGID with owner and group full access only?~2770~SGID adds the leading two.~Use the calculator special bits.
+
+32 Linux System Hardening
+config|S|admin01|/etc/ssh/sshd_config.d, /etc/pam.d
+A baseline review finds direct root login enabled on a clone. Preserve administrator access during remediation.
+Audit effective SSH settings|Test a safe administrative fallback
+SSH key authentication reduces dependence on passwords. Pluggable Authentication Modules (PAM) apply authentication and account policy. Lockout controls can exclude legitimate operators. AppArmor uses profiles. SELinux applies labels and policy. Keep enforcement active. Review updates, unnecessary listeners and recovery access before changes.
+Admin key~Named account|sshd~Authentication~Check policy|sudo~Audited role~Delegate
+Direct root allowed|Named account only
+sshd -T: permitrootlogin yes\npubkeyauthentication yes\nana key login tested · sudo verified\nbaseline: no direct root login
+sudo sshd -T\nsudo sshd -t\nsudo aa-status\nss -lnt
+-T prints effective settings. -t validates daemon syntax and keys. aa-status shows AppArmor profiles. ss -lnt inventories listening TCP sockets. Match blocks can change effective values.
+RHEL uses getenforce and sestatus for SELinux. Review authselect before PAM edits. The SSH unit is sshd on RHEL and usually ssh on Ubuntu.
+Use a disposable VM with a retained console, snapshot and working named sudo login.|Compare the SSH workbench with the baseline. Set PermitRootLogin no. Check included file precedence.|Validate syntax and effective values before reloading the lab SSH unit. Test a second named session before closing the first.|Record pending security updates and map each unnecessary listener to its service owner. Simulate lockout review on paper.
+Confirm permitrootlogin no and a working key-based administrator session. Retain policy enforcement.
+One working old session does not prove a new login works.
+Restore the saved lab settings through console. Validate and reload. Check a fresh login.
+Review a correct file mode with a denied service read on RHEL.|Inspect security labels and audit logs.|Compare the observed label with the expected path context.
+documentation.ubuntu.com/server/how-to/security/openssh-server/
+exact~Which setting violates the baseline?~PermitRootLogin|permitrootlogin~The daemon permits direct root access.~Compare the first row and baseline.
+command~Which command checks SSH daemon syntax without reloading?~sshd -t|sudo sshd -t~Lowercase t selects test mode.~Case matters for this flag.
+order~Order the safe lab change.~Verify console and named access|Edit the lab configuration|Validate syntax|Reload and test a new session~A working fallback protects connectivity.~Retain an independent access path.
+
+33 Linux Firewall Administration
+config|S|web02|/etc/ufw, /etc/firewalld, /etc/nftables.conf
+Only Trusted workstations should reach the lab HTTPS server. Prevent an administrative lockout.
+Identify the active firewall manager|Verify a scoped service policy
+Netfilter processes traffic in the kernel. nftables defines rules. UFW and firewalld manage policies. firewalld groups interfaces and sources into zones. Stateful filtering recognizes established replies. A socket and an allow rule are separate requirements. Check the active manager before making a persistent change.
+Trusted~10.10.20.0/24|Host policy~TCP 443~Evaluate new session|Web~HTTPS~Deliver
+Open to all|Trusted only
+Trusted 10.10.20.8 → web02:443 PASS\nGuest 10.10.50.8 → web02:443 BLOCK\nadmin console retained · default incoming deny
+sudo ufw status verbose\nsudo nft list ruleset\nsudo ufw allow from 10.10.20.0/24 to any port 443 proto tcp
+verbose includes defaults. nft list ruleset reads active tables. The allow rule limits source, destination port and transport. It assumes active UFW and no broader pass.
+With firewalld use firewall-cmd --get-active-zones. In a lab zone already bound only to Trusted use --zone=trustedlab --add-service=https. Repeat with --permanent after verification.
+Keep local console access. Save the isolated rules and identify the management allowance.|Use the example only on an active default-deny UFW lab without a competing manager. Confirm HTTPS listens first.|Add the scoped allowance. Test fresh HTTPS sessions from both example clients. Compare firewall logs with the request time.
+Only the Trusted probe should succeed. Check sudo ufw status numbered and a new administrator session.
+An existing allow from anywhere defeats the intended restriction. Never flush the host ruleset.
+Delete only the recorded test rule with ufw delete and its verified current number. Recheck management and service access.
+Explain a successful TCP connection with a failed TLS handshake.|Separate transport from application security.|Compare the certificate name with the requested host.
+documentation.ubuntu.com/server/how-to/security/firewalls/
+cidr~Which source prefix is approved?~10.10.20.0/24~The policy scopes the Trusted subnet.~Inspect the from clause.
+number~Which TCP port is permitted?~443~The rule covers HTTPS only.~Read the destination field.
+choice~What should a fresh Guest connection receive?~Block::Pass|Automatic port forwarding~Guest falls outside Trusted.~Compare source networks.
+
+34 Bash Scripting and Administrative Automation
+bash|C|ops01|health.sh, health.log
+Operations needs a repeatable health report with a failure status that a scheduler can detect.
+Write a bounded health check|Test success and failure exit codes
+Bash variables hold text. "$1" reads the first argument. A function groups reusable commands. Arrays preserve separate items. A loop checks each item. Quote expansions to prevent unwanted splitting. Check command errors separately from unhealthy results. ShellCheck catches common scripting mistakes.
+Scheduler~Threshold|health.sh~Collect metrics~Pass argument|Log~Status~Report
+Ignored failure|Exit 1
+#!/usr/bin/env bash\nlimit=${1:-90}\n[[ $limit =~ ^[0-9]{1,2}$ ]] || exit 2\nreport() { uptime; free -m; systemctl --failed; }\nreport || exit 2\npaths=(/ /var)\nfor p in "${paths[@]}"; do\n  used=$(df --output=pcent "$p" | tail -1 | tr -dc 0-9)\n  [[ -n $used ]] || exit 2\n  echo "$p $used%"\n  (( 10#$used < 10#$limit )) || exit 1\ndone\nexit 0
+bash -n health.sh\nshellcheck health.sh\nbash health.sh 90 > health.log 2>&1\necho $?
+-n parses without running. ShellCheck reviews quoting. free -m prints MiB. --failed lists failed units. df selects percent used. tail and tr retain the final digits. 2>&1 includes diagnostics. The sample returns 1 for disk threshold breaches.
+Install ShellCheck from an approved source. Ubuntu and RHEL support Bash. A minimal container may lack systemd.
+Use the simplified playground script first. Test used=92 and used=60. Compare results.|Save the complete example on an isolated systemd VM. Check syntax and warnings before running it as an ordinary user.|Inspect health.log and the immediate exit code. Supply bad as the argument to verify rejection.
+The playground returns 1 for 92 and 0 for 60. The full VM script returns 2 on invalid input. Review failed units separately.
+A successful last command can mask an earlier failure. Add explicit checks to each command for production use.
+Delete only the scratch script and its output. Remove any test schedule.
+Add a check for an inactive ledger unit in the VM script.|Use systemctl is-active --quiet ledger.|Branch on exit status and log the failing unit.
+www.gnu.org/software/bash/manual/bash.html
+number~What status does the VM example return for a nonnumeric argument?~2~The input guard rejects invalid text.~Read the first exit.
+exact~Which positional parameter supplies the threshold?~$1|1~The first argument overrides the default.~Look at the assignment.
+command~Which command checks Bash syntax without execution?~bash -n health.sh~The no-execution flag parses the file.~Select the first command.
+
+35 Monitoring and Alerting
+performance|C|metrics01|prometheus.yml, alert.rules.yml
+INC-LNX-118. Grafana shows a gap for one server. Determine whether the target or collection path failed.
+Compare two scrape targets|Test a controlled capacity alert
+Node Exporter exposes host metrics. Prometheus scrapes each target and evaluates rules. Grafana queries the time series. Alertmanager groups notifications. A missing scrape differs from zero usage. Sustained thresholds and meaningful labels reduce alert fatigue.
+Two nodes~9100|Prometheus~15 s interval~Scrape|Alertmanager~Group by service~Evaluate
+web02 down|Both up
+up{instance="web01:9100"} 1\nup{instance="web02:9100"} 0\nweb02 target error: connection refused\nweb02 node exporter inactive\ncontrolled disk use 82% for 6m · alert >80% for 5m
+systemctl status prometheus-node-exporter\npromtool check config prometheus.yml\npromtool check rules alert.rules.yml
+status checks the packaged exporter. promtool check config parses targets and check rules validates alert definitions. Query up in Prometheus to verify collection.
+RHEL unit names depend on the installation. Inspect systemctl list-unit-files for the exporter. Keep port 9100 private.
+Use two isolated exporters. In Prometheus set a static job with targets web01:9100 and web02:9100. Verify both resolve privately.|Check the failed target and restore the approved exporter service. Confirm two successful scrapes in Grafana.|In the performance model inspect disk usage. For a safe alert rehearsal evaluate vector(82) > 80 with a five-minute hold in a test rule. Remove the constant afterward.
+Expect up=1 on both nodes and a firing test alert after five minutes. Confirm it resolves after clearing the condition.
+Do not fill a disk to test a threshold. A scrape failure can hide the real utilization.
+Remove the temporary rule and targets. Validate the previous configuration before reloading.
+Reduce repeat notifications for a flapping test exporter.|Distinguish pending time from notification grouping.|Use a hold period and service labels.
+prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+exact~Which target reports a failed scrape?~web02:9100|web02~Its up series reads zero.~Find the zero value.
+number~How many minutes must the condition persist?~5~The rule holds for five minutes.~Read the alert condition.
+choice~What does connection refused plus an inactive exporter suggest?~Missing listener::Disk full|Grafana theme fault~The target is not serving metrics.~Use both transport and service evidence.
+
+36 Advanced Troubleshooting and Incident Management
+logs|R|api01|Application journal, sysstat archives, deployment record
+INC-LNX-105. High load coincides with an application outage. The incident manager needs a defensible cause and recovery sequence.
+Reconstruct a multi-service timeline|Separate trigger, contributor and impact
+Set priority from impact and urgency. Correlate logs with changes before assigning cause. iostat reports device wait. pidstat attributes activity to processes. sar provides history. lsof identifies open files. strace observes system calls and can slow a process. Use only a disposable, non-sensitive test program.
+Backup~Disk queue|Database~Slow reads~Wait|API~Timeout~Query
+Timeout 1 s|Restored 5 s
+10:00 baseline await 3 ms · API timeout 5 s\n10:01 backup starts · await 160 ms\n10:02 C18 lowers timeout to 1 s\n10:03 database response 2 s · API 504\n10:04 revert C18 · HTTP 200 while backup continues
+iostat -xz 1 3\npidstat -d 1 3\nsar -q\nlsof /var/log/app.log\nstrace -c /usr/bin/true
+-x includes latency and -z skips idle devices. -d shows process I/O. sar -q reports queue history if enabled. lsof maps open files. strace -c summarizes calls for the test child.
+Both families use sysstat. Historical files often live in /var/log/sysstat on Ubuntu and /var/log/sa on RHEL.
+Select Lesson evidence. List events in UTC and identify the first deviation.|Compare database response with both timeout values. Check what stayed unchanged during recovery.|Draft an RCA with impact, evidence, change owner, mitigation and a test under backup load. Escalate continuing storage delay.
+Confirm recovery after the timeout rollback while backup load continues. Record high latency separately for follow-up.
+High load alone does not prove CPU saturation or identify the triggering change.
+Clear filters. No live operation is required. The example restores the five-second setting.
+Decide what evidence would disprove the timeout diagnosis.|Hold the backup workload constant.|Compare response duration with the threshold before and after rollback.
+man7.org/linux/man-pages/man1/iostat.1.html
+exact~Which change immediately preceded the first recorded 504?~C18~The timeout changed at 10:02.~Read the timeline.
+number~By how many seconds did the response exceed the new timeout?~1~Two seconds exceeds one by one.~Compare the database and client durations.
+choice~Which workload continued through successful recovery?~Backup::Index rebuild|OS upgrade~This helps separate a contributor from the trigger.~Read the 10:04 event.
+
+56 Deploy and Recover an Application Server
+service|S|ops-app01|/etc/fstab, /etc/ledger.conf, ledger.service, Nginx server block
+CHG-LNX-001. Operations requires a recoverable internal application before the next processing window. Own the deployment, validation and rollback plan.
+Provision a VM and separate accounts|Build a persistent LV and restore the database|Validate proxy, firewall and metrics|Test scheduled backups and restore integrity|Recover an injected failure|Submit a change record, rollback plan and KMS runbook
+Coordinate dependencies from storage to client. A mounted filesystem must precede database startup. Restrict the database to the application. Keep the service account separate from administrators. Successful backup jobs require independent restore tests. A proxy error may originate behind the proxy.
+Trusted~10.10.20.0/24|Nginx~HTTPS 443~Private request|ledger~8080~Forward|PostgreSQL~LV /srv/data~Read records
+HTTP 502|HTTP 200
+09:00 Ubuntu 24.04 · admin ana · service ledger\nvg_lab 32 GiB · LV 24 GiB · ext4 LAB-42 /srv/data\npostgresql active · restored invoices 42 · checksum OK\nTrusted TCP 443 PASS · Guest BLOCK · up=1\n02:15 backup /usr/bin/report confirmed\n09:15 config PORT=bad · ledger failed · proxy 502\nsaved PORT=8080 · database healthy
+findmnt /srv/data\nsystemctl status postgresql\ncat /etc/ledger.conf\njournalctl -u ledger\nss -lnt\ncurl -I https://ops.test/health
+findmnt confirms persistent storage. status checks the database. cat and journalctl -u expose the failing value. ss -lnt confirms the numeric TCP listener. curl -I checks the proxy response.
+RHEL uses firewalld and may use XFS. Validate SELinux context and the installed PostgreSQL service name.
+Write scope, owner, approval, outage limit and rollback triggers in the change record. Use the recording or build an isolated Ubuntu VM following Topic 2.|Model ana as administrator and ledger as a non-login service account. Use Topics 20–21 to create the sample LV and verify the UUID mount.|Restore the sample database from Topic 29. Deploy the private application and proxy from Topics 27–30. Confirm least privilege.|Use Topic 33 to restrict HTTPS to Trusted. Inspect both path results and exporter health. Schedule the verified backup wrapper with Topic 16.|Restore to a fresh target. Record row count and checksum. Compare the 09:15 error with the database and proxy evidence.|In the terminal run cat /etc/ledger.conf then repair config and systemctl restart ledger. Verify the listener. Record a private health probe.|Submit change evidence and rollback steps. Save a separate KMS runbook with restore order, test owner and recovery checks.
+Require 42 restored rows, checksum OK, trusted HTTPS, denied Guest, up=1 and a running ledger listener. Explain why the invalid port caused the proxy error.
+Do not rerun a database restore over healthy data to repair an application setting.
+Restore the saved PORT and deployment. Recheck the proxy. Revert the isolated snapshot only after saving the change evidence.
+Plan a recovery if the mount disappears after reboot.|Inspect the UUID before starting PostgreSQL.|Restore the mount, then the database, application and proxy in order.
+documentation.ubuntu.com/server/
+text~Which account runs the application?~ledger~The service identity is separate from ana.~Read the first line.
+number~How many GiB remain unallocated in the example VG?~8~32 minus 24 leaves eight.~Compare VG and LV.
+exact~Which mount must precede database recovery?~/srv/data~The LV supplies the persistent data path.~Read the ext4 row.
+number~How many invoices verify the restore?~42~The reference count is 42.~Check the database evidence.
+choice~Which request should the policy block?~Guest HTTPS::Trusted HTTPS|Local database check~The allowed prefix excludes Guest.~Read the path tests.
+exact~What variable broke the application?~PORT~The service received a nonnumeric port.~Look at 09:15.
+number~Which TCP port should the proxy use upstream?~8080~The saved setting defines the app port.~Separate proxy ingress from the backend.
+order~Order the dependency checks after rollback.~Mount|Database|Application|Proxy~Each layer depends on the previous one.~Start with persistent data.
+multi~Which records support closure?~Restore evidence|Change record|Recovery runbook::Private key|Unverified backup schedule~These document recovery without credentials.~Require a verified result.

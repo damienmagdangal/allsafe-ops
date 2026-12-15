@@ -1,6 +1,12 @@
 import { icon } from "./icons.js";
 import { lessonPage } from "./lesson.js";
-import { duration, meter, report, archive, serviceQueue } from "./network-records.js";
+import {
+  duration,
+  meter,
+  report,
+  archive,
+  serviceQueue,
+} from "./network-records.js";
 
 const sections = {
   overview: "Overview",
@@ -13,7 +19,7 @@ const sections = {
   stats: "Progress and Statistics",
 };
 const number = (t) => (t.challenge ? "Challenge " + t.stage : "Topic " + t.id);
-const remaining = (units) =>
+export const remaining = (units) =>
   units.reduce(
     (sum, t) =>
       sum +
@@ -28,23 +34,18 @@ export function learningCards(model, ui) {
     return `<section class="card learning-card"><div class="inline">
       <span class="icon-tile">${icon(symbol, 23)}</span><h2>${link(route, title)}</h2></div>
       <p>${summary}</p>${meter(units)}
-      <small>${route === "network" ? units.filter((t) => t.passed && !t.challenge).length + " of 54 topics · " + units.filter((t) => t.passed && t.challenge).length + " of 3 challenges" : units.filter((t) => t.passed).length + " of " + units.length + " Linux scenarios"}</small>
+      <small>${units.filter((t) => t.passed && !t.challenge).length} of 54 topics · ${units.filter((t) => t.passed && t.challenge).length} of 3 challenges</small>
+      <small>Difficulty · ${current?.difficulty || "Completed"}</small>
       <p class="small">Estimated remaining time · ${duration(remaining(units))}</p>
       <p>Current · <strong>${esc(current?.title || "Complete")}</strong></p>
       <div class="actions">${link(href, "Continue Learning", "btn primary")}${link(roadmap, "View Roadmap", "btn")}</div></section>`;
   }
-  const linux = model.catalog
-    .filter((s) => s.mode !== "Free practice")
-    .map((s) => ({
-      ...s,
-      minutes: s.estimated_minutes,
-      passed: model.completed.includes(s.id),
-    }));
-  const first = linux.find((s) => !s.passed && s.eligible);
+  const linux = model.linux,
+    first = linux.find((t) => !t.passed);
   const net = model.network,
     next = net.find((t) => !t.passed);
   return `<div class="split learning">
-    ${card("roadmap", "terminal", "Linux System Administration", "Resolve Linux service tickets on isolated guests.", linux, first, first ? "scenario/" + first.id : "roadmap", "roadmap")}
+    ${card("linux", "terminal", "Linux System Administration", "Administer Ubuntu servers. Recover services, manage storage and automate operations.", linux, first, first ? "linux/" + first.id : "linux/stats", "linux/path")}
     ${card("network", "network", "Network Administration", "Connect a homelab to enterprise operations. Complete 54 topics and three practical challenges.", net, next, next ? "network/" + next.id : "network/stats", "network/path")}
     </div>`;
 }

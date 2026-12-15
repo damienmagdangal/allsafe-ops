@@ -1,0 +1,125 @@
+43 Proxmox and KVM Administration
+shell|S|pve-lab|/etc/pve/qemu-server, isolated vmbr9
+Allsafe needs a repeatable Ubuntu server template and a tested recovery copy. Protect the M70q management path.
+Plan an isolated full clone|Verify a backup restoration under a new ID
+KVM provides hardware-assisted virtualization. QEMU supplies virtual devices. Each VM owns its kernel. A template standardizes installation. Full clones own their disks. Linked clones depend on a base. Migration requires compatible CPU, networking and storage. A backup enables independent restoration.
+M70q~Proxmox VE|Template~Ubuntu LTS~Full clone|VM 901~vmbr9~Backup|VM 902~NIC detached~Restore
+Unverified copy|Console verified
+Example only: template 900 · clone 901 · restore 902\ncores: 2 · memory: 2048 · disk: 24G\nnet0 bridge=vmbr9 · bridge-ports none\nbackup status OK · restore console hostname lab-copy
+qm list\nqm config 901\nqm status 901\nbridge link
+list displays guest IDs. config shows assigned resources. status reads run state. bridge link lists attached ports. Use authorized read access on a disposable Proxmox lab.
+The hypervisor uses Debian. Ubuntu and RHEL guests use the same virtual resource controls. VirtualBox offers a local full clone with an internal network.
+Use the recording or an isolated training node. Confirm free IDs, backup capacity and an internal bridge with no uplink. Exclude VM 100.|Shut down a sanitized Ubuntu lab image. Convert only the designated copy to a template. Choose Clone and Full Clone. Assign the example resources.|Give the clone a unique identity. Boot on the internal bridge. Shut down and select Backup now to separate storage.|Restore the archive to another unused ID. Disconnect its NIC before first boot. Compare console login, disks and a sample file checksum.
+Record the restore result and elapsed time. Verify that the restored guest can boot without touching the source VM.
+An OK backup task alone cannot prove bootability. A duplicate identity can interrupt production.
+Stop the isolated copies. Remove only verified exercise IDs after recording results. Retain the source template.
+Plan a two-node migration when the destination lacks vmbr9.|Compare destination resource names.|Resolve network equivalence before moving a workload.
+pve.proxmox.com/pve-docs/qm.1.html
+number~Which example ID belongs to the restored copy?~902~The restore uses a new ID.~Follow the backup operation.
+exact~Which bridge isolates the clone?~vmbr9~The bridge has no physical ports.~Read net0.
+order~Order a safe restore test.~Confirm spare ID|Restore archive|Detach network|Boot and verify~Keep the restored copy isolated before startup.~Verify identity before use.
+
+44 LXC and Container Administration
+tree|C|ct201|/etc/pve/lxc/201.conf, /proc/self/uid_map
+A Jellyfin LXC guest cannot read a host bind mount. Keep the container unprivileged.
+Calculate the mapped host identity|Plan a read-only bind mount repair
+Linux containers share the host kernel. Namespaces isolate views and cgroups constrain CPU and memory. A privileged container can map root directly. An unprivileged container translates UID and GID ranges. A bind mount exposes an existing host path. Its contents need a separate backup. A bridge connects the virtual interface.
+Jellyfin~UID 1000|User namespace~Base 100000~Map identity|Bind mount~Host ACL~Read files
+UID mismatch|Mapped reader
+unprivileged: 1\nmp0: /lab/media,mp=/media,ro=1\nuid_map: 0 100000 65536 · gid_map identical\ninside jellyfin uid=1000 gid=1000\nhost /lab/media owner 1000 mode 0700
+pct config 201\npct exec 201 -- id jellyfin\npct exec 201 -- cat /proc/self/uid_map\nls -ldn /lab/media
+pct config reads settings. exec runs a fixed read command in the verified test container. -- ends pct arguments. ls -ldn shows numeric directory ownership. Map within the displayed range only.
+Ubuntu and RHEL guests can assign different service IDs. Check id first. Debian Proxmox controls host mappings.
+Calculate the outside UID by adding the inside offset to 100000.|Compare it with the host owner. Model a narrow ACL for the mapped reader on an isolated copy. Give search on parent directories and read on files.|Keep the bind mount read-only. Verify a known file as the service user and test a separate media backup restore.
+The mapped user is 101000. Require successful reads and denied writes. Verify the original host ownership remains unchanged.
+Changing to privileged mode or granting world write increases risk without fixing the mapping design.
+Remove the test ACL from the copy. Detach the test mount and restore the recorded container settings.
+Map a service UID of 1105 in the same range.|Read the starting inside ID.|Add the offset to the host base.
+pve.proxmox.com/pve-docs/pct.1.html
+number~Which host UID represents Jellyfin in this example?~101000~The mapping adds the inside ID to 100000.~Use the first range.
+number~How many identities does the displayed UID range cover?~65536~The third mapping field is the length.~Read the last number.
+choice~Which access change preserves the design?~A scoped read ACL for the mapped identity::A privileged container|World write~Only the required reader needs access.~Respect ro=1.
+
+45 Docker and Docker Compose
+config|S|compose01|compose.yaml, Dockerfile, named volume ledger-data
+INC-LNX-113. A Compose application restarts after an image update. Preserve its database volume during rollback.
+Validate a multi-container project|Restore a working application image
+A Dockerfile describes image layers. A registry distributes tagged or digest-pinned images. Containers add writable runtime state. Named volumes persist across replacement. Bind mounts expose host paths. A Compose network provides service DNS. Health checks measure readiness. Environment variables supply settings. Keep credentials in protected secret files.
+Proxy~Loopback only|web~Docker service~Forward|db~PostgreSQL~Service DNS|Volume~ledger-data~Persist
+Restart loop|Healthy web
+services:\n  proxy: {image: lab-proxy:2, ports: ["127.0.0.1:8088:80"]}\n  web: {image: ledger:3, environment: {DB_HOST: db}}\n  db: {image: lab-db:2, volumes: ["ledger-data:/var/lib/postgresql/data"]}\nvolumes: {ledger-data: {}}\nLog: ledger:3 unsupported schema · previous ledger:2 healthy
+docker compose config -q\ndocker compose up -d\ndocker compose ps\ndocker compose logs --tail 20 web
+config -q validates quietly. up -d starts services in the background. ps lists states. logs --tail limits output to recent lines from web. Docker access is privileged.
+Use an isolated Docker Engine VM on Ubuntu or RHEL-compatible Linux. SELinux can restrict bind mounts. Do not relabel shared host paths.
+Use the recording with synthetic images. Model proxy to web and web to db. Keep only the proxy published on loopback.|Select Docker Compose in the workbench. Replace the mutable tag with version 2. Validate the approved fragment.|For a lab with equivalent prepared images, verify a database backup. Validate the project and run docker compose up -d web to replace only web.|Check the health endpoint, service logs and a known row after the change.
+Require a healthy version 2 application, no new restarts and the original named volume with intact data.
+A running database container may still be initializing. Removing volumes destroys persistent data.
+Stop the disposable project with docker compose down without the volume deletion option. Retain the backup.
+Plan an image update with a schema migration.|Check whether the previous application supports the new schema.|Rehearse on an isolated restored volume first.
+docs.docker.com/compose/
+exact~Which image was healthy before the change?~ledger:2~The release record identifies version 2.~Read the final log.
+exact~Which name holds persistent database data?~ledger-data~The named volume is mounted at the database path.~Read the volumes entry.
+command~Which command validates the Compose model quietly?~docker compose config -q|docker compose config --quiet~Quiet validation returns a status without printing the model.~Use the config action.
+
+46 Kubernetes Fundamentals
+config|S|local-k8s|Deployment manifest, Service selectors, readinessProbe
+The internal web Deployment runs but has no ready endpoints. Restore access only in the local training namespace.
+Trace a Service to ready Pods|Recover a failed readiness probe
+The control plane stores desired state and schedules Pods on worker nodes. A Deployment manages replicas. A Service selects matching Pods. Readiness controls traffic eligibility. Liveness failures can restart a container. ConfigMaps store ordinary settings. Secrets require access control. Persistent volumes outlive Pods. CPU and memory limits constrain work.
+Service~ClusterIP|Selector~app=ledger~Match labels|Pod~8080~Probe
+Ready 0/2|Ready 2/2
+namespace lab · deployment ledger replicas 2\nService selector app=ledger · Pod label app=ledger\nreadinessProbe httpGet /health port 8081\napp listening 8080 · GET /health 200 on 8080
+kubectl config current-context\nkubectl -n lab get pods\nkubectl -n lab describe deployment ledger\nkubectl -n lab rollout status deployment/ledger
+current-context identifies the cluster. -n restricts the namespace. get shows readiness. describe displays probes and events. rollout status watches replacement completion.
+Use a disposable local kind or minikube cluster on a VM with enough RAM. The kubectl commands are common across distributions.
+Use the sample or confirm an isolated local context. Create a lab namespace in the disposable cluster.|For local practice deploy a prepared HTTP image with kubectl -n lab create deployment ledger --image=ledger:2 --replicas=2. The image must serve /health on 8080.|Set the manifest readiness probe to the actual port. Compare kubectl diff -f ledger.yaml before applying only the reviewed lab manifest.|Check rollout status and kubectl -n lab get endpointslices. Confirm two ready addresses in the simulation.
+Expect 2/2 ready and successful requests. A failed readiness probe removes traffic eligibility even if processes run.
+Check the current context before every change. The sample image is a local example.
+Roll back the lab Deployment with kubectl -n lab rollout undo deployment/ledger when history exists. Otherwise remove the disposable cluster.
+Diagnose ready Pods with empty Service endpoints.|Compare Service selectors with Pod labels.|Check the namespace too.
+kubernetes.io/docs/concepts/workloads/controllers/deployment/
+number~What port should the readiness probe use?~8080~The working health endpoint listens there.~Read the successful request.
+number~How many replicas should be ready?~2~The Deployment requests two replicas.~Read the desired count.
+choice~Which condition best explains the missing endpoints?~Wrong readiness port::Selector mismatch|Zero desired replicas~The labels agree but the probe targets the wrong listener.~Compare port numbers.
+
+47 High Availability and Load Balancing
+service|S|lb01|/etc/haproxy/haproxy.cfg, /etc/keepalived/keepalived.conf
+A release broke one backend. Maintain application access while support removes it from rotation.
+Test health-based routing|Identify remaining single points of failure
+Active-active nodes serve concurrently. Active-passive peers transfer ownership after failure. HAProxy can isolate unhealthy backends. Keepalived can move a virtual IP (VIP) between front ends using VRRP. A quorum requires enough votes for safe cluster decisions. Health checks alone cannot prevent split brain or replace data replication.
+Client~Private VIP|HAProxy~Health checks~HTTPS|Backend A~Failed~Probe A|Backend B~Healthy~Probe B
+Both targets down|B available
+VIP 10.10.30.5 · check GET /health\nA 503 · B 200 · fall 2 · rise 3\nA failed two consecutive checks · client HTTP 200 via B
+sudo haproxy -c -f /etc/haproxy/haproxy.cfg\nip -br addr\ncurl -I https://ledger.test/
+-c checks configuration and -f selects a file. ip -br summarizes VIP ownership. curl -I checks headers. Monitor actual health probes separately.
+Ubuntu and RHEL offer HAProxy and Keepalived packages. Check the installed HAProxy version with haproxy -v before using version-specific directives.
+Send two requests with both backends healthy. Disable A and repeat.|Disable B and observe the error when neither backend can respond. Restore B.|Model the active proxy failing. Identify the standby and explain why both proxies must never claim the VIP simultaneously.
+Expect HTTP 200 through B during A failure and 503 only when no healthy backend remains. Confirm stable recovery before rejoining A.
+A pair of backends behind one proxy still depends on that proxy.
+Restore both simulated targets. Keep real VIPs and home routing unchanged.
+Calculate the majority in a three-voter cluster after one failure.|Quorum needs more than half.|Count surviving votes.
+docs.haproxy.org/2.8/configuration.html
+text~Which backend handled the recorded successful response?~B|Backend B~B passed the health check.~Read the client line.
+number~How many consecutive failures remove A?~2~fall controls failure detection.~Find the fall setting.
+number~How many good checks must A pass before returning?~3~rise controls reentry.~Read rise.
+
+48 Disaster Recovery and Business Continuity
+logs|S|dr01|Recovery runbook, backup manifest, dependency inventory
+Payments lost their storage volume. The incident manager needs a recovery forecast and a verified service handoff.
+Calculate actual recovery time and data exposure|Sequence a clean restoration
+Business impact sets recovery priorities. RTO limits interruption. RPO limits acceptable data loss. Replication can copy corruption. Keep an independent recovery point. A recovery runbook names owners, dependencies, validation and cutover criteria. A post-incident review assigns improvements.
+Backup~Clean copy|Storage~Isolated target~Restore|Database~Verified rows~Recover|Application~Probe~Start
+Unavailable|Checksum verified
+RPO 15 min · RTO 45 min\n08:50 last verified backup\n09:00 storage outage\n09:18 volume restored · checksum OK\n09:31 database verified\n09:42 application approved by Finance
+sha256sum -c SHA256SUMS\nfindmnt /srv/data\npg_isready\ncurl -fsS https://ledger.test/health
+-c reads a hash manifest. findmnt checks the destination. pg_isready checks database readiness. curl -f fails on HTTP errors, -s hides progress and -S shows errors.
+Use the installed PostgreSQL client tools. Verify mount paths and service names on each recovery image.
+Select Lesson evidence. Isolate the failed source. Choose the last verified copy before the fault.|Trace the recovery from the empty target through the database to the application. Record owners and validation times.|Calculate both intervals. Document a cutover decision, a stop condition and the next restore rehearsal.
+Ten minutes of data exposure and 42 minutes of downtime meet the sample objectives. Require business approval before reopening.
+A successful health endpoint does not prove transaction completeness.
+Keep the failed source isolated. If validation fails, withdraw the recovery endpoint and retry from a verified copy.
+Assess the same incident with a 30-minute RTO.|Use the business approval time.|Subtract outage start from approval.
+docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html
+number~How many minutes of changes could be lost?~10~The backup preceded the outage by ten minutes.~Measure from 08:50.
+number~How many minutes remained in the RTO at approval?~3~45 minus 42 gives three.~Compute the outage interval first.
+order~Order the observed recovery milestones.~Storage verified|Database verified|Application approved~The data layers must recover before business validation.~Use the timestamps.

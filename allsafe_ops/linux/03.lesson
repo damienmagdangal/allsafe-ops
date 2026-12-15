@@ -1,0 +1,151 @@
+13 Process Management
+service|S|batch01|/proc/420/status
+A runaway report delays Finance close. Identify the worker without stopping the scheduler.
+Trace a worker to its parent|Select a controlled termination
+A parent forks a child. The child can replace its program through exec. PID identifies a process and PPID identifies its parent. R means runnable, S sleeping and Z zombie. A zombie awaits collection by its parent. top and htop sample activity. nice starts work with adjusted priority. renice changes a running process.
+systemd~PID 1|scheduler~PID 81~Start|report~PID 420~Fork
+Worker busy|Worker stopped
+PID PPID STAT %CPU COMMAND\n81 1 S 0.1 scheduler\n420 81 R 97.0 report\n421 81 Z 0.0 report
+ps -eo pid,ppid,stat,pcpu,comm\ntop -b -n 1\njobs -l
+ps -e selects all processes. -o defines columns. top -b prints a batch and -n 1 limits samples. jobs -l shows this shell’s background PIDs.
+Ubuntu and RHEL ship procps tools. htop may require an additional approved repository.
+Identify the high CPU PID and confirm the parent.|Start postgresql and ledger in the service model. Fork a worker. Stop only the worker.|For a real rehearsal run sleep 60 & in a disposable shell. Save its PID with child=$! and verify ps -p "$child" before kill -TERM "$child".
+Check jobs -l or the model. The selected child should stop while the parent remains active.
+A stale PID can point to a different process. Sending signals to a zombie cannot reap it.
+Let the test sleep expire. Reset the model by reopening the lesson.
+Explain how to lower the priority of a new batch job.|Check the nice value direction.|A larger nice value lowers ordinary scheduling priority.
+man7.org/linux/man-pages/man1/ps.1.html
+number~Which PID consumes 97 percent CPU?~420~The CPU column identifies the active report.~Compare the report rows.
+number~Which PID should reap process 421?~81~The parent collects child exit status.~Use PPID.
+choice~Which signal requests graceful termination?~TERM::KILL|STOP~TERM allows cleanup.~Avoid forced termination.
+
+14 Service Management with systemd
+service|S|app01|/etc/systemd/system/ledger.service, /etc/ledger.conf
+INC-LNX-102. Ledger fails after maintenance. Finance cannot submit payments.
+Trace a service dependency|Restore and verify the listener
+systemd starts units and groups them into targets. Requires pulls in a dependency. After orders startup. Enabling a unit links it to a boot target. Starting affects the current session. A process can run while its application remains unhealthy.
+postgresql~Required unit|ledger~Port 8080~After database|Client~HTTP~Request
+PORT=bad|PORT=8080
+ledger.service failed · status=1\npostgresql.service active\nledger: invalid PORT=bad\nsaved configuration PORT=8080
+systemctl status ledger\njournalctl -u ledger\ncat /etc/ledger.conf\nsystemctl restart ledger\nss -lnt
+status shows unit state. journalctl -u selects events. restart interrupts the service and requires authorization. ss -lnt shows listening numeric TCP sockets.
+RHEL and Ubuntu use systemctl. Verify the database instance unit with systemctl list-units before applying a dependency.
+In the terminal compare the configuration and journal. Run repair config to restore the saved lab file.|Run systemctl restart ledger and check the socket.|In the separate process model try ledger before postgresql. Start the dependency and retry. On a VM use systemctl daemon-reload only after changing a unit.
+Check systemctl status ledger and ss -lnt. Expect running and port 8080. Test a request separately.
+Enabling a service does not repair its configuration. Use enable --now only for approved boot changes.
+Reset the machine. On a VM restore the saved configuration and prior enable state.
+Determine whether After alone starts a missing dependency.|Compare ordering with activation.|Read Requires in the unit reference.
+www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+exact~Which recorded variable prevents startup?~PORT~The parser rejects its value.~Find the invalid assignment.
+number~Which port should the restored listener use?~8080~The saved configuration names the expected port.~Find the backup line.
+command~Which command restarts only ledger?~systemctl restart ledger|sudo systemctl restart ledger|systemctl restart ledger.service~The named service restarts with its configuration.~Use a systemctl action followed by its unit.
+
+15 Linux Logs and Journaling
+logs|R|web01|/var/log, /var/log/journal, /etc/logrotate.d
+The NOC sees a failed web service. Reconstruct the failure before the evidence rotates.
+Filter unit logs by time|Distinguish kernel and application symptoms
+journald collects events from services and the kernel. Applications can also write separate files under /var/log. Log rotation archives old files. Compare timestamps in one time zone. A kernel storage error can precede many unrelated service messages.
+Kernel~Block events|journald~UTC records~Collect|NOC~Timeline~Filter
+Mixed clocks|UTC aligned
+09:00:02 UTC kernel: I/O error\n09:00:03 UTC ledger: write failed\n09:00:05 UTC systemd: ledger.service failed
+journalctl -u ledger --since "09:00" --utc\njournalctl -k -b\ndmesg --level=err
+-u selects a unit. --since bounds time. --utc prints UTC. -k selects kernel messages and -b selects this boot. dmesg filters the kernel buffer by severity. Read access may require sudo.
+With rsyslog, Ubuntu often uses auth.log and syslog. RHEL often uses secure and messages. Check the journal on minimal guests.
+Select Lesson evidence. Filter ledger and note the first failure.|Clear the filter and find the earliest kernel event.|Switch to Storage cascade. Compare service timestamps with the underlying device event.
+Record the first error and affected unit. Confirm the kernel event precedes the failed unit by three seconds.
+A late service failure can hide an earlier device problem. Preserve logs before restart.
+Clear filters. Keep only sanitized excerpts.
+Trace an SSH login through the storage cascade without assuming it caused the failure.|Separate an accepted login from errors.|Compare the service and kernel timestamps.
+www.freedesktop.org/software/systemd/man/latest/journalctl.html
+text~Which source reports the first recorded error?~kernel|linux kernel~The I/O error leads the timeline.~Sort the UTC times.
+number~How many seconds separate the first error and failed unit?~3~Five seconds minus two equals three.~Compare kernel and systemd.
+exact~Which journalctl flag selects kernel messages?~-k|--dmesg~Kernel filtering limits unrelated entries.~Read the second command.
+
+16 Task Scheduling
+cron|C|fin01|User crontab, /etc/cron.d, /etc/systemd/system
+INC-LNX-103. The nightly report never arrives. The scheduler still shows a launch.
+Interpret a five-field schedule|Recover missing output
+cron matches minute, hour, day, month and weekday. A user crontab has no username field. System tables include one. Jobs often have a small PATH. anacron catches overdue periodic jobs. at runs once. A systemd timer triggers a service and can catch missed calendar runs.
+cron~02:15|Shell~Limited PATH~Launch|Report~Output file~Redirect
+report missing|Full path
+15 2 * * * report\n02:15 CRON CMD report\n/bin/sh: report: not found\n$ command -v report\n/usr/bin/report
+crontab -l\ncommand -v report\nsystemctl list-timers --all
+-l lists user jobs. command -v resolves the executable in the current shell. list-timers --all includes inactive timers.
+Ubuntu calls the daemon cron. RHEL uses crond from cronie. Use journalctl -u cron or journalctl -u crond.
+Preview the recorded expression in the trainer. Compare with the weekday exercise.|In the terminal use crontab -l and repair cron. Inspect the new command.|On an isolated VM save the existing table before crontab -e. For an installed lab report use 15 2 * * * /usr/bin/report >> "$HOME/report.log" 2>&1.
+Check crontab -l and compare the log modification time after a scheduled run. Confirm both output streams reach the log.
+A CMD event proves launch only. Relative commands depend on PATH.
+Reset the terminal. Restore the previous user table and remove only the test output.
+Schedule a Saturday run at 04:30 in Manila.|Start with minute then hour.|Saturday is weekday 6.
+man7.org/linux/man-pages/man5/crontab.5.html
+exact~Which absolute executable path fixes the recorded lookup?~/usr/bin/report~The interactive lookup supplies the full path.~Check command -v.
+number~At which minute of the hour does this job run?~15~The first field is minutes.~Read the leftmost field.
+choice~Which evidence best verifies job completion?~Fresh expected report::A launch record|An installed scheduler~The expected artifact confirms useful work.~Check the result.
+
+17 Disk and Resource Monitoring
+storage|R|files01|/var/spool, /proc/meminfo
+INC-LNX-104. The root filesystem reaches its inode limit. An upload fails with no space left. The dashboard shows 12 GiB free. Identify the exhausted resource.
+Compare block and inode utilization|Report memory and load context
+A filesystem needs both blocks and inodes. Each new file needs metadata. df reports filesystem totals. du walks reachable files. Open deleted files can cause a difference. Available memory includes reclaimable cache. Swap backs evicted pages. Load includes runnable tasks and tasks in uninterruptible sleep.
+Upload~New file|ext4~Inode table~Allocate metadata|Disk~Free blocks~Allocate data
+No free inodes|Metadata available
+$ df -h /\n/dev/vda1 20G 8G 12G 40% /\n$ df -i /\n/dev/vda1 1000 1000 0 100% /\nfree available 880 MiB · load 0.21
+df -h /\ndf -i /\ndu -sh /var/spool\nlsblk\nfree -m\nuptime\nvmstat 1 3
+-h scales sizes. -i counts inodes. du -s summarizes a tree. lsblk shows devices. free -m reports MiB. uptime shows load. vmstat samples three times at one second. Inspect later rows for paging and CPU wait.
+Both families provide coreutils and procps. Reading protected spool directories may require approved access.
+Compare the recorded free GiB and free inodes.|Select Exhaust inodes in the model. Observe failure even with LV space.|Reduce inode use to 80 percent. Compare with filling the LV by setting used equal to its size.
+df -i identifies metadata exhaustion. The model should recover only when both resources are available.
+Clearing one large file may release only one inode. Never remove unknown spool entries.
+Reset the storage model. Preserve real spool data for its service owner.
+Explain high df usage with low du after log rotation.|Consider an unlinked file.|Inspect open deleted files with lsof +L1 on an authorized VM.
+www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
+number~How much free space in GiB remains?~12~The available column shows 12G.~Read the block report.
+number~How many free inodes remain?~0~All 1000 inodes are used.~Subtract used from total.
+command~Which command checks root inode usage?~df -i /|df --inodes /~The inode view explains failed file creation.~Use the metadata flag.
+
+18 Basic Linux Networking and SSH
+shell|R|app01|/etc/resolv.conf, ~/.ssh/authorized_keys, /etc/ssh/sshd_config
+INC-LNX-106. Application support can reach the gateway but cannot resolve files.test. Separate name resolution from SSH availability.
+Trace routing and DNS|Verify SSH binding and key ownership
+An interface holds addresses. Routing selects a next hop. DNS maps a name to an address. A socket can listen on loopback only. SSH verifies a host key before authenticating a user. Keep the private key on the client. SFTP transfers files over SSH.
+Client~10.10.30.25|Pi-hole~10.10.30.53~DNS lookup|Files~10.10.30.8~SSH TCP 22
+Resolver .99|Resolver .53
+ens18 UP 10.10.30.25/24\ndefault via 10.10.30.1\nresolver 10.10.30.99 timeout\ndig @10.10.30.53 files.test +short → 10.10.30.8\nserver ss: LISTEN 127.0.0.1:22
+ip -br addr\nip route\ndig @10.10.30.53 files.test +short\nss -lnt\nssh -v trainee@files.test\nsftp trainee@files.test
+-br summarizes addresses. route lists next hops. @ selects a resolver and +short limits output. ss -lnt lists numeric TCP listeners. ssh -v shows connection stages. Use sftp only after host identity verification.
+Ubuntu often uses systemd-resolved and ssh. RHEL uses NetworkManager and sshd. Install dnsutils or bind-utils for dig.
+Read the recording. Compare the configured resolver with the direct query.|Check the service address on the server. Decide whether a remote connection can reach loopback.|In a private lab verify the approved public key in authorized_keys. Check its owner and mode 0600. Test only the intended private address.
+The direct DNS query returns .8. A loopback-only SSH socket still requires a separate reviewed binding change.
+Do not bypass a changed host key or open SSH to the public network.
+Close any lab session. No DNS or daemon changes are needed for diagnosis.
+Investigate a successful DNS response followed by connection refused.|Check the destination address first.|Compare the address and port with ss on the server.
+documentation.ubuntu.com/server/how-to/security/openssh-server/
+ip~Which resolver answers the direct query?~10.10.30.53~The @ argument selects Pi-hole.~Read the dig command.
+ip~Which address restricts the listener to this host?~127.0.0.1~Loopback cannot accept remote traffic.~Read the server socket.
+multi~Which two conditions require separate attention?~Resolver timeout|Loopback-only listener::Missing default route|Interface down~Both problems remain independent.~Compare the first two healthy rows.
+
+55 Restore a Department Server
+shell|S|fin01|/srv/finance, /etc/group, user crontab, ledger.service
+INC-LNX-001. Finance cannot process invoices. A maintenance job failed and the department lost application access. Restore the isolated server and hand it over.
+Identify fin01 and record health|Repair Ana’s group and directory access|Recover dependencies and the scheduled report|Submit an incident report and shift handoff
+An outage can have multiple faults. Verify each acceptance criterion independently. A running process cannot fix a missing group. A corrected schedule still needs a successful run. Capture the initial state before any change.
+Ana~staff only|Finance~Directory access~Check group|Ledger~Application~Submit invoice|PostgreSQL~Stopped~Query
+0700|0770
+09:00 fin01 load 0.21 · 880 MiB available\n09:01 ana groups=staff · /srv/finance root:finance 0700\n09:02 postgresql inactive · ledger requires postgresql\n09:03 ledger failed\n09:04 cron: report: not found\n15 2 * * * report · installed /usr/bin/report\nPolicy: finance and owner full access only
+hostname\nuptime\nfree -m\nid ana\nls -l /srv\nsystemctl status ledger\njournalctl -u ledger\ncrontab -l\ncheck
+hostname identifies the target. uptime and free -m show load and memory. id and ls -l show access. status checks state. -u filters the journal. -l lists the schedule. check tests all four simulated repairs.
+On RHEL verify the PostgreSQL unit and crond name before applying a change. The simulation uses a fixed ledger service.
+Open the terminal. Record the read-only checks and the initial check failures.|Append finance using usermod -aG finance ana. Set chmod 770 /srv/finance and verify membership.|Start the database with systemctl start postgresql. Run systemctl restart ledger and check ss -lnt.|Run repair cron and crontab -l. In a real test use the absolute report path and verify output.|Run check. Record four OK results. Save the incident timeline, verification, remaining scheduled-run check and shift owner in KMS.
+Expect ledger, group, directory and job OK. Confirm port 8080. Separate the simulated schedule check from observed job completion.
+Restarting ledger before the database leaves the dependency unresolved.
+Reset the exercise. For a disposable VM restore the snapshot and compare the initial checks.
+Reproduce a second outage by stopping only PostgreSQL. Recover and document the minimum actions.|Watch the dependent service after a database stop.|Start the required unit before retrying the client.
+www.freedesktop.org/software/systemd/man/latest/systemctl.html
+exact~Which host appears in the incident evidence?~fin01~The first observation identifies Finance.~Read 09:00.
+text~Which supplementary group does Ana lack?~finance~The directory belongs to finance.~Compare membership and ownership.
+mode~What directory mode meets the access policy?~0770~Owner and group need all three bits.~No rights go to others.
+choice~Which unit must recover before the application?~postgresql::cron|ledger~Ledger depends on PostgreSQL.~Read 09:02.
+command~Which command restores the ledger process after its dependency returns?~systemctl restart ledger|sudo systemctl restart ledger|systemctl restart ledger.service~Restart retries the failed application.~Use the application unit.
+exact~What executable replaces the bare report command?~/usr/bin/report~An absolute path avoids scheduler lookup differences.~Read the installed location.
+number~At what hour does the daily job run?~2~The second cron field is hour.~Read the schedule after minutes.
+multi~Which handoff evidence confirms separate recovery paths?~Verified membership|Fresh application response|New scheduled output::A restart request|A planned change~Each check observes a distinct result.~Choose observed outcomes.

@@ -1,9 +1,9 @@
 # Allsafe Ops — Deployment and Administration Manual
 Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a browser. Allow one CPU and 256 MiB per Docker guest plus space for images, the application and the database. The Docker guest has no network. The web service listens on the loopback interface. Optional VirtualBox exercises need a separate offline template and more RAM and disk.
 
-## Network Administration without a provider
+## Learning pathways without a provider
 
-The network pathway uses the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study the entire network pathway without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
+Both pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study both pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
 
 On a fresh installation, use Python 3.12 from the repository root.
 
@@ -16,20 +16,24 @@ python -m allsafe_ops add-user analyst01 --role Learner
 python -m allsafe_ops serve
 ```
 
-Open http://127.0.0.1:8000/#network/1 and sign in. For another port, use the port from your service configuration.
+Open http://127.0.0.1:8000/#linux/1 for Linux or http://127.0.0.1:8000/#network/1 for networking. Sign in with your learner account. For another port, use the port from your service configuration.
+
+Deploy the complete `allsafe_ops` directory. Include the nine private `.lesson` files in `allsafe_ops/linux`, all migrations and the static modules. Serve only the existing static directory as browser assets. Never publish the private curriculum files. Refresh open browser tabs after upgrade.
+
+The web service needs write access to its SQLite data directory. Cron previews use Python zoneinfo. Install the operating system time zone database or the Python tzdata package when IANA zones are unavailable. The existing backup must include the upgraded database. It now contains simulated terminal history and KMS drafts.
 
 ### Upgrade an existing installation
 
 1. Finish or pause active Linux sessions. Stop the worker and web service. Follow [Backup and recovery](BACKUP_RECOVERY.md).
 2. Keep the existing data directory and ALLSAFE_OPS_DATA setting. Back up the database with the previous release before switching versions.
 3. Deploy the updated application files together. Start the new web service against the same database. Do not initialize another account.
-4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. The new code accepts schema versions 0 through 4.
-5. Verify a previous Linux result and open **Network Administration → Progress and Statistics**. Review any earlier networking records. Restart the updated worker for Linux guest labs.
-6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. The previous version cannot open schema 4.
+4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. The new code accepts schema versions 0 through 5.
+5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Restart the updated worker for Linux guest labs.
+6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. The previous version cannot open schema 5.
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.
 
-The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. The network pathway needs only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
+The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. Both learning pathways need only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
 
 ## Install and start Linux labs
 In Bash on Ubuntu, from the repository root, run these commands. Use an account authorized to manage the training Docker engine for the image build and worker. Keep the web service account outside the Docker group in a multi-user deployment.
