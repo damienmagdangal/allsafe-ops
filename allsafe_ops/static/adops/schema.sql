@@ -1,0 +1,17 @@
+CREATE TABLE advertisers(id integer PRIMARY KEY, name text UNIQUE NOT NULL, email text, created_at timestamp NOT NULL);
+CREATE TABLE users(id integer PRIMARY KEY, advertiser_id integer REFERENCES advertisers, name text NOT NULL, created_at timestamp NOT NULL);
+CREATE TABLE campaigns(id integer PRIMARY KEY, advertiser_id integer NOT NULL REFERENCES advertisers, name text NOT NULL, status text NOT NULL CHECK(status IN ('active','paused','pending')), daily_budget numeric(12,2) NOT NULL CHECK(daily_budget>0), spent_today numeric(12,2) NOT NULL DEFAULT 0 CHECK(spent_today>=0), reported_at timestamp);
+CREATE TABLE advertisements(id integer PRIMARY KEY, campaign_id integer NOT NULL REFERENCES campaigns, creative text NOT NULL);
+CREATE TABLE impressions(id integer PRIMARY KEY, advertisement_id integer NOT NULL REFERENCES advertisements, viewed_at timestamp NOT NULL);
+CREATE TABLE clicks(id integer PRIMARY KEY, impression_id integer NOT NULL REFERENCES impressions, clicked_at timestamp NOT NULL);
+CREATE TABLE conversions(id integer PRIMARY KEY, click_id integer UNIQUE REFERENCES clicks, amount numeric(12,2), converted_at timestamp NOT NULL);
+CREATE TABLE transactions(id integer PRIMARY KEY, campaign_id integer NOT NULL REFERENCES campaigns, reference text NOT NULL, amount numeric(12,2) NOT NULL CHECK(amount>0), status text NOT NULL CHECK(status IN ('success','failed')), created_at timestamp NOT NULL);
+CREATE TABLE invoices(id integer PRIMARY KEY, advertiser_id integer NOT NULL REFERENCES advertisers, total numeric(12,2) NOT NULL, issued_at date NOT NULL);
+CREATE TABLE application_logs(id integer PRIMARY KEY, application text NOT NULL, level text NOT NULL, message text NOT NULL, logged_at timestamp NOT NULL);
+CREATE TABLE api_requests(id integer PRIMARY KEY, application text NOT NULL, status_code integer NOT NULL CHECK(status_code BETWEEN 100 AND 599), latency_ms integer NOT NULL, requested_at timestamp NOT NULL);
+CREATE TABLE database_metrics(id integer PRIMARY KEY, sampled_at timestamp NOT NULL, sessions integer NOT NULL, max_sessions integer NOT NULL, cpu_pct integer NOT NULL, lag_seconds integer NOT NULL, waits integer NOT NULL);
+CREATE TABLE scheduled_jobs(id integer PRIMARY KEY, name text NOT NULL UNIQUE, interval_minutes integer NOT NULL CHECK(interval_minutes>0));
+CREATE TABLE job_runs(id integer PRIMARY KEY, job_id integer NOT NULL REFERENCES scheduled_jobs, status text NOT NULL, started_at timestamp NOT NULL, finished_at timestamp, message text);
+CREATE TABLE support_tickets(id integer PRIMARY KEY, advertiser_id integer REFERENCES advertisers, ticket text UNIQUE NOT NULL, status text NOT NULL, opened_at timestamp NOT NULL);
+CREATE TABLE deployments(id integer PRIMARY KEY, application text NOT NULL, version text NOT NULL, deployed_at timestamp NOT NULL);
+CREATE TABLE reports(id integer PRIMARY KEY, campaign_id integer NOT NULL REFERENCES campaigns, report_day date NOT NULL, spend numeric(12,2) NOT NULL, UNIQUE(campaign_id,report_day));

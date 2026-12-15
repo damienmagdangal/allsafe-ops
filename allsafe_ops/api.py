@@ -17,7 +17,7 @@ from pydantic import Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from websockets.asyncio.client import connect as wsconnect
 
-from . import events, knowledge, network, operations
+from . import events, knowledge, network, operations, sql
 from .db import ROOT, audit, digest, localday, now, rows, transaction
 from .knowledge import VISIBLE
 from .scenarios import Scenario, catalog, reviewable
@@ -35,6 +35,7 @@ app.add_middleware(
 )
 app.include_router(knowledge.router)
 app.include_router(network.router)
+app.include_router(sql.router)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
 app.post("/api/login")(sign_in)
 
@@ -84,6 +85,8 @@ async def security_headers(request, call_next):
             "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'",
         }
     )
+    if request.url.path == "/assets/adops/worker.js":
+        response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
     return response
 
 

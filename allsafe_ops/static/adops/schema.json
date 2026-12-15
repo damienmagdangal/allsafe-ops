@@ -1,0 +1,940 @@
+{
+  "advertisers": {
+    "description": "Advertising customers",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "email",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "Brand 1",
+        "client1@example.test",
+        "2026-05-01T16:00:00.000Z"
+      ],
+      [
+        2,
+        "Brand 2",
+        "client2@example.test",
+        "2026-05-02T16:00:00.000Z"
+      ],
+      [
+        3,
+        "Brand 3",
+        "client3@example.test",
+        "2026-05-03T16:00:00.000Z"
+      ],
+      [
+        4,
+        "Brand 4",
+        null,
+        "2026-05-04T16:00:00.000Z"
+      ]
+    ],
+    "count": 18
+  },
+  "users": {
+    "description": "Operator accounts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "advertiser_id",
+        "type": "integer",
+        "nullable": "YES",
+        "fk": "advertisers"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        2,
+        "Operator 1",
+        "2026-05-19T10:00:00.000Z"
+      ],
+      [
+        2,
+        3,
+        "Operator 2",
+        "2026-05-19T04:00:00.000Z"
+      ],
+      [
+        3,
+        4,
+        "Operator 3",
+        "2026-05-18T22:00:00.000Z"
+      ],
+      [
+        4,
+        5,
+        "Operator 4",
+        "2026-05-18T16:00:00.000Z"
+      ]
+    ],
+    "count": 20
+  },
+  "campaigns": {
+    "description": "Daily budget and delivery",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "advertiser_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "advertisers"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "daily_budget",
+        "type": "numeric",
+        "nullable": "NO"
+      },
+      {
+        "name": "spent_today",
+        "type": "numeric",
+        "nullable": "NO"
+      },
+      {
+        "name": "reported_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "Launch 1",
+        "active",
+        "100.00",
+        "4.15",
+        "2026-05-20T01:00:00.000Z"
+      ],
+      [
+        2,
+        2,
+        "Launch 2",
+        "active",
+        "100.00",
+        "8.30",
+        "2026-05-20T01:00:00.000Z"
+      ],
+      [
+        3,
+        3,
+        "Launch 3",
+        "active",
+        "100.00",
+        "12.45",
+        "2026-05-20T01:00:00.000Z"
+      ],
+      [
+        4,
+        4,
+        "Launch 4",
+        "paused",
+        "100.00",
+        "16.60",
+        "2026-05-20T01:00:00.000Z"
+      ]
+    ],
+    "count": 32
+  },
+  "advertisements": {
+    "description": "Creative assets",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "campaigns"
+      },
+      {
+        "name": "creative",
+        "type": "text",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "Banner 1"
+      ],
+      [
+        2,
+        2,
+        "Banner 2"
+      ],
+      [
+        3,
+        3,
+        "Banner 3"
+      ],
+      [
+        4,
+        4,
+        "Banner 4"
+      ]
+    ],
+    "count": 60
+  },
+  "impressions": {
+    "description": "Recorded views",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "advertisement_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "advertisements"
+      },
+      {
+        "name": "viewed_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        2,
+        "2026-05-19T22:00:01.000Z"
+      ],
+      [
+        2,
+        3,
+        "2026-05-19T22:00:02.000Z"
+      ],
+      [
+        3,
+        4,
+        "2026-05-19T22:00:03.000Z"
+      ],
+      [
+        4,
+        5,
+        "2026-05-19T22:00:04.000Z"
+      ]
+    ],
+    "count": 10000
+  },
+  "clicks": {
+    "description": "Visits after a view",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "impression_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "impressions"
+      },
+      {
+        "name": "clicked_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        4,
+        "2026-05-19T22:00:06.000Z"
+      ],
+      [
+        2,
+        8,
+        "2026-05-19T22:00:10.000Z"
+      ],
+      [
+        3,
+        12,
+        "2026-05-19T22:00:14.000Z"
+      ],
+      [
+        4,
+        16,
+        "2026-05-19T22:00:18.000Z"
+      ]
+    ],
+    "count": 2000
+  },
+  "conversions": {
+    "description": "Customer actions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "click_id",
+        "type": "integer",
+        "nullable": "YES",
+        "fk": "clicks"
+      },
+      {
+        "name": "amount",
+        "type": "numeric",
+        "nullable": "YES"
+      },
+      {
+        "name": "converted_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        5,
+        "12.25",
+        "2026-05-19T22:00:25.000Z"
+      ],
+      [
+        2,
+        10,
+        "12.25",
+        "2026-05-19T22:00:45.000Z"
+      ],
+      [
+        3,
+        15,
+        "12.25",
+        "2026-05-19T22:01:05.000Z"
+      ],
+      [
+        4,
+        20,
+        "12.25",
+        "2026-05-19T22:01:25.000Z"
+      ]
+    ],
+    "count": 400
+  },
+  "transactions": {
+    "description": "Payment attempts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "campaigns"
+      },
+      {
+        "name": "reference",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "amount",
+        "type": "numeric",
+        "nullable": "NO"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "TX-1",
+        "2.10",
+        "success",
+        "2026-05-17T16:15:00.000Z"
+      ],
+      [
+        2,
+        2,
+        "TX-2",
+        "3.15",
+        "success",
+        "2026-05-17T16:30:00.000Z"
+      ],
+      [
+        3,
+        3,
+        "TX-3",
+        "4.20",
+        "success",
+        "2026-05-17T16:45:00.000Z"
+      ],
+      [
+        4,
+        4,
+        "TX-4",
+        "5.25",
+        "success",
+        "2026-05-17T17:00:00.000Z"
+      ]
+    ],
+    "count": 224
+  },
+  "invoices": {
+    "description": "Billing statements",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "advertiser_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "advertisers"
+      },
+      {
+        "name": "total",
+        "type": "numeric",
+        "nullable": "NO"
+      },
+      {
+        "name": "issued_at",
+        "type": "date",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "30.50",
+        "2026-05-19T00:00:00.000Z"
+      ],
+      [
+        2,
+        2,
+        "61.00",
+        "2026-05-19T00:00:00.000Z"
+      ],
+      [
+        3,
+        3,
+        "91.50",
+        "2026-05-19T00:00:00.000Z"
+      ],
+      [
+        4,
+        4,
+        "122.00",
+        "2026-05-19T00:00:00.000Z"
+      ]
+    ],
+    "count": 18
+  },
+  "application_logs": {
+    "description": "Java service events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "application",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "level",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "message",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "logged_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "worker",
+        "ERROR",
+        "SQLException 42501 permission denied for table reports",
+        "2026-05-20T01:02:00.000Z"
+      ],
+      [
+        2,
+        "dashboard",
+        "ERROR",
+        "HTTP 500 report unavailable",
+        "2026-05-20T01:04:00.000Z"
+      ],
+      [
+        3,
+        "worker",
+        "INFO",
+        "health OK",
+        "2026-05-20T01:06:00.000Z"
+      ],
+      [
+        4,
+        "dashboard",
+        "ERROR",
+        "HTTP 500 report unavailable",
+        "2026-05-20T01:08:00.000Z"
+      ]
+    ],
+    "count": 80
+  },
+  "api_requests": {
+    "description": "HTTP access history",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "application",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "status_code",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "latency_ms",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "requested_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "billing",
+        200,
+        81,
+        "2026-05-20T01:00:25.000Z"
+      ],
+      [
+        2,
+        "search",
+        200,
+        82,
+        "2026-05-20T01:00:50.000Z"
+      ],
+      [
+        3,
+        "dashboard",
+        200,
+        83,
+        "2026-05-20T01:01:15.000Z"
+      ],
+      [
+        4,
+        "billing",
+        200,
+        84,
+        "2026-05-20T01:01:40.000Z"
+      ]
+    ],
+    "count": 420
+  },
+  "database_metrics": {
+    "description": "Database health samples",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "sampled_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      },
+      {
+        "name": "sessions",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "max_sessions",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "cpu_pct",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "lag_seconds",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "waits",
+        "type": "integer",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "2026-05-20T01:01:00.000Z",
+        36,
+        100,
+        43,
+        1,
+        0
+      ],
+      [
+        2,
+        "2026-05-20T01:02:00.000Z",
+        36,
+        100,
+        43,
+        1,
+        0
+      ],
+      [
+        3,
+        "2026-05-20T01:03:00.000Z",
+        36,
+        100,
+        43,
+        1,
+        0
+      ],
+      [
+        4,
+        "2026-05-20T01:04:00.000Z",
+        36,
+        100,
+        43,
+        1,
+        0
+      ]
+    ],
+    "count": 180
+  },
+  "scheduled_jobs": {
+    "description": "Background schedules",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "interval_minutes",
+        "type": "integer",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "campaign report",
+        15
+      ],
+      [
+        2,
+        "billing export",
+        60
+      ],
+      [
+        3,
+        "ingestion",
+        30
+      ]
+    ],
+    "count": 3
+  },
+  "job_runs": {
+    "description": "Job execution history",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "job_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "scheduled_jobs"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "started_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      },
+      {
+        "name": "finished_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      },
+      {
+        "name": "message",
+        "type": "text",
+        "nullable": "YES"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "completed",
+        "2026-05-20T00:14:00.000Z",
+        "2026-05-20T00:15:00.000Z",
+        null
+      ],
+      [
+        2,
+        1,
+        "completed",
+        "2026-05-20T00:29:00.000Z",
+        "2026-05-20T00:30:00.000Z",
+        null
+      ],
+      [
+        3,
+        1,
+        "completed",
+        "2026-05-20T00:44:00.000Z",
+        "2026-05-20T00:45:00.000Z",
+        null
+      ],
+      [
+        4,
+        1,
+        "completed",
+        "2026-05-20T00:59:00.000Z",
+        "2026-05-20T01:00:00.000Z",
+        null
+      ]
+    ],
+    "count": 17
+  },
+  "support_tickets": {
+    "description": "Customer incidents",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "advertiser_id",
+        "type": "integer",
+        "nullable": "YES",
+        "fk": "advertisers"
+      },
+      {
+        "name": "ticket",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "opened_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "INC-CS-001",
+        "open",
+        "2026-05-20T04:00:00.000Z"
+      ]
+    ],
+    "count": 1
+  },
+  "deployments": {
+    "description": "Release history",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "application",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "version",
+        "type": "text",
+        "nullable": "NO"
+      },
+      {
+        "name": "deployed_at",
+        "type": "timestamp without time zone",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        "worker",
+        "3.2",
+        "2026-05-20T01:05:00.000Z"
+      ],
+      [
+        2,
+        "dashboard",
+        "7.1",
+        "2026-05-20T03:30:00.000Z"
+      ]
+    ],
+    "count": 2
+  },
+  "reports": {
+    "description": "Daily campaign snapshots",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "nullable": "NO",
+        "fk": "campaigns"
+      },
+      {
+        "name": "report_day",
+        "type": "date",
+        "nullable": "NO"
+      },
+      {
+        "name": "spend",
+        "type": "numeric",
+        "nullable": "NO"
+      }
+    ],
+    "rows": [
+      [
+        1,
+        1,
+        "2026-05-20T00:00:00.000Z",
+        "4.15"
+      ],
+      [
+        2,
+        2,
+        "2026-05-20T00:00:00.000Z",
+        "8.30"
+      ],
+      [
+        4,
+        4,
+        "2026-05-20T00:00:00.000Z",
+        "16.60"
+      ],
+      [
+        5,
+        5,
+        "2026-05-20T00:00:00.000Z",
+        "20.75"
+      ]
+    ],
+    "count": 27
+  }
+}

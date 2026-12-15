@@ -1215,7 +1215,7 @@ async function route(focusContent = false) {
     if (seq !== generation) return;
     model = overview;
     const parent =
-      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard", linux: "dashboard" }[key] ||
+      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard", linux: "dashboard", sql: "dashboard" }[key] ||
       key ||
       "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
@@ -1226,13 +1226,13 @@ async function route(focusContent = false) {
       else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
-    else if (key === "network" || key === "linux") {
-      $("#breadcrumb").textContent = key==="linux" ? "Linux System Administration" : "Network Administration";
+    else if (key === "network" || key === "linux" || key === "sql") {
+      $("#breadcrumb").textContent = key === "sql" ? "SQL and Database Support" : key==="linux" ? "Linux System Administration" : "Network Administration";
       const ui = {
         app, api, esc, panel, heading, link, notice, me, model,
         active: () => seq === generation,
       };
-      const clean = await (key==="linux" ? linuxPage : networkPage)(ui, id, mode);
+      const clean = await (key === "sql" ? (await import("./adops/home.js")).sqlPage : key==="linux" ? linuxPage : networkPage)(ui, id, mode);
       if (!ui.active()) {
         clean?.();
         return;

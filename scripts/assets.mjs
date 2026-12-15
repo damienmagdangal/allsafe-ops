@@ -75,3 +75,8 @@ const overrides = `
 .prose .hljs-comment {color:var(--muted);}
 `;
 await writeFile(path.join(output,'editor.css'),(await readFile(path.join(output,'editor.css'),'utf8'))+overrides);
+
+const pg = path.join(root,'node_modules/@electric-sql/pglite/dist');
+for(const file of ['pglite.wasm','initdb.wasm','pglite.data']) await copyFile(path.join(pg,file),path.join(output,file));
+await build({...options,stdin:{contents:"export {PGlite} from '@electric-sql/pglite'; export {parse} from 'pgsql-ast-parser';",resolveDir:root},outfile:path.join(output,'postgres.js'),external:['node:*']});
+await build({...options,stdin:{contents:"import hljs from 'highlight.js/lib/core'; import sql from 'highlight.js/lib/languages/sql'; hljs.registerLanguage('sql',sql); export default hljs;",resolveDir:root},outfile:path.join(output,'sql-highlight.js')});

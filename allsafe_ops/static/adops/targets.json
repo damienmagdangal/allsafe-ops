@@ -1,0 +1,106 @@
+[
+  {
+    "cols": "id, name",
+    "count": 21
+  },
+  {
+    "cols": "id, amount",
+    "count": 37
+  },
+  {
+    "cols": "id",
+    "count": 4
+  },
+  {
+    "cols": "id, logged_at",
+    "count": 10
+  },
+  {
+    "cols": "id",
+    "count": 7
+  },
+  {
+    "cols": "id",
+    "count": 96
+  },
+  {
+    "cols": "id",
+    "count": 80
+  },
+  {
+    "cols": "id",
+    "count": 4
+  },
+  {
+    "cols": "id",
+    "count": 4
+  },
+  {
+    "cols": "id",
+    "count": 12
+  },
+  {
+    "cols": "application, failures",
+    "count": 3
+  },
+  {
+    "cols": "total",
+    "count": 1
+  },
+  {
+    "cols": "id, spent_today",
+    "count": 3
+  },
+  {
+    "cols": "id",
+    "count": 2
+  },
+  {
+    "cols": "id",
+    "count": 2
+  },
+  {
+    "cols": "reference, copies",
+    "count": 9
+  },
+  {
+    "cols": "hour_start, failures",
+    "count": 37
+  },
+  {
+    "cols": "status, attempts",
+    "count": 2
+  },
+  {
+    "cols": "id",
+    "count": 5
+  },
+  {
+    "cols": "application",
+    "count": 1
+  },
+  {
+    "cols": "last_ok",
+    "count": 1
+  },
+  {
+    "cols": "id, spent_today",
+    "count": 7
+  },
+  {
+    "cols": "id",
+    "count": 1
+  },
+  {
+    "cols": "peak",
+    "count": 1
+  },
+  {
+    "cols": "peak_lag",
+    "count": 1
+  },
+  {
+    "cols": "id, latency_ms",
+    "count": 10
+  }
+]

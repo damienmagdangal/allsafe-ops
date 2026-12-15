@@ -1,0 +1,233 @@
+.learning.split {
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+.learning-card:nth-child(3) {
+  --tint: var(--warn);
+  --tile: var(--warn-deep);
+}
+.db {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.db
+  :is(
+    .panel,
+    .panel-body,
+    .card,
+    fieldset,
+    .stack,
+    details,
+    .actions,
+    select,
+    input,
+    textarea,
+    output
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.db .subgrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+.db .dbnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.db .dbnav a {
+  font-size: 0.85rem;
+}
+.db .hero {
+  background: linear-gradient(120deg, var(--surface) 48%, var(--accent-deep));
+  border-left: 4px solid var(--accent);
+}
+.db .table-wrap {
+  max-height: 24rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+}
+.db td,
+.db th {
+  white-space: nowrap;
+}
+.db th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised);
+}
+.db pre,
+.db textarea {
+  font: 0.9rem/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--page);
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+}
+.db .sqlinput {
+  position: relative;
+  isolation: isolate;
+}
+.db .sqlinput textarea,
+.db .sqlinput pre {
+  display: block;
+  width: 100%;
+  font: 0.93rem/1.65 var(--mono);
+  margin: 0;
+  tab-size: 2;
+  padding: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-all;
+  border: 1px solid transparent;
+  overflow: auto;
+}
+.db .sqlinput textarea {
+  position: relative;
+  color: transparent;
+  background: transparent;
+  caret-color: var(--text);
+  border-color: var(--border-strong);
+  resize: vertical;
+  min-height: 9rem;
+}
+.db .sqlinput pre {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.db .hljs-keyword,
+.db .hljs-built_in {
+  color: var(--info);
+}
+.db .hljs-string {
+  color: var(--accent);
+}
+.db .hljs-number,
+.db mark {
+  color: var(--warn);
+  background: var(--warn-deep);
+}
+.db progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.db summary {
+  padding: 0.65rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.db details + details {
+  border-top: 1px solid var(--border);
+}
+.db label {
+  display: block;
+  margin: 0.55rem 0;
+}
+.db label input[type="checkbox"],
+.db label input[type="radio"] {
+  display: inline;
+  width: auto;
+  margin-right: 0.45rem;
+}
+.db output,
+.db .feedback {
+  display: block;
+  margin: 0.6rem 0;
+  color: var(--info);
+}
+.db .yes {
+  color: var(--accent);
+}
+.db .no {
+  color: var(--danger);
+}
+.db .metric strong {
+  font-size: 1.5rem;
+}
+.db .kpi {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.db .kpi div {
+  background: var(--surface-raised);
+  border-radius: 0.35rem;
+  padding: 0.65rem;
+}
+.db .kpi b {
+  font-size: 1.25rem;
+  display: block;
+}
+.db .flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.db .flow button[aria-pressed="true"],
+.db tr.match {
+  background: var(--accent-deep);
+  color: var(--accent);
+}
+.db .tree {
+  display: grid;
+  gap: 0.65rem;
+}
+.db .tree button {
+  white-space: normal;
+  display: block;
+  width: 100%;
+}
+.db .tree .parent {
+  border-left: 3px solid var(--info);
+}
+.db .tree .child {
+  border-left: 3px solid var(--warn);
+}
+.db .tree .focus {
+  border: 2px solid var(--accent);
+}
+.db .tree .branch {
+  padding-left: 1rem;
+  border-left: 2px solid var(--border-strong);
+  display: grid;
+  gap: 0.5rem;
+}
+.db .branch button::before {
+  content: "↳ ";
+}
+.db .hint {
+  border-left: 2px solid var(--warn);
+  padding-left: 0.8rem;
+}
+.db .quiz legend {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .db .panel-body {
+    padding: 0.75rem;
+  }
+  .db .panel-head {
+    padding: 0.75rem;
+  }
+  .db .dbnav a {
+    width: 100%;
+  }
+  .db .sqlinput textarea,
+  .db .sqlinput pre {
+    font-size: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .db .sqlinput pre {
+    display: none;
+  }
+  .db .sqlinput textarea {
+    color: CanvasText;
+  }
+}

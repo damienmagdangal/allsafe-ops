@@ -1,0 +1,12 @@
+UPDATE campaigns SET status='paused',spent_today=114.82 WHERE id=1;
+UPDATE campaigns SET status='active',advertiser_id=17 WHERE id=4;
+UPDATE advertisers SET email=NULL WHERE id=2;
+UPDATE users SET created_at='2026-05-19' WHERE id=19;
+INSERT INTO transactions VALUES(225,31,'TX-1',18.01,'failed','2026-05-20 03:09');
+INSERT INTO conversions VALUES(401,1,NULL,'2026-05-20 11:00');
+INSERT INTO job_runs VALUES(18,3,'running','2026-05-20 11:59',NULL,NULL);
+INSERT INTO application_logs VALUES(81,'billing','ERROR','Timeout','2026-05-20 11:59');
+INSERT INTO api_requests VALUES(421,'billing',503,970,'2026-05-20 11:59');
+INSERT INTO advertisements VALUES(61,31,'Mobile');
+INSERT INTO impressions VALUES(10001,61,'2026-05-20 11:00');
+DELETE FROM reports WHERE campaign_id=5;
