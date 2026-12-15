@@ -42,3 +42,21 @@ Milestone 11 also advanced on this host. The 12 authenticated module landing pag
 Published OS package fixes were applied to the guest and application images. Scans of the rebuilt images report 23 Ubuntu findings and 226 Debian findings, with zero remaining listed fixes. The Debian results include 53 high-severity package findings. npm audit and the Windows x64 Python dependency audit reported zero known findings. All 25 Windows runtime wheels were downloadable. See docs/SECURITY.md for the scanning scope and docs/ACCEPTANCE_TESTS.md for evidence. The optional n8n integration remains a manual course.
 
 Final regression result for this continuation: 34 passed, one VirtualBox skip (35 discovered in 110.450 seconds). The rebuilt Compose pair passed the health smoke check. No test guests were left running.
+
+## Previous nine-topic network track
+
+Operations Center now links to the existing Linux roadmap and a separate Network Administration track. The nine topics include 45 questions. The first five topics need no physical switch. The capstone uses a training ticket and manual checks.
+
+Migration 003 adds one SQLite table for network progress. It leaves Linux attempts and workboard records unchanged. FastAPI checks the signed-in learner’s access for each lesson, answer and checklist update. Four correct answers unlock the next topic. The app saves correct answers during review.
+
+The app does not connect to Proxmox or pfSense. VM 100’s role and bridge assignments still require local discovery. See [acceptance evidence](docs/ACCEPTANCE_TESTS.md) for the test scope.
+
+## Network Administration pathway
+
+Operations Center links to the existing Linux roadmap and the new network dashboard. The pathway contains three stages and nine modules. It includes 54 topics, 172 topic questions, three practical challenges and 15 challenge questions. See the [implementation checklist](docs/NETWORK_IMPLEMENTATION.md) and [question inventory](docs/NETWORK_INVENTORY.md).
+
+Migration 004 preserves the previous nine-topic records for review. It stores new answers, attempts, study time, hints, checklist selections and practice records per account. FastAPI enforces prerequisites, including every challenge. A pass requires a checked answer for each question and at least 80% correct. The final assessment awards pathway completion. Hands-on tasks use self-checks.
+
+Network simulations do not need a guest provider. The [deployment manual](docs/DEPLOYMENT.md) covers installation and upgrades. No n8n configuration changed.
+
+The final pathway run passed 42 tests. The live VirtualBox catalog skipped because this host lacks an enrolled template. All four JavaScript tests passed. The Linux lab image built with the revised Ubuntu package pins. See [final test results](docs/ACCEPTANCE_TESTS.md#final-pathway-run) and [remaining release checks](docs/NETWORK_IMPLEMENTATION.md#remaining-release-checks).

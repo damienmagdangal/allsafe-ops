@@ -21,7 +21,7 @@ Trivy 0.76.2 scanned exported Linux amd64 Docker images. The vulnerability datab
 | Ubuntu 24.04 training guest | 92 | 35 → 23 | 18 medium, 5 low | 0 |
 | Debian 13 application image shared by web and worker | 87 | 229 → 226 | 53 high, 79 medium, 81 low, 13 unknown | 0 |
 
-The build applies vendor packages through the signed APT repositories. The guest pins libc6 and libc-bin to 2.39-0ubuntu8.12. The application pins libzstd1 to 1.5.7+dfsg-1+deb13u1 and passwd and login.defs to 1:4.17.4-2+deb13u1. Rebuild the relevant images to pick up these updates. If a repository retires a pinned package, review the replacement version, rebuild and rescan.
+The build applies vendor packages through the signed APT repositories. The November guest used libc6 and libc-bin 2.39-0ubuntu8.12. The network pathway update pins both to 2.39-0ubuntu8.13. The scan above predates this rebuild. The application pins libzstd1 to 1.5.7+dfsg-1+deb13u1 and passwd and login.defs to 1:4.17.4-2+deb13u1. Rebuild the relevant images to pick up these updates. If a repository retires a pinned package, review the replacement version, rebuild and rescan.
 
 The 23 guest findings represent 14 unique advisory identifiers. The 226 application findings represent 100 unique identifiers. Debian lists 182 package findings as affected and 44 as fix deferred. High findings include util-linux binary packages, SQLite and OpenSSL. Keep them in release risk review and repeat the scans as vendor fixes become available. The application uses SQLite directly, and the worker uses TLS for HTTPS delivery. The scan identifies findings in installed packages. Runtime exploitability needs separate review.
 

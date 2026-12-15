@@ -2,6 +2,60 @@
 
 You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Operations department at Allsafe Cybersecurity. Your shift starts with a ticket and ends with evidence that another analyst can use. The first walkthrough takes place inside an isolated Ubuntu guest. Use your own observations in the ticket.
 
+## Choose a learning track
+
+Open **Operations Center**. Each card shows your current activity, progress and estimated remaining time.
+
+- **Linux System Administration** opens **Analyst Development Program**. Select a Linux scenario to start a shift.
+- **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
+
+## Start Network Administration
+
+Sign in and open [Topic 1 · Introduction to Computer Networks](http://127.0.0.1:8000/#network/1) on the default local installation. On a different server, select **Network Administration → Learning Path → Stage 1 → Introduction to Computer Networks**.
+
+The pathway has 54 topics and three practical challenges. The estimate totals 73 hours and 20 minutes. At 7–10 hours per week, allow about 8–11 weeks. Change your weekly hours in **Settings**. The finish date is an estimate. No deadline applies.
+
+| Stage | Topics | Practical challenge |
+|---|---|---|
+| Easy | 1–18 | INC-NET-001 · Restore Network Connectivity |
+| Medium | 19–36 | CHG-NET-001 · Implement Network Segmentation |
+| Hard | 37–54 | PRJ-NET-001 · Enterprise Network Deployment |
+
+1. Read the mission, objectives and prerequisites. Use the diagrams, worked example and command notes before the guided exercise.
+2. Select a device for interface details. Switch between physical and logical views. Compare the configuration before and after a change.
+3. Select **Play flow** or **Next packet**. Use **Fit** after zooming. Drag the canvas or use touch scrolling to pan.
+4. Run the lab with the supplied evidence. The browser tools use simulated data. They have no connection to your equipment.
+5. Record the hands-on checks separately. Try the independent exercise. Select **Show next hint** for guidance.
+6. Select **Check Answer** for each question. Select **Show hint** after an error. Correct answers stay saved.
+7. Attempt every question. You need 3 of 3, 4 of 4 or 4 of 5 correct. Retry any missed question.
+8. Open **Next Topic** or **Practical challenge** after you pass. Each challenge unlocks the next stage. The last challenge completes the pathway.
+
+**Progress and Statistics** shows initial accuracy, current scores, retries, distinct hints and suggested revision topics. The first score uses the first answer to each question. Time estimates use visible lesson time. They exclude offline lab work. Close duplicate lesson tabs to avoid counting time twice. Earlier nine-topic results appear under **Previous nine-topic track** when available.
+
+A passing assessment measures decisions based on the supplied examples. It does not certify independently verified hands-on work.
+
+### Safe practice
+
+Use a local browser for all required exercises. No managed switch, paid cloud service or n8n installation is necessary. Keep n8n as a manual learning exercise. The exercises use examples until you verify your configuration.
+
+- Map physical ports, bridges and VM 100 in Topic 18. Leave active interfaces, household Wi-Fi and management access unchanged.
+- Before a lab change, save the current settings and check local console access. Use disposable guests. Keep backups and keys private.
+- Treat the proposed 10.10 networks as examples. Check for conflicts with existing, VPN and cloud routes.
+- Extended labs use a separate 10.77 address plan. Start with the isolated bridge in Topic 18. Add the guest VLAN tags in Topic 22. Test routing and policy in Topic 26. The second lab in Topic 26 adds the optional switch. Topics 29 and 36 extend this lab to Wi-Fi and fault diagnosis.
+- The switch simulator uses **PVID**, **untagged VLAN** and **tagged VLANs** in that order. A dash means none. Clear the incoming tag for an untagged frame.
+- The firewall simulator checks a fresh connection against the first matching rule. It does not emulate existing states or automatic pfSense rules.
+- **Run** in the incident terminal accepts listed training commands. Never paste simulation shortcuts into a real shell.
+
+### Practice records
+
+Open a practice ticket in **Service Desk** or the mission briefing. Use the topology and evidence on the same page. Enter resolution notes and select **Save ticket**. Select **Add to Workboard** if you want a separate Kanban task. Practice records do not consume the daily Linux ticket quota.
+
+Enter lesson notes under **Knowledge consolidation**. Select a draft type and **Save to KMS**. The draft includes the lesson link, commands, example evidence, diagram and rollback. Use the existing Markdown or visual editor. Review sensitive information before you publish.
+
+For PRJ-NET-001, save separate **Root cause analysis** and **Change record** drafts. Record both article IDs in the practice ticket. Search for the project ID under **Network Administration → Knowledge Base**. Use **Glossary** to collect definitions.
+
+See the [curriculum and assessment inventory](NETWORK_INVENTORY.md) for every topic and question.
+
 ## Start a shift
 
 1. Ask the operator for the local application address and your application account. On a new installation, the operator runs `python -m allsafe_ops init` from the installed project to create the first administrator. The operator runs `python -m allsafe_ops add-user analyst01 --role Learner` to create a training account. The operator enters the password at the prompt. See the [deployment manual](DEPLOYMENT.md).

@@ -17,7 +17,7 @@ from pydantic import Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from websockets.asyncio.client import connect as wsconnect
 
-from . import events, knowledge, operations
+from . import events, knowledge, network, operations
 from .db import ROOT, audit, digest, localday, now, rows, transaction
 from .knowledge import VISIBLE
 from .scenarios import Scenario, catalog, reviewable
@@ -34,6 +34,7 @@ app.add_middleware(
     ],
 )
 app.include_router(knowledge.router)
+app.include_router(network.router)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
 app.post("/api/login")(sign_in)
 
@@ -174,6 +175,7 @@ def overview(user=Depends(authenticate)):
             "runs": runs,
             "attempts": attempts,
             "completed": verified,
+            "network": network.progress(db, uid),
             "catalog": list(specs.values()),
             "articles": docs,
             "tasks": rows(db, "SELECT * FROM tasks WHERE uid=? ORDER BY id", (uid,)),

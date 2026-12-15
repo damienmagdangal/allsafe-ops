@@ -1,3 +1,5 @@
+import { serviceQueue } from "./network-records.js";
+import { learningCards, networkPage } from "./network.js";
 import { icon } from "./icons.js";
 const $ = (s) => document.querySelector(s),
   app = $("#app");
@@ -277,6 +279,7 @@ function dashboard() {
       "Infrastructure Operations · " + model.day + " · Asia/Manila",
       link("labs", "Browse labs", "btn primary"),
     ) +
+    learningCards(model, { esc, link }) +
     '<div class="metric-grid">' +
     metric(
       "Daily ticket quota",
@@ -1211,7 +1214,7 @@ async function route(focusContent = false) {
     if (seq !== generation) return;
     model = overview;
     const parent =
-      { run: "desk", scenario: "labs", article: "knowledge" }[key] ||
+      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard" }[key] ||
       key ||
       "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
@@ -1222,7 +1225,20 @@ async function route(focusContent = false) {
       else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
-    else if (key === "labs") labs();
+    else if (key === "network") {
+      $("#breadcrumb").textContent = "Network Administration";
+      const ui = {
+        app, api, esc, panel, heading, link, notice, me, model,
+        active: () => seq === generation,
+      };
+      const clean = await networkPage(ui, id);
+      if (!ui.active()) {
+        clean?.();
+        return;
+      }
+      teardown = clean;
+      window.scrollTo(0, 0);
+    } else if (key === "labs") labs();
     else if (key === "scenario") scenario(id);
     else if (key === "run") await run(id, seq);
     else if (key === "knowledge") await library(seq);
@@ -1234,7 +1250,9 @@ async function route(focusContent = false) {
           "Service Desk",
           "Ticket queue and lab session history",
           link("labs", "Browse labs", "btn primary"),
-        ) + panel("Tickets and sessions", queue(model.runs));
+        ) +
+        panel("Tickets and sessions", queue(model.runs)) +
+        serviceQueue({ model, panel, link });
     else if (key === "assessment")
       app.innerHTML =
         heading(

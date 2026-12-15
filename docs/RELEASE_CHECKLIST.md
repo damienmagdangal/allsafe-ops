@@ -10,6 +10,9 @@
 - [x] Verify keyboard routing and reflow across all 12 module landing pages at desktop and 320-pixel widths.
 - [ ] Complete human screen-reader testing, including populated detail and editor views.
 - [x] Review Windows runtime wheel advisories and scan the guest and application OS packages. Install the published fixes. Scan the images again.
+- [x] Test the network upgrade, topic prerequisites, three challenges, practice records and KMS drafts.
+- [x] Verify lesson and diagram layouts at 320 and 1280 pixels. See the [network checklist](NETWORK_IMPLEMENTATION.md).
+- [ ] Repeat the Ubuntu guest package scan after the update to libc6 and libc-bin 2.39-0ubuntu8.13.
 - [ ] Review remaining vendor advisories, n8n version-specific screens and final release evidence.
 
 Telegram and Discord delivery requires the learner's separate manual configuration. The core acceptance suite uses an authenticated loopback HTTP receiver.

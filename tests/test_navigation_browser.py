@@ -10,6 +10,7 @@ import tempfile
 import time
 import unittest
 import urllib.request
+from contextlib import contextmanager
 from unittest.mock import patch
 
 from allsafe_ops.db import add_user, migrate
@@ -19,7 +20,8 @@ from allsafe_ops.db import add_user, migrate
     os.getenv("ALLSAFE_OPS_BROWSER_TESTS") == "1", "requires Playwright and Chromium"
 )
 class Navigation(unittest.TestCase):
-    def test_modules_at_desktop_and_mobile_widths(self):
+    @contextmanager
+    def signed_in(self):
         from playwright.sync_api import expect, sync_playwright
 
         with (
@@ -57,54 +59,253 @@ class Navigation(unittest.TestCase):
                     page.get_by_label("Password").fill(password)
                     page.get_by_role("button", name="Sign in").press("Enter")
                     nav = page.get_by_role("navigation", name="Main navigation")
-                    menu = page.get_by_role("button", name="Toggle navigation")
                     expect(nav).to_be_visible()
-                    links = nav.get_by_role("link").all_text_contents()
-                    self.assertEqual(len(links), 12)
-                    for width in (1280, 320):
-                        page.set_viewport_size({"width": width, "height": 800})
-                        for title in links[1:] + links[:1]:
-                            with self.subTest(width=width, module=title):
-                                if width == 320:
-                                    menu.press("Enter")
-                                    expect(menu).to_have_attribute(
-                                        "aria-expanded", "true"
-                                    )
-                                    expect(
-                                        nav.locator('[aria-current="page"]')
-                                    ).to_be_focused()
-                                dest = nav.get_by_role("link", name=title, exact=True)
-                                dest.press("Enter")
-                                expect(page).to_have_title(title + " · Allsafe Ops")
-                                expect(page.get_by_role("main")).to_be_focused()
-                                expect(
-                                    page.locator("#navigation [aria-current=page]")
-                                ).to_have_text(title)
-                                self.assertLessEqual(
-                                    page.evaluate(
-                                        "document.documentElement.scrollWidth"
-                                    ),
-                                    width,
-                                )
-                                if width == 320:
-                                    expect(menu).to_have_attribute(
-                                        "aria-expanded", "false"
-                                    )
-                                    expect(nav).to_be_hidden()
-                                if width == 320:
-                                    for region in page.locator(".kanban, .table-wrap").all():
-                                        if region.evaluate("el => el.scrollWidth > el.clientWidth"):
-                                            self.assertEqual(region.get_attribute("tabindex"), "0")
-                                            region.focus()
-                                            expect(region).to_be_focused()
-                    menu.press("Enter")
-                    page.keyboard.press("Escape")
-                    expect(menu).to_be_focused()
-                    expect(nav).to_be_hidden()
-                    page.get_by_role("link", name="Skip to content").press("Enter")
-                    expect(page.get_by_role("main")).to_be_focused()
-                    self.assertTrue(page.url.endswith("#dashboard"))
+                    yield page, url
                     browser.close()
             finally:
                 proc.terminate()
                 proc.wait(timeout=10)
+
+    def test_modules_at_desktop_and_mobile_widths(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, _):
+            nav = page.get_by_role("navigation", name="Main navigation")
+            menu = page.get_by_role("button", name="Toggle navigation")
+            expect(nav).to_be_visible()
+            links = nav.get_by_role("link").all_text_contents()
+            self.assertEqual(len(links), 12)
+            for width in (1280, 320):
+                page.set_viewport_size({"width": width, "height": 800})
+                for title in links[1:] + links[:1]:
+                    with self.subTest(width=width, module=title):
+                        if width == 320:
+                            menu.press("Enter")
+                            expect(menu).to_have_attribute("aria-expanded", "true")
+                            expect(nav.locator('[aria-current="page"]')).to_be_focused()
+                        dest = nav.get_by_role("link", name=title, exact=True)
+                        dest.press("Enter")
+                        expect(page).to_have_title(title + " · Allsafe Ops")
+                        expect(page.get_by_role("main")).to_be_focused()
+                        expect(
+                            page.locator("#navigation [aria-current=page]")
+                        ).to_have_text(title)
+                        self.assertLessEqual(
+                            page.evaluate("document.documentElement.scrollWidth"),
+                            width,
+                        )
+                        if width == 320:
+                            expect(menu).to_have_attribute("aria-expanded", "false")
+                            expect(nav).to_be_hidden()
+                        if width == 320:
+                            for region in page.locator(".kanban, .table-wrap").all():
+                                if region.evaluate(
+                                    "el => el.scrollWidth > el.clientWidth"
+                                ):
+                                    self.assertEqual(
+                                        region.get_attribute("tabindex"), "0"
+                                    )
+                                    region.focus()
+                                    expect(region).to_be_focused()
+            menu.press("Enter")
+            page.keyboard.press("Escape")
+            expect(menu).to_be_focused()
+            expect(nav).to_be_hidden()
+            page.get_by_role("link", name="Skip to content").press("Enter")
+            expect(page.get_by_role("main")).to_be_focused()
+            self.assertTrue(page.url.endswith("#dashboard"))
+
+    def test_learning_tracks(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            page.set_default_timeout(6000)
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.get_by_role("link", name="Linux System Administration").click()
+            expect(page).to_have_url(url + "/#roadmap")
+            page.locator('a[href="#scenario/handoff-permissions"]').first.click()
+            expect(page.locator("h1")).to_have_text("Restore the shift handoff")
+            page.locator(".brand").click()
+            page.get_by_role("link", name="Network Administration", exact=True).click()
+            expect(page.locator(".course-nav a")).to_have_count(8)
+            page.get_by_text("View Roadmap", exact=True).click()
+            expect(page.locator(".rail li")).to_have_count(57)
+            expect(page.locator(".rail a")).to_have_count(1)
+            page.goto(url + "/#network/19")
+            page.reload()
+            expect(page.get_by_role("alert")).to_contain_text("INC-NET-001")
+            expect(page.locator(".quiz")).to_have_count(0)
+            page.locator(".rail a").first.click()
+            expect(page.locator(".unit h2")).to_have_count(11)
+            page.locator(".device-node").last.click()
+            expect(page.locator(".device")).to_contain_text("Nextcloud")
+            page.get_by_text("Full screen", exact=True).click()
+            page.get_by_text("Exit full screen", exact=True).click()
+            page.get_by_text("Next packet", exact=True).click()
+            expect(page.locator(".packet")).to_contain_text("2/4")
+            page.get_by_text("Before change", exact=True).click()
+            expect(page.locator(".packet")).to_contain_text("Block")
+            expect(page.locator(".device-node").nth(1)).to_contain_text(
+                "Staff WLAN disabled"
+            )
+            page.get_by_role("button", name="Zoom in").click()
+            page.get_by_role("button", name="Fit", exact=True).click()
+            page.get_by_text("Physical view", exact=True).click()
+            expect(page.locator(".device-node").last).to_contain_text("Ethernet")
+            page.get_by_text("Show next hint", exact=True).click()
+            expect(page.locator("#hints")).to_contain_text("physical distance")
+            box = page.locator("[data-check]").first
+            box.check()
+            expect(box).to_be_enabled()
+            forms = page.locator(".quiz")
+
+            def check(i):
+                forms.nth(i).get_by_role("button", name="Check Answer").click()
+
+            forms.first.get_by_label("Switch").check()
+            check(0)
+            expect(forms.first.get_by_text("Incorrect. Try again.")).to_be_visible()
+            forms.first.get_by_text("Show hint").click()
+            expect(forms.first).to_contain_text("Follow the first arrow.")
+            forms.nth(1).get_by_label("Short answer").fill(" eth0 ")
+            check(1)
+            for i, s in enumerate(
+                ["Nearby accessories", "Wireless LAN", "Multiple sites"]
+            ):
+                forms.nth(2).locator("select").nth(i).select_option(label=s)
+            check(2)
+            forms.nth(3).get_by_label("VPN").check()
+            check(3)
+            expect(page.locator(".quiz-score")).to_contain_text("60%")
+            page.reload()
+            expect(box).to_be_checked()
+            expect(forms.first.get_by_label("Switch")).to_be_checked()
+            forms.first.get_by_label("Laptop").check()
+            check(0)
+            expect(page.locator(".quiz-score")).to_contain_text(
+                "80% · 4 of 5 attempted"
+            )
+            expect(page.get_by_text("Next Topic · Locked")).to_be_disabled()
+            forms.nth(4).get_by_label("Switch").check()
+            check(4)
+            expect(page.locator(".quiz-score")).to_contain_text("80% · Passed")
+            page.reload()
+            expect(forms.first.get_by_label("Laptop")).to_be_disabled()
+            page.get_by_text("Next Topic", exact=True).click()
+            expect(page.locator("h1")).to_have_text("Network Topologies")
+            self.assertEqual(errors, [])
+
+    def test_records_and_tools(self):
+        from playwright.sync_api import expect
+
+        from allsafe_ops.db import transaction
+        from allsafe_ops.pathway import ORDER
+
+        with self.signed_in() as (page, url):
+            page.set_default_timeout(6000)
+
+            def lesson(n):
+                page.goto(url + f"/#network/{n}")
+                expect(page.locator("h1")).to_have_text(COURSE[n]["title"])
+
+            from allsafe_ops.pathway import COURSE
+
+            lesson(1)
+            page.locator(".unit details").first.locator("summary").click()
+            page.locator("#resolution").fill("Confirmed local route")
+            page.locator("#case-state").select_option("Resolved")
+            page.locator("#case-save").click()
+            expect(page.locator("#toast")).to_have_text("Practice ticket saved.")
+            page.locator("#to-board").click()
+            expect(page.locator("#toast")).to_contain_text("Added work item")
+            page.locator("#takeaway").fill("Confirm the upload path")
+            page.locator("#kind").select_option("Runbook")
+            page.locator("#kms").click()
+            markdown = page.get_by_label("Article Markdown")
+            expect(markdown).to_be_visible()
+            self.assertIn("Confirm the upload path", markdown.input_value())
+            self.assertIn("mermaid", markdown.input_value())
+            page.get_by_text("Preview", exact=True).click()
+            diagram = page.frame_locator("iframe").first.locator("main")
+            expect(diagram).to_have_attribute(
+                "aria-label", "Rendered diagram", timeout=12000
+            )
+            with transaction() as db:
+                self.assertEqual(
+                    db.execute("SELECT status FROM articles").fetchone()[0], "Draft"
+                )
+                self.assertEqual(
+                    db.execute("SELECT tags FROM tasks").fetchone()[0], "SR-NET-101"
+                )
+                # Isolate layout and tool coverage from the API journey test.
+                db.executemany(
+                    "INSERT INTO pathway(uid,unit,completed) VALUES(1,?,'2026-12-01') ON CONFLICT DO UPDATE SET completed=excluded.completed",
+                    [(n,) for n in ORDER],
+                )
+            page.goto(url + "/#desk")
+            expect(page.locator("main")).to_contain_text("SR-NET-101")
+            page.goto(url + "/#network/knowledge")
+            page.locator("#net-search").fill("upload")
+            expect(page.locator("#net-results")).to_contain_text("Runbook")
+            page.goto(url + "/#network/maps")
+            page.locator("#maps").select_option("29")
+            expect(page.locator(".device-node").first).to_contain_text("Guest phone")
+            page.goto(url + "/#network/stats")
+            expect(page.locator("main")).to_contain_text("pathway complete")
+            lesson(7)
+            page.get_by_text("Calculate", exact=True).click()
+            expect(page.locator("output")).to_contain_text("192.168.40.127")
+            lesson(25)
+            page.get_by_text("Test packet", exact=True).click()
+            expect(page.locator("output")).to_contain_text("ALLOW")
+            page.get_by_text("Reverse rule order").click()
+            expect(page.locator("output")).to_contain_text("BLOCK")
+            lesson(26)
+            page.get_by_text("Managed switching · extended lab", exact=True).click()
+            expect(
+                page.get_by_text("Repeat Topic 26 (virtual lab) first.", exact=False)
+            ).to_be_visible()
+            lesson(31)
+            page.locator(".practice select").select_option("ARP")
+            page.get_by_text("Inspect header").click()
+            expect(page.locator("output")).to_contain_text("Correct")
+            lesson(40)
+            page.get_by_text("Find route", exact=True).click()
+            expect(page.locator("output")).to_contain_text("10.10.10.3")
+            lesson(55)
+            for cmd in ("curl files", "fix route", "fix dns", "curl files"):
+                page.locator("[name=cmd]").fill(cmd)
+                page.locator("[name=cmd]").press("Enter")
+            expect(page.get_by_role("log")).to_contain_text("Connection failed")
+            expect(page.get_by_role("log")).to_contain_text("200 OK")
+            lesson(56)
+            page.get_by_text("Test frame", exact=True).click()
+            expect(page.locator("output").first).to_contain_text("PASS")
+            page.get_by_text("Deploy and test six virtual clients").click()
+            expect(page.locator(".deploy output")).to_contain_text("Guest · No lease")
+            page.get_by_label("Trunk VLANs").fill("10,20,30,40,50,60")
+            page.get_by_text("Deploy and test six virtual clients").click()
+            expect(page.locator(".deploy output")).to_contain_text(
+                "Guest · 10.10.50.100 · HTTPS BLOCK"
+            )
+            expect(page.locator(".deploy output")).to_contain_text(
+                "Trusted · 10.10.20.100 · HTTPS HTTP 200"
+            )
+            lesson(57)
+            page.get_by_label("Backend A", exact=True).uncheck()
+            page.get_by_text("Test new request", exact=True).click()
+            expect(page.locator("output").last).to_contain_text(
+                "HTTP 200 via backend B"
+            )
+            page.get_by_label("Office return route").uncheck()
+            page.get_by_text("Test new request", exact=True).click()
+            expect(page.locator("output").last).to_contain_text("missing office route")
+            for n in ORDER:
+                lesson(n)
+                expect(page.locator(".device-node").first).to_be_visible()
+                for width in (320, 1280):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    overflow = page.evaluate("""() => [...document.querySelectorAll("html, .unit .panel, .net-evidence, .quiz, .practice")]
+                       .filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+2).map(n=>n.className)""")
+                    self.assertEqual(overflow, [], (n, width))

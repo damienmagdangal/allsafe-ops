@@ -42,3 +42,57 @@ The Chromium navigation regression opens each of the 12 modules as an administra
 The refreshed Compose web service returned a successful /health response, and the worker reported Docker Ready and VirtualBox Not enrolled. The application was stopped after the smoke check. Dependency and image findings are recorded in [Security](SECURITY.md).
 
 **Final Linux run:** 35 discovered, 34 passed, one VirtualBox catalog skip, 110.450 seconds. All nine Docker scenarios and the Chromium incident-to-closure workflow passed on the rebuilt guest. Both the separate live terminal probe and the final suite completed after the Docker stream cleanup fix.
+
+## Previous nine-topic network track
+
+The Docker and Chromium run discovered 40 tests. **39 passed and one skipped** in 121.937 seconds. VirtualBox needs an enrolled template. The nine Docker scenarios and the complete Linux browser shift passed. No guest remained running.
+
+The Ubuntu repository no longer supplied the pinned libc6 and libc-bin version 2.39-0ubuntu8.12. The original lab build failed. A temporary Dockerfile kept the same base digest and installed the available upgrades, 2.39-0ubuntu8.13. The source Dockerfile still used 2.39-0ubuntu8.12 during that run. The earlier scan results do not cover the temporary image.
+
+A separate Chromium regression run on the final app files passed 36 tests in 47.698 seconds. It skipped the four opt-in provider and live shift tests.
+
+- The API tests checked all 45 answer keys, incorrect answers, hints, access controls, account isolation and saved progress.
+- The migration test upgraded a version 2 database. It retained a Linux pass, attempt details and a workboard note.
+- Chromium opened both cards, the existing Linux roadmap and a Linux scenario. It checked all nine network lessons at 320 and 1280 pixels.
+- Chromium tested a locked direct link, a retry from 60% to 80%, saved checklist items, reload and review after the capstone.
+- A separate light theme check covered the discovery lesson at 320, 390, 768, 1024, 1152 and 1366 pixels.
+- The tests used sample evidence. They did not change or validate live homelab equipment.
+
+The buying note uses TP-Link’s [Gigabit Easy Smart Switch User Guide, REV1.0.3](https://github.com/Code-Hauptwache/PCNA_SoSe_25_Lehmann/blob/5a6e67f27b22560cb2705210b7662a3277d80458/Exercise03/TL-SG108E_V2_UG.pdf). The shared guide lists the TL-SG105E on its cover. Sections 7.3 and 7.4 document 802.1Q VLANs, tagged and untagged ports, and PVIDs. The note gives a budget only.
+
+## Network Administration pathway
+
+The expanded Docker and Chromium suite ran 43 tests in 125.164 seconds. **42 passed.** Only the live VirtualBox catalog test skipped. The run used the previously built temporary Ubuntu lab image with libc6 and libc-bin 2.39-0ubuntu8.13. It covered nine live Docker guest scenarios, checkpoint recovery and a full Linux Service Desk shift. No Docker guests remained running.
+
+The API journey attempted incorrect and correct answers for all 187 questions. It tested each challenge gate. Separate tests checked malformed submissions, normalized input, cross-account isolation, stale retries, duplicate scoring, saved history and re-login. The database tests covered upgrades from schema 2 and schema 3. They verified the original Linux pass and the earlier network answers, score and checklist.
+
+Chromium tested the two home cards, a Linux scenario, the network roadmap and a blocked direct URL. The test kept the next topic locked after four correct answers with one question unattempted. After the fifth answer it confirmed a pass at 80%. Separate tests used an isolated fixture to inspect all 57 pages at 320 and 1280 pixels. They checked diagrams, form widths, the practice ticket, Workboard, KMS draft, search, incident drill and six-zone deployment.
+
+Run the application and tool checks from the repository root. Use the activated Python test environment and Chromium. The standalone JavaScript tests use Node.js 24.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 python -m unittest discover -s tests -v
+node --test tests/network-tools.mjs
+```
+
+The four JavaScript tests passed. They covered IPv4 prefix boundaries, invalid inputs, route metrics, longest prefix, firewall ordering, default deny, tagged frames and PVIDs. The offline Python example in Topic 52 returned 1 on a mismatch, 0 on success and 2 on missing input.
+
+A subsequent Chromium run passed 39 tests in 54.910 seconds. It skipped four live provider tests. It covered full-screen mode, independent hints and simulated failover. A separate browser check opened Topic 1, saved a KMS draft and rendered the Mermaid diagram in Preview.
+
+The final review found older topic numbers and unused archive assessment data in the optional lab responses. The API now returns only the lab instructions and evidence. The tests check this boundary. Topic 26 includes both the virtual firewall lab and its optional managed switch extension.
+
+The repository Dockerfile now pins libc6 and libc-bin to 2.39-0ubuntu8.13. The build succeeded with the original Ubuntu base digest. The rebuilt guest image ID starts with `0a232cf83ad2`. The November package scan predates this image.
+
+An intermediate run with this image had two browser failures. Topics 2 and 7 tried to read diagram state before initialization. Moving the initialization ahead of the default flow fixed both failures. All three navigation tests passed in 52.863 seconds. The expanded KMS and managed switch test also passed separately in 35.302 seconds.
+
+An additional Chromium check created five private drafts in a temporary database. It covered the Stage 1 incident report and the Stage 2 change record. It also covered the Stage 3 root cause analysis, the Stage 3 change record and a load balancing glossary. All five diagrams rendered in Preview. All five articles retained Draft status.
+
+### Final pathway run
+
+The final suite used the rebuilt Ubuntu guest and the corrected diagrams. **42 passed, 0 failed and 1 skipped** in 135.715 seconds. The skip was the live VirtualBox catalog. The host has no enrolled template. All nine Docker scenarios, Linux browser shift, database upgrades, assessment checks and browser tests passed.
+
+```bash
+docker build -t allsafe-ops-lab:1 lab
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/network-tools.mjs
+```
