@@ -1,0 +1,1432 @@
+{
+  "examples": {
+    "1": {
+      "cols": [
+        "id",
+        "name"
+      ],
+      "rows": [
+        [
+          1,
+          "Brand 1"
+        ],
+        [
+          2,
+          "Brand 2"
+        ],
+        [
+          3,
+          "Brand 3"
+        ]
+      ]
+    },
+    "2": {
+      "cols": [
+        "namespace",
+        "releases"
+      ],
+      "rows": [
+        [
+          "practice",
+          2
+        ]
+      ]
+    },
+    "3": {
+      "cols": [
+        "id",
+        "advertiser_id"
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          17,
+          1
+        ]
+      ]
+    },
+    "4": {
+      "cols": [
+        "id",
+        "amount",
+        "above_two",
+        "day"
+      ],
+      "rows": [
+        [
+          1,
+          "2.10",
+          true,
+          "2026-05-18T00:00:00.000Z"
+        ],
+        [
+          2,
+          "3.15",
+          true,
+          "2026-05-18T00:00:00.000Z"
+        ]
+      ]
+    },
+    "5": {
+      "cols": [
+        "id",
+        "daily_budget",
+        "spent_today"
+      ],
+      "rows": [
+        [
+          0,
+          "100",
+          "0"
+        ]
+      ]
+    },
+    "6": {
+      "cols": [
+        "reachable",
+        "target"
+      ],
+      "rows": [
+        [
+          1,
+          "practice"
+        ]
+      ]
+    },
+    "7": {
+      "cols": [
+        "campaign_id",
+        "name"
+      ],
+      "rows": [
+        [
+          1,
+          "Launch 1"
+        ],
+        [
+          2,
+          "Launch 2"
+        ],
+        [
+          3,
+          "Launch 3"
+        ],
+        [
+          4,
+          "Launch 4"
+        ]
+      ]
+    },
+    "8": {
+      "cols": [
+        "id",
+        "amount"
+      ],
+      "rows": [
+        [
+          11,
+          "12.60"
+        ],
+        [
+          12,
+          "13.65"
+        ],
+        [
+          24,
+          "12.60"
+        ],
+        [
+          25,
+          "13.65"
+        ],
+        [
+          37,
+          "12.60"
+        ]
+      ]
+    },
+    "9": {
+      "cols": [
+        "id",
+        "status"
+      ],
+      "rows": [
+        [
+          1,
+          "active"
+        ],
+        [
+          17,
+          "active"
+        ]
+      ]
+    },
+    "10": {
+      "cols": [
+        "application",
+        "level"
+      ],
+      "rows": [
+        [
+          "dashboard",
+          "ERROR"
+        ],
+        [
+          "dashboard",
+          "INFO"
+        ],
+        [
+          "worker",
+          "ERROR"
+        ],
+        [
+          "worker",
+          "INFO"
+        ]
+      ]
+    },
+    "11": {
+      "cols": [
+        "id",
+        "name"
+      ],
+      "rows": [
+        [
+          10,
+          "Launch 10"
+        ],
+        [
+          11,
+          "Launch 11"
+        ],
+        [
+          12,
+          "Launch 12"
+        ],
+        [
+          13,
+          "Launch 13"
+        ]
+      ]
+    },
+    "12": {
+      "cols": [
+        "id",
+        "contact"
+      ],
+      "rows": [
+        [
+          4,
+          "Missing"
+        ],
+        [
+          8,
+          "Missing"
+        ],
+        [
+          12,
+          "Missing"
+        ],
+        [
+          16,
+          "Missing"
+        ]
+      ]
+    },
+    "13": {
+      "cols": [
+        "total",
+        "known",
+        "low",
+        "high",
+        "mean"
+      ],
+      "rows": [
+        [
+          32,
+          28,
+          "0.00",
+          "132.80",
+          "59.3968750000000000"
+        ]
+      ]
+    },
+    "14": {
+      "cols": [
+        "reference",
+        "attempts"
+      ],
+      "rows": [
+        [
+          "TX-119",
+          2
+        ],
+        [
+          "TX-143",
+          2
+        ],
+        [
+          "TX-167",
+          2
+        ],
+        [
+          "TX-191",
+          2
+        ],
+        [
+          "TX-215",
+          2
+        ],
+        [
+          "TX-23",
+          2
+        ],
+        [
+          "TX-47",
+          2
+        ],
+        [
+          "TX-71",
+          2
+        ],
+        [
+          "TX-95",
+          2
+        ]
+      ]
+    },
+    "15": {
+      "cols": [
+        "id",
+        "name",
+        "spent_today"
+      ],
+      "rows": [
+        [
+          1,
+          "Brand 1",
+          "4.15"
+        ],
+        [
+          17,
+          "Brand 1",
+          "70.55"
+        ]
+      ]
+    },
+    "16": {
+      "cols": [
+        "id",
+        "name",
+        "campaign"
+      ],
+      "rows": [
+        [
+          17,
+          "Brand 17",
+          null
+        ],
+        [
+          18,
+          "Brand 18",
+          null
+        ]
+      ]
+    },
+    "17": {
+      "cols": [
+        "created_at",
+        "local_time"
+      ],
+      "rows": [
+        [
+          "2026-05-18T08:00:00.000Z",
+          "2026-05-18T16:00:00.000Z"
+        ]
+      ]
+    },
+    "18": {
+      "cols": [
+        "application",
+        "error_pct"
+      ],
+      "rows": [
+        [
+          "billing",
+          "2.14"
+        ],
+        [
+          "dashboard",
+          "51.43"
+        ],
+        [
+          "search",
+          "2.14"
+        ]
+      ]
+    },
+    "19": {
+      "cols": [
+        "attempt",
+        "campaign",
+        "customer"
+      ],
+      "rows": [
+        [
+          1,
+          "Launch 1",
+          "Brand 1"
+        ],
+        [
+          2,
+          "Launch 2",
+          "Brand 2"
+        ],
+        [
+          3,
+          "Launch 3",
+          "Brand 3"
+        ]
+      ]
+    },
+    "20": {
+      "cols": [
+        "id",
+        "billed"
+      ],
+      "rows": [
+        [
+          16,
+          true
+        ],
+        [
+          17,
+          true
+        ],
+        [
+          18,
+          true
+        ]
+      ]
+    },
+    "21": {
+      "cols": [
+        "name",
+        "latest"
+      ],
+      "rows": [
+        [
+          "campaign report",
+          "2026-05-20T01:00:00.000Z"
+        ],
+        [
+          "billing export",
+          null
+        ],
+        [
+          "ingestion",
+          null
+        ]
+      ]
+    },
+    "22": {
+      "cols": [
+        "id"
+      ],
+      "rows": [
+        [
+          17
+        ],
+        [
+          18
+        ]
+      ]
+    },
+    "23": {
+      "cols": [
+        "id",
+        "normalized",
+        "contact"
+      ],
+      "rows": [
+        [
+          1,
+          "brand 1",
+          "client1@example.test"
+        ],
+        [
+          2,
+          "brand 2",
+          "client2@example.test"
+        ],
+        [
+          3,
+          "brand 3",
+          "client3@example.test"
+        ],
+        [
+          4,
+          "brand 4",
+          null
+        ]
+      ]
+    },
+    "24": {
+      "cols": [
+        "reference",
+        "attempts",
+        "paid"
+      ],
+      "rows": [
+        [
+          "TX-23",
+          2,
+          1
+        ]
+      ]
+    },
+    "25": {
+      "cols": [
+        "id",
+        "ticket",
+        "status"
+      ],
+      "rows": [
+        [
+          1,
+          "INC-CS-001",
+          "open"
+        ]
+      ]
+    },
+    "26": {
+      "cols": [
+        "reference",
+        "status",
+        "amount"
+      ],
+      "rows": [
+        [
+          "TX-23",
+          "success",
+          "11.55"
+        ],
+        [
+          "TX-23",
+          "failed",
+          "12.60"
+        ]
+      ]
+    },
+    "27": {
+      "cols": [
+        "role",
+        "can_read",
+        "can_write"
+      ],
+      "rows": [
+        [
+          "trainee",
+          true,
+          false
+        ]
+      ]
+    },
+    "28": {
+      "cols": [
+        "id",
+        "amount"
+      ],
+      "rows": [
+        [
+          98,
+          "8.40"
+        ],
+        [
+          130,
+          "1.05"
+        ],
+        [
+          162,
+          "7.35"
+        ],
+        [
+          194,
+          "13.65"
+        ]
+      ]
+    },
+    "29": {
+      "cols": [
+        "job_id",
+        "last_start"
+      ],
+      "rows": [
+        [
+          1,
+          "2026-05-20T03:44:00.000Z"
+        ],
+        [
+          2,
+          "2026-05-20T03:15:00.000Z"
+        ],
+        [
+          3,
+          "2026-05-20T03:40:00.000Z"
+        ]
+      ]
+    },
+    "30": {
+      "cols": [
+        "invoices",
+        "billed"
+      ],
+      "rows": [
+        [
+          18,
+          "5215.50"
+        ]
+      ]
+    },
+    "31": {
+      "cols": [
+        "sampled_at",
+        "sessions",
+        "waits"
+      ],
+      "rows": [
+        [
+          "2026-05-20T04:00:00.000Z",
+          96,
+          8
+        ],
+        [
+          "2026-05-20T03:59:00.000Z",
+          96,
+          8
+        ],
+        [
+          "2026-05-20T03:58:00.000Z",
+          96,
+          8
+        ]
+      ]
+    },
+    "32": {
+      "cols": [
+        "sessions",
+        "max_sessions",
+        "pct"
+      ],
+      "rows": [
+        [
+          96,
+          100,
+          "96.0000000000000000"
+        ]
+      ]
+    },
+    "33": {
+      "cols": [
+        "id",
+        "issued_at"
+      ],
+      "rows": [
+        [
+          1,
+          "2026-05-19T00:00:00.000Z"
+        ]
+      ]
+    },
+    "34": {
+      "cols": [
+        "application",
+        "version",
+        "deployed_at"
+      ],
+      "rows": [
+        [
+          "dashboard",
+          "7.1",
+          "2026-05-20T03:30:00.000Z"
+        ],
+        [
+          "worker",
+          "3.2",
+          "2026-05-20T01:05:00.000Z"
+        ]
+      ]
+    },
+    "35": {
+      "cols": [
+        "high_samples"
+      ],
+      "rows": [
+        [
+          30
+        ]
+      ]
+    },
+    "36": {
+      "cols": [
+        "logged_at",
+        "application",
+        "message"
+      ],
+      "rows": [
+        [
+          "2026-05-20T01:02:00.000Z",
+          "worker",
+          "SQLException 42501 permission denied for table reports"
+        ],
+        [
+          "2026-05-20T01:04:00.000Z",
+          "dashboard",
+          "HTTP 500 report unavailable"
+        ],
+        [
+          "2026-05-20T01:08:00.000Z",
+          "dashboard",
+          "HTTP 500 report unavailable"
+        ],
+        [
+          "2026-05-20T01:10:00.000Z",
+          "worker",
+          "SQLException 42501 permission denied for table reports"
+        ],
+        [
+          "2026-05-20T01:14:00.000Z",
+          "worker",
+          "SQLException 42501 permission denied for table reports"
+        ]
+      ]
+    },
+    "37": {
+      "cols": [
+        "id",
+        "settled"
+      ],
+      "rows": [
+        [
+          1,
+          "51.45"
+        ],
+        [
+          2,
+          "35.70"
+        ],
+        [
+          3,
+          "38.85"
+        ],
+        [
+          4,
+          "31.50"
+        ]
+      ]
+    },
+    "38": {
+      "cols": [
+        "id",
+        "advertiser_id",
+        "spent_today",
+        "pos",
+        "prior",
+        "running"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "4.15",
+          1,
+          null,
+          "4.15"
+        ],
+        [
+          17,
+          1,
+          "70.55",
+          2,
+          "4.15",
+          "74.70"
+        ],
+        [
+          2,
+          2,
+          "8.30",
+          1,
+          null,
+          "8.30"
+        ],
+        [
+          18,
+          2,
+          "74.70",
+          2,
+          "8.30",
+          "83.00"
+        ]
+      ]
+    },
+    "39": {
+      "cols": [
+        "id",
+        "latency_ms"
+      ],
+      "rows": [
+        [
+          6,
+          5200
+        ],
+        [
+          12,
+          5200
+        ],
+        [
+          18,
+          5200
+        ],
+        [
+          24,
+          5200
+        ],
+        [
+          30,
+          5200
+        ]
+      ]
+    },
+    "40": {
+      "cols": [
+        "id",
+        "created_at"
+      ],
+      "rows": [
+        [
+          101,
+          "2026-05-18T17:15:00.000Z"
+        ],
+        [
+          133,
+          "2026-05-19T01:15:00.000Z"
+        ],
+        [
+          165,
+          "2026-05-19T09:15:00.000Z"
+        ]
+      ]
+    },
+    "41": {
+      "cols": [
+        "sampled_at",
+        "waits"
+      ],
+      "rows": [
+        [
+          "2026-05-20T03:31:00.000Z",
+          8
+        ],
+        [
+          "2026-05-20T03:32:00.000Z",
+          8
+        ],
+        [
+          "2026-05-20T03:33:00.000Z",
+          8
+        ]
+      ]
+    },
+    "42": {
+      "cols": [
+        "isolation",
+        "spent_today"
+      ],
+      "rows": [
+        [
+          "read committed",
+          "4.15"
+        ]
+      ]
+    },
+    "43": {
+      "cols": [
+        "days_left",
+        "max_waits"
+      ],
+      "rows": [
+        [
+          "4.0000000000000000",
+          8
+        ]
+      ]
+    },
+    "44": {
+      "cols": [
+        "status",
+        "actual"
+      ],
+      "rows": [
+        [
+          "failed",
+          37
+        ],
+        [
+          "success",
+          187
+        ]
+      ]
+    },
+    "45": {
+      "cols": [
+        "lost_window",
+        "expected_rows"
+      ],
+      "rows": [
+        [
+          "00:03:00",
+          18
+        ]
+      ]
+    },
+    "46": {
+      "cols": [
+        "sampled_at",
+        "lag_seconds"
+      ],
+      "rows": [
+        [
+          "2026-05-20T03:31:00.000Z",
+          80
+        ],
+        [
+          "2026-05-20T03:32:00.000Z",
+          80
+        ],
+        [
+          "2026-05-20T03:33:00.000Z",
+          80
+        ]
+      ]
+    },
+    "47": {
+      "cols": [
+        "id",
+        "needs_contact"
+      ],
+      "rows": [
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ],
+        [
+          4,
+          true
+        ]
+      ]
+    },
+    "48": {
+      "cols": [
+        "component",
+        "event_time",
+        "detail"
+      ],
+      "rows": [
+        [
+          "worker",
+          "2026-05-20T01:02:00.000Z",
+          "SQLException 42501 permission denied for table reports"
+        ],
+        [
+          "dashboard",
+          "2026-05-20T01:04:00.000Z",
+          "HTTP 500 report unavailable"
+        ],
+        [
+          "worker",
+          "2026-05-20T01:05:00.000Z",
+          "3.2"
+        ],
+        [
+          "worker",
+          "2026-05-20T01:06:00.000Z",
+          "health OK"
+        ],
+        [
+          "dashboard",
+          "2026-05-20T03:30:00.000Z",
+          "7.1"
+        ]
+      ]
+    },
+    "49": {
+      "cols": [
+        "ok",
+        "latest"
+      ],
+      "rows": [
+        [
+          1,
+          "2026-05-20T04:00:00.000Z"
+        ]
+      ]
+    },
+    "50": {
+      "cols": [
+        "failures"
+      ],
+      "rows": [
+        [
+          11
+        ]
+      ]
+    },
+    "51": {
+      "cols": [
+        "id",
+        "job_id",
+        "status",
+        "finished_at"
+      ],
+      "rows": [
+        [
+          17,
+          3,
+          "completed",
+          null
+        ]
+      ]
+    },
+    "52": {
+      "cols": [
+        "application",
+        "version"
+      ],
+      "rows": [
+        [
+          "dashboard",
+          "7.1"
+        ],
+        [
+          "worker",
+          "3.2"
+        ]
+      ]
+    },
+    "53": {
+      "cols": [
+        "first_high",
+        "last_high",
+        "samples"
+      ],
+      "rows": [
+        [
+          "2026-05-20T03:31:00.000Z",
+          "2026-05-20T04:00:00.000Z",
+          30
+        ]
+      ]
+    },
+    "54": {
+      "cols": [
+        "requests",
+        "bad",
+        "success_pct"
+      ],
+      "rows": [
+        [
+          420,
+          78,
+          "81.43"
+        ]
+      ]
+    },
+    "55": {
+      "cols": [
+        "id",
+        "spent_today",
+        "reported"
+      ],
+      "rows": [
+        [
+          3,
+          "12.45",
+          null
+        ],
+        [
+          6,
+          "24.90",
+          "19.90"
+        ],
+        [
+          7,
+          "0.00",
+          null
+        ],
+        [
+          14,
+          "0.00",
+          null
+        ],
+        [
+          21,
+          "0.00",
+          null
+        ],
+        [
+          28,
+          "0.00",
+          null
+        ]
+      ]
+    },
+    "56": {
+      "cols": [
+        "first_pressure",
+        "peak",
+        "waits"
+      ],
+      "rows": [
+        [
+          "2026-05-20T03:31:00.000Z",
+          96,
+          8
+        ]
+      ]
+    },
+    "57": {
+      "cols": [
+        "peak_cpu",
+        "peak_waits",
+        "lag",
+        "sessions"
+      ],
+      "rows": [
+        [
+          92,
+          8,
+          80,
+          96
+        ]
+      ]
+    }
+  },
+  "targets": {
+    "1": {
+      "digests": [
+        "3aea45f4771bd1b4c7050720cd96adfe872bd17b485f25075c8e0e49a6394dc2"
+      ],
+      "prompt": "List active campaign IDs and names. Return id, name.",
+      "hint": "Check the operational state, not the budget.",
+      "clue": "WHERE status = …"
+    },
+    "2": {
+      "digests": [
+        "1214ee98a59c06c231f827facc54ef41c4676db6d92a1c4211a4324029d8ee56"
+      ],
+      "prompt": "Return the ID and amount of every failed transaction. Return id, amount.",
+      "hint": "A payment attempt has its own state.",
+      "clue": "WHERE status = …"
+    },
+    "3": {
+      "digests": [
+        "dd77faefc516bfff6611c7557956c78b2492be2cdc0eb5cbdfd7c421b6afa44d"
+      ],
+      "prompt": "Find advertiser IDs without an email address. Return id.",
+      "hint": "A missing value is unknown.",
+      "clue": "IS NULL"
+    },
+    "4": {
+      "digests": [
+        "6055cc9781b8054df946db5d9924b5ed98cfd3855e438a9a706b62ab23043f09"
+      ],
+      "prompt": "Show the latest ten ERROR entries by timestamp. Return id and logged_at, newest first. Return id, logged_at.",
+      "hint": "Filter severity before ranking.",
+      "clue": "ORDER BY logged_at DESC"
+    },
+    "5": {
+      "digests": [
+        "039c0e5673991144b0c9fe5435300bb67faed28dff0d6f774c9bd41f9355008e"
+      ],
+      "prompt": "Find campaign IDs whose spending exceeds their daily budget. Return id.",
+      "hint": "Compare two columns in each row.",
+      "clue": "WHERE spent_today > …"
+    },
+    "6": {
+      "digests": [
+        "d6e600f537450f2e70d73298d4b4df2fb78cbf01075eb2bbef014ac2915d84d0"
+      ],
+      "prompt": "Return transaction IDs for 19 May 2026 UTC. Return id.",
+      "hint": "Use a half-open day.",
+      "clue": "WHERE created_at >= … AND created_at < …"
+    },
+    "7": {
+      "digests": [
+        "55fdd256aa546d6db0aae334a9e0d53e56851ab2075b12ae12116feb9d369ecf",
+        "f0e98cc5a6f9eed320832fdc2995c34513c75e018c5469644da71c7042383ffc"
+      ],
+      "prompt": "Which conversion IDs lack an amount? Return id.",
+      "hint": "Count incomplete values, including unknown amounts.",
+      "clue": "IS NULL"
+    },
+    "8": {
+      "digests": [
+        "b3153f49915bd598dfcdb35c33b83eeec9193227af91c926a60f0e90479d0468"
+      ],
+      "prompt": "Return campaign IDs for advertisers 1 and 2 combined. Return id.",
+      "hint": "Either customer qualifies.",
+      "clue": "IN (…)"
+    },
+    "9": {
+      "digests": [
+        "c4fbb12a6e1f9befdeb6e4ba90c8ac8621a8a49de0f65c03a7b7c5a4a43ac0c2"
+      ],
+      "prompt": "Find user IDs created from 19 May 2026 onward. Return id.",
+      "hint": "Use the account creation time.",
+      "clue": "WHERE created_at >= …"
+    },
+    "10": {
+      "digests": [
+        "77933519cc8393cf8ed3343c4630a652e735a620988e263fcd107424c1d36ce9"
+      ],
+      "prompt": "Return run IDs whose status is not completed. Return id.",
+      "hint": "A failed run may have an end time.",
+      "clue": "WHERE status <> …"
+    },
+    "11": {
+      "digests": [
+        "750011981ac82d005b5ad0deee9ae1f5aaa7f9ed55fb861a3c176fb1859ea897"
+      ],
+      "prompt": "Count HTTP failures (400 or higher) per application. Omit groups without failures. Return application, failures.",
+      "hint": "Filter each request before counting.",
+      "clue": "GROUP BY application"
+    },
+    "12": {
+      "digests": [
+        "d210c1fab7b2f3e7bb367255c088f853d2e1bff9a27c6b776fe9cbab11066e66"
+      ],
+      "prompt": "Total today’s spend across all campaigns. Return total.",
+      "hint": "Use recorded spend, not the budget.",
+      "clue": "SUM(…)"
+    },
+    "13": {
+      "digests": [
+        "0438defa85d91907cf8d32574b95ef37e6fd70e9bd93cb88f9fafbf8d53e3dc5"
+      ],
+      "prompt": "Return the three highest spending campaigns by spent_today. Break ties by smaller ID. Return id, spent_today.",
+      "hint": "Rank spend in descending order.",
+      "clue": "ORDER BY … DESC, id"
+    },
+    "14": {
+      "digests": [
+        "e54f7c9010cb2caa1dffe06bd2bf3038e149d229437f4709a2895e8af2849790"
+      ],
+      "prompt": "Find advertiser IDs without campaigns. Return id.",
+      "hint": "Retain customers on the left.",
+      "clue": "LEFT JOIN … WHERE c.id IS NULL"
+    },
+    "15": {
+      "digests": [
+        "a579877721f094e7862bb64e14bd92557276dd42c73e3e7db628198be0dbd19b"
+      ],
+      "prompt": "Find campaign IDs without impressions, including campaigns without ads. Return id.",
+      "hint": "Follow ads to views. Exclude campaigns with any match.",
+      "clue": "NOT EXISTS (…)"
+    },
+    "16": {
+      "digests": [
+        "e0bd6e70a087b75780be60bc12416b521a1aa52ab8de9b437f781105fe5b2de9"
+      ],
+      "prompt": "Find duplicate transaction references and their occurrence counts. Return reference, copies.",
+      "hint": "A business reference can repeat despite unique IDs.",
+      "clue": "HAVING count(*) > 1"
+    },
+    "17": {
+      "digests": [
+        "620aefab8cf88a189d68584581606508293323522a8cccb522429d6e0f73661a"
+      ],
+      "prompt": "Count failed transactions per UTC hour. Return the hour start and count. Return hour_start, failures.",
+      "hint": "Keep the day in each time bucket.",
+      "clue": "date_trunc('hour',created_at)"
+    },
+    "18": {
+      "digests": [
+        "84d985d171b5419cbd8f098a379c6ba74a26da37bd9c515c92d000febbddfaef"
+      ],
+      "prompt": "Compare transaction counts by status. Use GROUP BY in this exercise. Return status, attempts.",
+      "hint": "Produce a row for each status.",
+      "clue": "GROUP BY status"
+    },
+    "19": {
+      "digests": [
+        "204912cda140597a947b170b08ffaa91304bd686ec3e05c520fcbfeca7daab31"
+      ],
+      "prompt": "Find campaign IDs missing the 20 May 2026 report. Return id.",
+      "hint": "Test the missing right key after matching the date.",
+      "clue": "LEFT JOIN reports … ON … AND …"
+    },
+    "20": {
+      "digests": [
+        "5f072e8e7a6143ed58ac38010bf06106b07d3453d12c6e902147a2f3dbf56d33"
+      ],
+      "prompt": "Return application names with over 10% HTTP failures (400 or higher). Return application.",
+      "hint": "Keep successful calls in the denominator.",
+      "clue": "HAVING AVG(CASE … END) > 0.10"
+    },
+    "21": {
+      "digests": [
+        "accddf17a5f49b9cb8d6d076c4f6fd30b7e919ab4eb73219c8e57c91031198f9"
+      ],
+      "prompt": "Return the last completed report end time for job 1. Return last_ok.",
+      "hint": "Only finished successes count.",
+      "clue": "MAX(finished_at)"
+    },
+    "22": {
+      "digests": [
+        "5e8c588c25fc52200e045ea838334072b22791111ab00ebd56bd59c4c6142761"
+      ],
+      "prompt": "List the IDs and daily spend of campaigns above 100. Return id, spent_today.",
+      "hint": "Use a strict lower bound.",
+      "clue": "WHERE spent_today > …"
+    },
+    "23": {
+      "digests": [
+        "1df49750c237b85cfbe70c2ec51b4301a87a688df54a258a788b3105287b7d6e"
+      ],
+      "prompt": "Compare each available report with the campaign snapshot. Return mismatched campaign IDs. Return id.",
+      "hint": "Match before comparing.",
+      "clue": "JOIN reports ON …"
+    },
+    "24": {
+      "digests": [
+        "b2158f8d97f1ab2a77e2c385cb6337d0acb6e832eb1187f1650a995dacbece98"
+      ],
+      "prompt": "Return the peak session count in database_metrics. Return peak.",
+      "hint": "Use the busiest sample.",
+      "clue": "MAX(…)"
+    },
+    "25": {
+      "digests": [
+        "b03f4f127ba2857e513b3701031fb33d1884bbda2b04fb7f5423dbe2528a536d"
+      ],
+      "prompt": "Find the highest replication lag in seconds. Return peak_lag.",
+      "hint": "Check the replica delay column.",
+      "clue": "MAX(…)"
+    },
+    "26": {
+      "digests": [
+        "2010d8b1346bba8a6bbd44c4b544234780e20358320b040d640677e5bf5c9536"
+      ],
+      "prompt": "Find the ten slowest API calls. Return id and latency_ms, highest first, then lowest ID. Return id, latency_ms.",
+      "hint": "Use a second sort key for ties.",
+      "clue": "ORDER BY latency_ms DESC,id"
+    },
+    "27": {
+      "digests": [
+        "62704d4aac1db16bbfe8468308b61262b770512c81cfa79601f275510b5a9204"
+      ],
+      "prompt": "For each failed transaction, return its ID and advertiser name. Keep one row per failed attempt. Return id, name.",
+      "hint": "Follow the campaign key to reach the owner.",
+      "clue": "JOIN campaigns … JOIN advertisers …"
+    },
+    "28": {
+      "digests": [
+        "1f4a2ad30b7b74bed7f48225983a13b05fe295055fe45cf341964492b7442a18"
+      ],
+      "prompt": "List the distinct advertiser IDs present in both campaigns and users. Exclude unknown IDs. Return advertiser_id.",
+      "hint": "Find the overlap between the two projections.",
+      "clue": "INTERSECT"
+    },
+    "29": {
+      "digests": [
+        "646df0ecb3f9e93740cd92b5abfdbe63683ec4e546288050276b35a49c78c70e"
+      ],
+      "prompt": "Return the advertiser ID and uppercase email for each known address. Remove surrounding spaces. Return id, contact.",
+      "hint": "Exclude missing addresses before normalizing.",
+      "clue": "upper(trim(…)) AS contact"
+    },
+    "30": {
+      "digests": [
+        "4734131b9656e35e67217e89f1c2ec15e7daee476a083ed93bedd1fd2169eef1"
+      ],
+      "prompt": "Build the read query for a reporting view. Return job names and failed run counts. Exclude jobs with no failures. Return name, failures.",
+      "hint": "Count attempts for the same job.",
+      "clue": "JOIN job_runs … GROUP BY …"
+    },
+    "31": {
+      "digests": [
+        "fe02f28470cdba4f50e8cea0318f4e6ea21d8c55cdbd7e8006e9659caee9c622"
+      ],
+      "prompt": "Return the first sample time when session use reaches at least 90 percent of the configured ceiling. Return first_alert.",
+      "hint": "Compare the sample against its ceiling before selecting the first time.",
+      "clue": "MIN(sampled_at) … WHERE …"
+    },
+    "32": {
+      "digests": [
+        "a72459f39a49c1e6c6d5b5cb032a70b1b998a31c2dcb12e8de9fb7337db1a18c"
+      ],
+      "prompt": "Return every campaign ID and the sum of its successful payment amounts. Use zero when no payment succeeded. Return id, settled.",
+      "hint": "Aggregate payments before matching the complete campaign list.",
+      "clue": "WITH paid AS (…) SELECT … LEFT JOIN …"
+    },
+    "33": {
+      "digests": [
+        "0f6543fe035b77f527aaf92248b3c1c3bd7c3157342f2e4fd11a916f7005ea8a"
+      ],
+      "prompt": "Return each campaign ID and its running spend total within the same advertiser. Accumulate spent_today by increasing campaign ID. Return id, running.",
+      "hint": "Restart the running sum at each customer boundary.",
+      "clue": "sum(…) OVER (PARTITION BY … ORDER BY …)"
+    },
+    "34": {
+      "digests": [
+        "3aca37c42b7983949fb5ade7ad8bfe72378354ea792cfcd667efe10cad21e7af"
+      ],
+      "prompt": "For campaign 31, return transaction IDs and timestamps on 20 May 2026 UTC. Sort by timestamp and then ID, earliest first. Return id, created_at.",
+      "hint": "Use an equality condition and an index-friendly time range.",
+      "clue": "WHERE campaign_id=… AND created_at>=… AND created_at<…"
+    },
+    "35": {
+      "digests": [
+        "cea5e30bd2b6be6ba22b518d90c50df2c3d9a9091e8695452f63add50dedd719"
+      ],
+      "prompt": "Return each recorded transaction status and its exact row count. Do not estimate from table statistics. Return status, actual.",
+      "hint": "Measure the size of each status group.",
+      "clue": "COUNT(*) AS actual"
+    },
+    "36": {
+      "digests": [
+        "a9d65da2cfa0e66aa1f2e3e49d366ab5d926f4e6318646a53c028775af9aced3"
+      ],
+      "prompt": "List the service name and version of every deployment after the final successful end time of reporting job 1. Return application, version.",
+      "hint": "Use the last known good boundary. Do not assume a specific time.",
+      "clue": "WHERE deployed_at > (SELECT MAX(…) …)"
+    },
+    "37": {
+      "digests": [
+        "1bab4fc2e8f0d0e409af97584b89458c68474893fe6c244d4f5603563bacff64"
+      ],
+      "prompt": "List IDs of completed job runs that lack a finish timestamp. Exclude jobs still running. Return id.",
+      "hint": "Check the relationship between two fields.",
+      "clue": "WHERE … AND finished_at IS NULL"
+    },
+    "38": {
+      "digests": [
+        "d5e39cb51c4746985d770477de61c4ebd928c0eaab823aa12bc8fb9f826c9a1a"
+      ],
+      "prompt": "Calculate the percentage of API requests with HTTP status below 400 for each application. Round to two decimal places. Return application, success_pct.",
+      "hint": "Retain every request in the denominator. Avoid integer division.",
+      "clue": "ROUND(100.0 * SUM(CASE … END) / COUNT(*), 2)"
+    }
+  }
+}

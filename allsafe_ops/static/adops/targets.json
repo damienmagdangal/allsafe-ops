@@ -102,5 +102,53 @@
   {
     "cols": "id, latency_ms",
     "count": 10
+  },
+  {
+    "cols": "id, name",
+    "count": 37
+  },
+  {
+    "cols": "advertiser_id",
+    "count": 16
+  },
+  {
+    "cols": "id, contact",
+    "count": 14
+  },
+  {
+    "cols": "name, failures",
+    "count": 1
+  },
+  {
+    "cols": "first_alert",
+    "count": 1
+  },
+  {
+    "cols": "id, settled",
+    "count": 32
+  },
+  {
+    "cols": "id, running",
+    "count": 32
+  },
+  {
+    "cols": "id, created_at",
+    "count": 1
+  },
+  {
+    "cols": "status, actual",
+    "count": 2
+  },
+  {
+    "cols": "application, version",
+    "count": 2
+  },
+  {
+    "cols": "id",
+    "count": 1
+  },
+  {
+    "cols": "application, success_pct",
+    "count": 3
   }
 ]

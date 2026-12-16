@@ -1,0 +1,75 @@
+19/transactions/join/queries-table-expressions/1 Multiple Table JOINs
+Finance needs each attempt tied to the correct customer. Check the full ownership chain.
+A join path follows foreign keys. Each payment references a campaign. Each campaign references one advertiser. Joining two child collections on the same parent can multiply money. Keep one row per payment before summing.
+SELECT t.id AS attempt,c.name AS campaign,a.name AS customer FROM transactions t JOIN campaigns c ON c.id=t.campaign_id JOIN advertisers a ON a.id=c.advertiser_id WHERE t.id<=3 ORDER BY t.id
+The first ON resolves the campaign. The second resolves the owner. Each step finds at most one parent.
+Trace transaction 2 to its owner.|Add t.amount to the projection.|Confirm three attempts remain and Brand 2 owns Launch 2.
+Adding raw impressions would repeat payments for every matching view.
+Find total successful payment value per advertiser.~Start with the two joins in the example.~Filter t.status before grouping by a.id and summing t.amount.
+Which table connects payments to customers?~campaigns~Each transaction names its campaign.~Follow campaign_id.
+Which field identifies a single attempt?~t.id|transactions.id~It remains unique through both parent joins.~Use the transaction alias.
+Which addition risks inflated totals?~Raw impressions::One unique owner|The campaign name~Multiple views per ad can repeat one payment.~Compare grains.
+@27
+
+20/advertisers/query/functions-subquery/13 Subqueries and Correlated Subqueries
+Account support suspects that a customer has no recorded invoices. Check existence without multiplying customers.
+A scalar subquery supplies one column and at most one row. EXISTS tests for any match. A correlated subquery refers to an outer row. NOT EXISTS tests absence. A NULL in a NOT IN list can turn a comparison into unknown.
+SELECT a.id,EXISTS (SELECT 1 FROM invoices i WHERE i.advertiser_id=a.id) AS billed FROM advertisers a WHERE a.id>=16 ORDER BY a.id
+The inner comparison changes for each outer advertiser. SELECT 1 supplies a constant because only existence matters.
+Check invoice coverage for the last three customers.|Replace invoices with campaigns and rename billed to launched.|Verify only owner 16 has a campaign in this subset.
+An omitted correlation condition returns the same global existence test for every owner.
+Find invoices larger than the average invoice.~Use a scalar subquery for the average.~Compare total with (SELECT avg(total) FROM invoices).
+Which reference connects the subquery to the current outer row?~a.id~The outer alias supplies the customer key.~Look inside the WHERE condition.
+What does EXISTS return when no matching row exists?~false~Existence is a Boolean test.~Check the last two owners after the change.
+@14
+
+21/job_runs/query/queries-with/6 Common Table Expressions
+The morning shift needs one report showing the latest successful refresh per job.
+WITH names a query result for use within one statement. A common table expression can group events before a join. PostgreSQL may inline a simple CTE. Its name does not create a durable table.
+WITH good AS (SELECT job_id,max(finished_at) AS latest FROM job_runs WHERE status='completed' GROUP BY job_id) SELECT j.name,g.latest FROM scheduled_jobs j LEFT JOIN good g ON g.job_id=j.id ORDER BY j.id
+The CTE summarizes completed runs first. The outer join retains schedules with no valid completion timestamp.
+Identify the last known refresh for job 1.|Check SELECT * FROM job_runs WHERE status='completed' AND finished_at IS NULL.|Find the inconsistent completion event for job 3. Distinguish it from a missing run.
+A completed status with no timestamp cannot prove freshness.
+Report the latest failed run per job.~Change the inner filter to failed.~Use max(started_at) and keep the outer join.
+How long is good available?~One statement::Until reboot|Until the user signs out~The CTE name belongs to its statement.~Look at WITH.
+Which job has a completed event without an end time?~3~Run 17 lacks its finish event.~Check the ingestion schedule.
+@21
+
+22/campaigns/query/queries-union/12 UNION, UNION ALL, INTERSECT and Set Operations
+Reconcile the list of campaign owners with the complete customer register.
+Set operators combine compatible projections by column position. UNION removes duplicate rows. UNION ALL retains them. INTERSECT keeps common rows. EXCEPT keeps only left-side differences. Older Oracle deployments use MINUS for this difference.
+SELECT id FROM advertisers EXCEPT SELECT advertiser_id FROM campaigns ORDER BY id
+The left side lists customers. The right side lists owners. The difference identifies customers with no campaigns.
+Calculate the missing owner set.|Replace EXCEPT with INTERSECT and count the rows.|Verify 16 common IDs and two missing owners.
+Reversing the inputs tests for invalid owners instead of customers without campaigns.
+Compare the counts from UNION and UNION ALL for the same two inputs.~One query retains all 50 input rows.~Wrap each set operation as a subquery and count it.
+Which operation preserves all repeated inputs?~union all~It concatenates both sources without deduplication.~Choose the ALL variant.
+Which IDs appear in the worked difference?~17|18::1|16~Both customers lack campaigns.~Use the left-only set.
+Which operator returns common rows?~intersect~Both inputs must contain the value.~Think of overlap.
+@28
+
+23/advertisers/query/functions-string/13 String Functions and Data Cleaning
+An import shows duplicate customer names with inconsistent spacing and case.
+TRIM removes outer spaces. LOWER maps case according to locale. NULLIF converts an agreed sentinel to NULL. PostgreSQL uses || for concatenation. MySQL normally uses CONCAT. Normalized strings help comparison. They do not replace stable IDs.
+SELECT id,lower(trim('  ' || name || '  ')) AS normalized,nullif(trim(email),'') AS contact FROM advertisers WHERE id<=4 ORDER BY id
+The added spaces simulate an untidy import. NULLIF converts an empty trimmed address to NULL. Original values remain intact.
+Normalize the first four names.|Compare the normalized names with the original name column.|Check that Brand 1 becomes brand 1 and customer 4 still has no email.
+Normalizing case can merge distinct identifiers. Review collisions before proposing any change.
+List customers whose trimmed email remains unknown.~Use NULLIF before checking for missing data.~Filter nullif(trim(email),'') IS NULL.
+Which function removes outer spaces?~trim~It preserves internal spaces.~Inspect the inner function.
+Which operator joins strings in PostgreSQL?~Double pipe::Plus|Ampersand~Two vertical bars concatenate text.~Inspect the added spaces.
+Should normalized names replace primary keys?~No::Yes~Different customers can share a normalized name.~Compare identity with display text.
+@29
+
+24/transactions/query/queries-table-expressions/1 Duplicate Detection and Data Reconciliation
+Payment reconciliation flagged TX-23. Distinguish repeated attempts from repeated settlement.
+Choose a business key and define success before counting duplicates. COUNT counts attempts. Conditional SUM measures settled value. Compare the count of successes with the total count. A retry can follow a failed attempt without creating a second charge.
+SELECT reference,count(*) AS attempts,sum(CASE WHEN status='success' THEN 1 ELSE 0 END) AS paid FROM transactions WHERE reference='TX-23' GROUP BY reference
+The two rows have separate IDs. The success flag contributes once. The failed attempt contributes zero.
+Identify the retry group.|Filter for groups with two or more successes by moving the SUM expression into HAVING and removing WHERE.|Verify zero duplicate success groups in this seed.
+Deleting retries destroys the incident trail. Escalate mismatches with both IDs.
+Compare invoice and successful payment totals by owner without repeating invoice amounts.~Aggregate each child collection first.~Build one CTE for settled campaign payments and another for invoices. Join by advertiser_id.
+How many successful TX-23 attempts appear?~1~Only one row has success status.~Read paid.
+Which field should remain unique for each attempt?~id~The reference may repeat during a retry.~Use the primary key.
+@16
+@18

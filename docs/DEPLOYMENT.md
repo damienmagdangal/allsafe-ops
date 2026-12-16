@@ -3,7 +3,7 @@ Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a 
 
 ## Learning pathways without a provider
 
-Both pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study both pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
+All three pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all three pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
 
 On a fresh installation, use Python 3.12 from the repository root.
 
@@ -16,20 +16,42 @@ python -m allsafe_ops add-user analyst01 --role Learner
 python -m allsafe_ops serve
 ```
 
-Open http://127.0.0.1:8000/#linux/1 for Linux or http://127.0.0.1:8000/#network/1 for networking. Sign in with your learner account. For another port, use the port from your service configuration.
+Open http://127.0.0.1:8000/#linux/1 for Linux, http://127.0.0.1:8000/#network/1 for networking or http://127.0.0.1:8000/#sql/1 for SQL. Sign in with your learner account. For another port, use the port from your service configuration.
 
-Deploy the complete `allsafe_ops` directory. Include the nine private `.lesson` files in `allsafe_ops/linux`, all migrations and the static modules. Serve only the existing static directory as browser assets. Never publish the private curriculum files. Refresh open browser tabs after upgrade.
+Deploy the complete `allsafe_ops` directory. Include both private curriculum directories in `allsafe_ops/linux` and `allsafe_ops/sql`, all migrations and the static modules. Serve only the existing static directory as browser assets. Never publish the private curriculum files. Refresh open browser tabs after upgrade.
 
 The web service needs write access to its SQLite data directory. Cron previews use Python zoneinfo. Install the operating system time zone database or the Python tzdata package when IANA zones are unavailable. The existing backup must include the upgraded database. It now contains simulated terminal history and KMS drafts.
+
+### Browser PostgreSQL
+
+Use a browser with WebAssembly and module workers. Keep the files under `static/vendor` and `static/adops` together. The initial worker downloads about 16 MiB of data and WebAssembly. The mobile seed reduces record counts after startup. Serve `.wasm` as `application/wasm`. Preserve the application Content Security Policy when using a reverse proxy. Keep `sql/examples.json` and the lesson files outside the public assets.
+
+No PostgreSQL service, external API, paid subscription or n8n setup is needed. For a separate lab, select **Download PostgreSQL lab** and follow the included README. Use only the dedicated training database and account. Keep that instance separate from Allsafe Ops.
+
+#### Rebuild SQL assets after source changes
+
+Use Node.js 24, npm, Python 3.12 and the installed application requirements. Run these commands at the repository root. The first build command also updates the shared vendor bundles.
+
+```bash
+npm ci
+npm run assets
+node scripts/adops.mjs
+node scripts/sql_examples.mjs
+PYTHONPATH=. .venv/bin/python scripts/sql_inventory.py
+node --test tests/*tools.mjs
+bash scripts/test_adops_lab.sh
+```
+
+The last command requires Docker and the PostgreSQL 17 image. It creates a temporary container with no external network access. Review generated changes before deployment. Keep the seed SQL, generated outputs, validated result digests and archive in the same release.
 
 ### Upgrade an existing installation
 
 1. Finish or pause active Linux sessions. Stop the worker and web service. Follow [Backup and recovery](BACKUP_RECOVERY.md).
 2. Keep the existing data directory and ALLSAFE_OPS_DATA setting. Back up the database with the previous release before switching versions.
 3. Deploy the updated application files together. Start the new web service against the same database. Do not initialize another account.
-4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. The new code accepts schema versions 0 through 5.
-5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Restart the updated worker for Linux guest labs.
-6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. The previous version cannot open schema 5.
+4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. Migration 006 adds private SQL practice records. Startup accepts schema versions 0 through 6.
+5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Restart the updated worker for Linux guest labs.
+6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. The previous version cannot open schema 6.
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.
 

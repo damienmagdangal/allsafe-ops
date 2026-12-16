@@ -7,7 +7,12 @@ export function question(q, n, e) {
   const value = q.result?.answer,
     type = q.kind;
   let controls;
-  if (["choice", "multi"].includes(type)) {
+  if (type === "sql") {
+    controls =
+      '<label>PostgreSQL query<textarea name="answer" required rows="4" maxlength="5000" spellcheck="false">' +
+      e(value) +
+      "</textarea></label>";
+  } else if (["choice", "multi"].includes(type)) {
     controls = q.choices
       .map(
         (c) => `<label class="answer-option">
@@ -146,8 +151,8 @@ export function bindLesson(ui, t, d, map, direct = false) {
     base = track + "/" + t.id;
   const $ = (s) => app.querySelector(s);
   function score(state) {
-    if (track === "linux") {
-      $("#linux-status").textContent = state.passed
+    if (track !== "network") {
+      $("#" + track + "-status").textContent = state.passed
         ? "Completed"
         : state.attempted === state.total
           ? "Needs Review"
@@ -155,7 +160,7 @@ export function bindLesson(ui, t, d, map, direct = false) {
             ? "Assessment Pending"
             : "In Progress";
       $('progress[aria-label="Pathway progress"]').value =
-        ui.model.linux.filter((x) => x.id !== t.id && x.passed).length +
+        ui.model[track].filter((x) => x.id !== t.id && x.passed).length +
         Number(state.passed);
       $("#review").innerHTML =
         (state.passed
@@ -228,8 +233,8 @@ export function bindLesson(ui, t, d, map, direct = false) {
     try {
       await api(base + "/ready", "POST");
       button.hidden = true;
-      if (track === "linux")
-        $("#linux-status").textContent = "Assessment Pending";
+      if (track !== "network")
+        $("#" + track + "-status").textContent = "Assessment Pending";
       $(".quiz input,.quiz select")?.focus();
     } catch (err) {
       notice(err.message);
@@ -273,6 +278,8 @@ export function bindLesson(ui, t, d, map, direct = false) {
         };
     }
     show(q.result);
+    if (q.kind === "sql" && q.result)
+      ui.displaySQL(response, {}, q, q.result.correct);
     form.oninput = () => {
       response.textContent = "";
     };
@@ -288,14 +295,24 @@ export function bindLesson(ui, t, d, map, direct = false) {
       }
       fieldset.disabled = true;
       try {
-        const elapsed = track === "linux" ? tick(true) : 0;
+        let evidence = {};
+        if (q.kind === "sql") {
+          response.textContent =
+            "Checking the result on two practice datasets…";
+          evidence = await ui.checkSQL(q, answer);
+          if (!ui.active()) return;
+        }
+        const elapsed = track !== "network" ? tick(true) : 0;
         const r = await api(base + "/answers/" + n, "POST", {
           answer,
+          proof: evidence.proof || "",
           direct,
           elapsed,
         });
         if (!ui.active()) return;
         show(r.result);
+        if (q.kind === "sql")
+          ui.displaySQL(response, evidence, q, r.result.correct);
         if (r.attempted >= d.attempted && r.score >= d.score) {
           score(r);
           Object.assign(d, { score: r.score, attempted: r.attempted });

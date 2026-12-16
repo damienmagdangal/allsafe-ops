@@ -1,19 +1,43 @@
 import { meter, report } from "./network-records.js";
 export function related(ui, d) {
-  const linux = d.track === "linux",
-    target = linux ? "network" : "linux",
-    map = ui.model.related;
-  const ids = linux
-    ? map[d.id] || []
-    : Object.keys(map)
-        .filter((n) => map[n].includes(d.id))
-        .map(Number);
-  return ids.length
+  const source = d.track || "network",
+    refs = [];
+  const pairs = (a, b, map) => {
+    if (source === a) for (const n of map[d.id] || []) refs.push([b, n]);
+    if (source === b)
+      for (const [n, list] of Object.entries(map))
+        if (list.includes(d.id)) refs.push([a, +n]);
+  };
+  pairs("linux", "network", ui.model.related);
+  for (const [i, target] of ["linux", "network"].entries()) {
+    pairs(
+      "sql",
+      target,
+      Object.fromEntries(
+        Object.entries(ui.model.sqlRelated).map(([n, v]) => [n, v[i]]),
+      ),
+    );
+  }
+  return refs.length
     ? "<h3>Related Topics</h3>" +
-        ids
-          .map((id) => {
+        refs
+          .map(([target, id]) => {
             const t = ui.model[target].find((x) => x.id === id);
-            return `<details data-reference="${target}/${id}"><summary>${linux ? "Network" : "Linux"} · ${ui.esc(t.title)}</summary><div></div>${t.unlocked ? ui.link(target + "/" + id, "Open lesson") : "<p>Reference only · Assessment locked</p>"}</details>`;
+            return (
+              '<details data-reference="' +
+              target +
+              "/" +
+              id +
+              '"><summary>' +
+              { linux: "Linux", network: "Network", sql: "SQL" }[target] +
+              " · " +
+              ui.esc(t.title) +
+              "</summary><div></div>" +
+              (t.unlocked
+                ? ui.link(target + "/" + id, "Open lesson")
+                : "<p>Reference only · Assessment locked</p>") +
+              "</details>"
+            );
           })
           .join("")
     : "";
@@ -31,11 +55,13 @@ export function bindReferences(ui) {
             "<p>" +
             e(r.theory) +
             "</p><p>" +
-            r.edges
-              .map(([a, b, name]) =>
-                e(node(a) + " → " + node(b) + " · " + name),
-              )
-              .join("<br>") +
+            (r.edges
+              ? r.edges
+                  .map(([a, b, name]) =>
+                    e(node(a) + " → " + node(b) + " · " + name),
+                  )
+                  .join("<br>")
+              : e(r.command)) +
             '</p><a target="_blank" rel="noopener" href="' +
             e(r.reference) +
             '">Official reference</a>';

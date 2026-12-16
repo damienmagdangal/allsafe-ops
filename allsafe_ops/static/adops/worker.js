@@ -22,6 +22,7 @@ onmessage = async ({ data }) => {
     postMessage({
       ms: Math.round(performance.now() - start),
       problem: answer.problem,
+      proof: answer.proof,
       rows,
       fields,
       affectedRows,

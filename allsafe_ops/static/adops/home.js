@@ -11,14 +11,18 @@ import {
 import { accept } from "./bank.js";
 import { diagnostics, cases } from "./diagnostics.js";
 import { timer, mock, readiness } from "./interview.js";
+import { roadmap, stats, lesson } from "./course.js";
+import { tickets, library, reference } from "./support.js";
 const pages = {
   overview: "Overview",
+  path: "Learning Path",
   prep: "Interview Preparation",
   play: "SQL Playground",
   explorer: "Database Explorer",
   challenges: "Query Challenges",
   diagnostics: "Database Diagnostics",
   tickets: "Troubleshooting Tickets",
+  stages: "Practical Challenges",
   mock: "Mock Interview",
   reference: "SQL Reference",
   knowledge: "Knowledge Base",
@@ -238,6 +242,8 @@ export async function sqlPage(ui, page = "overview", mode) {
       return write;
     },
   };
+  const t = c.model.sql.find((x) => String(x.id) === page);
+  if (t) page = "path";
   if (!Object.hasOwn(pages, page)) page = "overview";
   let nav = `<nav aria-label="SQL learning" class="dbnav">${Object.entries(
     pages,
@@ -255,9 +261,13 @@ export async function sqlPage(ui, page = "overview", mode) {
       "</details>";
   app.innerHTML =
     heading(
-      page === "overview" ? "SQL and Database Support" : pages[page],
+      t?.unlocked
+        ? t.title
+        : page === "overview"
+          ? "SQL and Database Support"
+          : pages[page],
       "Allsafe AdOps · Application support",
-      link("sql/prep", "CSlash Interview Preparation", "btn primary"),
+      link("sql/path", "Learning Path", "btn primary"),
     ) +
     '<div class="db stack">' +
     nav +
@@ -270,6 +280,12 @@ export async function sqlPage(ui, page = "overview", mode) {
   if (page === "overview")
     root.innerHTML = `<div class="card hero"><span class="eyebrow">Accelerated pathway · 6 hours</span><h2>${title}</h2><p>Practice SQL, investigate a stale advertising dashboard and rehearse your handover.</p>${progress(c)}</div>
  <div class="subgrid">${panel("Query the platform", "<p>Work with 17 related tables and two validation datasets.</p>" + link("sql/challenges", "Start a query challenge", "btn"))}${panel("Investigate an incident", "<p>Compare signals from Ubuntu, PostgreSQL, MySQL and Oracle.</p>" + link("sql/diagnostics", "Open diagnostics", "btn"))}</div>`;
+  if (page === "overview")
+    root.insertAdjacentHTML("afterbegin", roadmap(c, "overview"));
+  if (page === "path" || page === "stages") {
+    if (t?.unlocked) await lesson(root, c, t, mode === "assessment", join);
+    else root.innerHTML = roadmap(c, page === "stages", t);
+  }
   if (page === "prep") {
     if (+mode >= 1 && +mode <= 7 && Number.isInteger(+mode))
       session(root, c, +mode);
@@ -285,34 +301,17 @@ export async function sqlPage(ui, page = "overview", mode) {
       }),
     );
   if (page === "explorer") tool("Relationships · Allsafe AdOps", explorer);
-  if (page === "diagnostics" || page === "tickets")
-    tool("Evidence console", diagnostics);
+  if (page === "diagnostics")
+    tool("Evidence console", (r) =>
+      diagnostics(r, c, cases[+mode] ? +mode : 0),
+    );
+  if (page === "tickets") tickets(root, c, mode);
   if (page === "mock") tool("Mock technical interview", mock);
   if (page === "stats")
-    root.innerHTML = panel("Interview readiness", progress(c) + readiness(c));
-  if (page === "knowledge")
-    root.innerHTML = panel(
-      "Study notes",
-      link("knowledge", "Open Allsafe Knowledge Base", "btn"),
-    );
-  if (page === "reference")
-    root.innerHTML = panel(
-      "SQL reference",
-      lessons
-        .slice(0, 5)
-        .map(
-          (v, i) =>
-            "<details><summary>" +
-            sessions[i] +
-            "</summary>" +
-            v
-              .split("\n")
-              .map((p) => "<p>" + e(p) + "</p>")
-              .join("") +
-            "</details>",
-        )
-        .join("") + download,
-    );
+    root.innerHTML =
+      stats(c) + panel("Interview readiness", progress(c) + readiness(c));
+  if (page === "knowledge") library(root, c);
+  if (page === "reference") reference(root, c, join);
   return async () => {
     c.stop?.();
     c.clean.forEach((fn) => fn());

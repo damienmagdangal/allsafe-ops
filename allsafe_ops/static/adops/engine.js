@@ -74,7 +74,19 @@ export async function execute(db, source, schema = "practice", write = false) {
     )
   )
     throw Error("This function is outside the training sandbox.");
-  if (edit) return db.query(sql, [], { rowMode: "array" });
+  if (edit) {
+    await db.exec("BEGIN");
+    try {
+      const result = await db.query(sql, [], { rowMode: "array" });
+      if (result.rows.length > 600 || result.affectedRows > 600)
+        throw Error("Limit edits to 600 rows. No changes saved.");
+      await db.exec("COMMIT");
+      return result;
+    } catch (error) {
+      await db.exec("ROLLBACK");
+      throw error;
+    }
+  }
   await db.exec("BEGIN READ ONLY; SET LOCAL search_path=" + schema);
   try {
     const res = await db.query(
@@ -91,10 +103,16 @@ export async function execute(db, source, schema = "practice", write = false) {
 }
 export async function check(db, sql, task, parse) {
   let result;
+  const evidence = [];
   for (const schema of ["baseline", "alternate"]) {
     const actual = await execute(db, sql, schema),
       expected = await execute(db, task.sql, schema);
     result ??= actual;
+    const rows = keys(actual);
+    evidence.push([
+      actual.fields.map((f) => f.name),
+      task.ordered ? rows : rows.sort(),
+    ]);
     const problem = difference(actual, expected, task.ordered);
     if (problem)
       return {
@@ -104,5 +122,5 @@ export async function check(db, sql, task, parse) {
   }
   if (task.requirement && !parse(sql)[0]?.[task.requirement])
     return { result, problem: "Use GROUP BY in the outer SELECT." };
-  return { result, problem: "" };
+  return { result, proof: JSON.stringify(evidence), problem: "" };
 }

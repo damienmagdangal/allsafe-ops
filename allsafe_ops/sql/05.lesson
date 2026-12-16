@@ -1,0 +1,72 @@
+25/support_tickets/query/dml/17 INSERT, UPDATE and DELETE in Disposable Labs
+QA needs a disposable support ticket to test closure. Keep real customer records unchanged.
+INSERT creates rows. UPDATE changes matching rows. DELETE removes matching rows. A missing WHERE affects all eligible rows. PostgreSQL RETURNING shows affected keys. MySQL syntax and support for returning changed rows differ. This practice role can edit only its synthetic schema.
+SELECT id,ticket,status FROM support_tickets ORDER BY id
+Run a read first. Use explicit column names or match every column in table order. The sample has one original ticket.
+Verify ID 99 is absent. Enable disposable edits in Free Practice.|Run INSERT INTO support_tickets(id,ticket,status,opened_at) VALUES (99,'QA-99','open','2026-05-20') RETURNING id.|Run UPDATE support_tickets SET status='closed' WHERE id=99 RETURNING status.|Run DELETE FROM support_tickets WHERE id=99 RETURNING id. Repeat the SELECT. Confirm only the original remains.
+This sequence changes practice data. Never run it against a live customer database. Reset discards all saved lab edits.
+Rehearse an update that deliberately matches zero rows.~Choose an absent primary key after cleanup.~Use WHERE id=99 and check the affected count.
+Which clause limits an UPDATE to the intended row?~where~The predicate selects the target set.~Use the unique ID.
+What does RETURNING id report for the successful test deletion?~99~Only the synthetic ticket matches.~Inspect the predicate.
+What should L1 do with a live deletion request?~Request change approval::Run the demo|Disable constraints~Customer data changes require authorization.~Check the environment.
+
+26/transactions/locks/tutorial-transactions/1 Transactions, COMMIT, ROLLBACK and ACID
+A payment handler stopped between two writes. Decide which changes another session can see.
+Atomicity keeps related changes together. Consistency protects rules. Isolation controls visibility. Durability preserves commits under the configured guarantees. BEGIN starts a PostgreSQL transaction. COMMIT publishes its changes. ROLLBACK cancels uncommitted work. MySQL often enables autocommit. Oracle starts transactions implicitly with DML.
+SELECT reference,status,amount FROM transactions WHERE reference='TX-23' ORDER BY id
+The query shows committed attempts. Use the two-session simulator for BEGIN and ROLLBACK. The query editor runs separate statements.
+Start A and B. Update row 1 in A.|Read row 1 in B before A commits.|Roll back A. Confirm B still sees the original value. Repeat with COMMIT under Read Committed and verify the new value.
+ROLLBACK cannot undo an earlier commit. Escalate uncertain payment outcomes before retrying.
+Test whether a rollback releases a waiting update.~Have both sessions update the same row.~Roll back the owner and retry the waiting update.
+Which property makes a transaction all or nothing?~atomicity~All operations commit or none do.~Consider partial writes.
+Which command saves a successful PostgreSQL transaction?~commit~It publishes the transaction changes.~Contrast it with cancellation.
+Can a rollback reverse a previous commit?~No::Yes~A committed change needs a separate approved correction.~Identify the boundary.
+
+27/reports/monitor/user-manag/5 Database Users, Roles and Permissions
+A reporting role connects but cannot write a snapshot. Separate authentication from authorization.
+A login establishes identity. Grants authorize operations on specific objects. PostgreSQL roles can hold privileges or memberships. Access can require CONNECT on a database, USAGE on a schema and SELECT or INSERT on a table. MySQL accounts include a host. Oracle distinguishes system and object privileges.
+SELECT current_user AS role,has_table_privilege('baseline.reports','SELECT') AS can_read,has_table_privilege('baseline.reports','INSERT') AS can_write
+has_table_privilege tests the effective grant. The validation schema allows the trainee to read only. The recorded reporter is a separate identity.
+Check the trainee’s baseline permissions.|Read the worker SQLSTATE in the PostgreSQL terminal.|Compare the successful SELECT with the denied insert. Request a review of the minimum reporter grant.
+Do not grant a broad administrator role to fix one failed operation.
+Test read access on baseline.transactions without selecting customer data.~Use has_table_privilege.~Replace the relation argument and retain SELECT.
+Which SQLSTATE identifies insufficient privilege in the worker log?~42501~The connection succeeded before authorization failed.~Inspect the PostgreSQL terminal.
+Which baseline permission does trainee have?~SELECT::INSERT|DELETE~The validation tables are read-only to the practice account.~Check can_read.
+Who should review a live grant change?~Authorized DBA::Any dashboard user|Customer~Access changes require controlled approval.~Use least privilege.
+
+28/transactions/plan/indexes-intro/8 Indexes and Query Performance
+A campaign lookup now misses its latency target. Determine whether an index fits the filter.
+A B-tree index stores ordered keys and row locations. Equality and range predicates can narrow the search. Sequential scans can cost less on small tables. An index uses space and adds write work. Planner estimates depend on table statistics.
+SELECT id,amount FROM transactions WHERE campaign_id=2 AND created_at>='2026-05-19' ORDER BY created_at
+The seed index tx_campaign_time starts with campaign_id and then created_at. The filter supplies equality before a range. A matching index does not guarantee an index scan.
+Identify the equality and range columns.|Compare scan choices in the performance simulator.|Use EXPLAIN before this SELECT in the downloaded lab. Record scan type and estimated rows without changing indexes.
+Do not create production indexes from one slow sample. Compare representative plans and ask the DBA.
+Predict whether the same index suits a search by time alone.~Check the leading key.~Compare rows examined when campaign_id is omitted.
+Which column leads tx_campaign_time?~campaign_id~The index first groups entries by campaign.~Read the index description.
+Which operation estimates a PostgreSQL plan without executing the SELECT?~explain~Without ANALYZE it requests estimates only.~Avoid the runtime option.
+What cost accompanies an extra index?~Write maintenance::Guaranteed table corruption|Loss of all reads~Changes may need another index update.~Consider INSERT.
+
+29/job_runs/query/sql-createview/6 Views, Stored Procedures, Functions and Triggers
+The reporting view omits a failed refresh. Identify whether logic runs at read time or write time.
+A regular view stores a query definition. A function returns a value or set. CALL invokes a procedure. A trigger runs automatically on a defined event. A trigger failure can abort the original write. Review definitions and dependencies with the DBA.
+WITH latest AS (SELECT job_id,max(started_at) AS last_start FROM job_runs GROUP BY job_id) SELECT * FROM latest ORDER BY job_id
+The CTE previews view logic. In the disposable local lab run CREATE VIEW latest_runs AS SELECT job_id,max(started_at) AS last_start FROM job_runs GROUP BY job_id. Use SELECT * FROM latest_runs to verify.
+Preview the grouped definition.|Compare job 1’s last start with its last success.|In the local lab remove only your test view with DROP VIEW latest_runs. Confirm job_runs remains readable.
+A recent start does not establish successful completion. Review trigger behavior before replaying writes.
+Design a read-only summary of failed runs by job.~Filter the source before grouping.~Use count(*) with WHERE status='failed' GROUP BY job_id.
+What runs automatically after a configured insert event?~trigger~An event activates trigger logic.~Look for an automatic database action.
+Which keyword invokes a PostgreSQL procedure?~call~CALL invokes a procedure explicitly.~A query usually calls a function.
+Does a regular view store a separate snapshot of its result?~No::Yes~It evaluates the stored definition when queried.~Distinguish regular and materialized views.
+@30
+
+30/invoices/app/backup-dump/15 Database Backups and Restore Fundamentals
+Support must verify a billing backup before maintenance. Use only the isolated training database.
+A logical dump saves definitions and rows. A physical backup copies database storage with consistency controls. Restore to an isolated target. Compare counts, key totals and an application read. Protect dumps as sensitive data. Production recovery belongs to the DBA.
+SELECT count(*) AS invoices,sum(total) AS billed FROM invoices
+The control query gives a baseline for verification. In the isolated local lab use pg_dump -Fc -n adops -f training.dump allsafe_adops_training. -Fc selects a custom archive. -n limits the schema. pg_restore -l training.dump lists objects.
+Record the source count and total.|In the simulation compare restore A with 17 rows against restore B with 18 rows and PHP 5215.50.|For a local test ask the lab administrator for an empty adops_restore database. Use pg_restore --no-owner --exit-on-error -d adops_restore training.dump as its owner.|Run the control against adops.invoices. Require 18 rows and 5215.50. Verify one invoice by ID. Remove only approved disposable recovery data.
+A successful dump or archive listing cannot prove recovery. Never overwrite the source.
+Explain how to detect a restore with correct counts but changed amounts.~Use an independent value check.~Compare SUM(total) and sample keyed rows.
+How many invoices should the restored seed contain?~18~The seed creates one per advertiser.~Read the control count.
+Which option lists a custom archive without restoring it?~-l|--list~The listing reads archive contents only.~Inspect the pg_restore command.
+Which verification is stronger?~Restore and compare totals::Check file existence|Read the file name~A real restore checks recoverability and business values.~Consider a damaged archive.

@@ -8,6 +8,60 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 
 - **Linux System Administration** opens the Linux dashboard. Select **Analyst Development Program** to open the existing guest lab roadmap.
 - **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
+- **SQL and Database Support** opens the AdOps dashboard. Select **Learning Path** to see the nine modules.
+
+## Start SQL and Database Support
+
+Sign in and open **Operations Center → SQL and Database Support → Start Lesson**. The first lesson is [Introduction to Databases](http://127.0.0.1:8000/#sql/1). Choose **Attempt Assessment** to go directly to the questions.
+
+1. In **Database Explorer**, select `advertisers`. Follow the link to `campaigns` to see its foreign key.
+2. Under **Guided exercise**, select **Run Query**. You can also press Ctrl+Enter or Command+Enter.
+3. Check the three customer names. Change `LIMIT 3` to `LIMIT 4`. Confirm that Brand 4 appears.
+4. Try the independent exercise. Reveal one hint at a time.
+5. Record your decision in the practice ticket. Select **Check Answer** for each question.
+6. Review your score and the KMS draft. Select **Next Topic** after passing.
+
+Attempt every question. You need at least 80%. Repeat missed questions without losing correct answers. You can review any completed unit. Your other tracks keep their own progress.
+
+| Stage | Topics | Required assessment | Pass |
+|---|---|---|---|
+| Easy | 1–18 | INC-DB-001 · Investigate Incorrect Advertising Reports | 8 of 10 |
+| Medium | 19–36 | INC-DB-002 · Advertising Platform Experiences Intermittent Failures | 8 of 9 |
+| Hard | 37–54 | PRJ-DB-001 · Enterprise Advertising Platform Reliability | 8 of 10 |
+
+The final pass completes the pathway. **Progress and Statistics** shows results, study time and recommended revision. Self-checks and incident notes record your practice. The application does not verify work on an external database.
+
+### Practice SQL
+
+Use **SQL Playground** for free practice. The browser runs PostgreSQL with synthetic AdOps records. The example clock reads 12:00 UTC on 20 May 2026. Amounts use Philippine pesos.
+
+```sql
+SELECT id, name
+FROM campaigns
+WHERE status = 'active'
+ORDER BY id;
+```
+
+- Use one SELECT or WITH statement. Limit output to 600 rows. Queries have a five-second limit after startup.
+- Choose **Guided Exercises** for hints. Choose **Interview Challenges** to try the same problems without initial guidance.
+- Match the requested column names and order. Use aliases when needed. Row order matters only when the task specifies sorting.
+- **Check Answer** compares results on two clean datasets. Your free practice edits do not affect the checks. Opening a drill solution before passing records assistance.
+- Use **Save query** to keep a query. Use **Export CSV** for the displayed result. Use synthetic values only. Allsafe Ops saves practice queries under your account.
+- Enable edits only in **Free Practice**. The worker replays up to 15 saved INSERT, UPDATE or DELETE statements. Use explicit IDs and repeatable values. Each edit can affect up to 600 rows.
+- **Reset database** discards practice edits. It preserves queries and progress. Changing seed size also clears edits. The mobile seed contains fewer impressions, clicks and conversions.
+- For multi-statement transactions, use the simulator in Topic 26 or the separate PostgreSQL lab. Select **Download PostgreSQL lab** for local installation instructions.
+
+### Investigate a ticket
+
+Open **Troubleshooting Tickets**. Choose an incident and compare the timeline with the monitoring evidence. Each incident uses a separate example. Select **Monitoring and logs** to inspect recorded commands. MySQL and Oracle output is simulated. The **SQL Reference** includes an error library and dialect comparison.
+
+Save the customer impact, evidence, action, next owner and update time. Escalate privileged changes to the authorized owner. **Add to Workboard** creates a task. **Draft incident report** opens an editable KMS article. Review each draft before publication.
+
+### Optional CSlash interview practice
+
+Open [Interview Preparation](http://127.0.0.1:8000/#sql/prep) at any time. The seven sessions total six hours. Bookmark a session or use **Resume session**. Pass each five-question check with four correct answers. Complete ten queries in each SQL session. Submit the incident update, escalation and handover for INC-CS-001. Finish one complete mock interview.
+
+The mock interview offers separate SQL, Linux and database sessions. Submit your response before reading the model answer. Rate open responses separately. The practice score describes recorded work. It cannot predict hiring success.
 
 ## Start Linux System Administration
 

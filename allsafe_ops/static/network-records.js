@@ -15,7 +15,11 @@ export function serviceQueue({ model, panel, link }, track = "network") {
         `<div class="list-row">${link(track + "/" + t.id, t.ticket + " · " + t.title)}<span class="badge">${t.record || "Open"}</span></div>`,
     );
   return panel(
-    track === "linux" ? "Linux practice tickets" : "Network practice tickets",
+    track === "sql"
+      ? "SQL practice tickets"
+      : track === "linux"
+        ? "Linux practice tickets"
+        : "Network practice tickets",
     rows.join("") +
       "<p class='small'>Simulated work uses no provider guest or daily ticket quota.</p>",
   );
@@ -44,7 +48,7 @@ export function report({ model, panel, link, esc }, track = "network") {
     <p>First-attempt accuracy · ${sum("first")} / ${sum("attempted")} checked questions
       ${sum("attempted") ? "(" + Math.round((sum("first") * 100) / sum("attempted")) + "%)" : ""}</p>
     <p>${sum("retries")} retries · ${sum("hints")} distinct lesson and answer hints</p>
-    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : (track === "linux" ? "Linux System Administration" : "Network Administration") + " pathway complete"}</p>
+    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : (track === "sql" ? "SQL and Database Support" : track === "linux" ? "Linux System Administration" : "Network Administration") + " pathway complete"}</p>
     <p class="small">Assessment results do not certify live infrastructure skills.</p>`,
     ) +
     panel(
@@ -102,7 +106,7 @@ export function recordPanel({ esc: e }, t, d) {
         : ""
     }
     <p>Impact · ${e(d.case.impact)}</p><p>Objectives · ${e(t.objectives.join(" · "))}</p>
-    <p>Use the topology and case evidence in E and F.</p><p>Acceptance · ${e(d.verify)}</p>
+    <p>Use the lesson diagram and worked evidence.</p><p>Acceptance · ${e(d.verify)}</p>
     <p>Escalation · ${e(d.case.escalate)}</p><p>Rollback · ${e(d.rollback)}</p>
     <label>Resolution notes and record IDs<textarea maxlength="8000" id="resolution">${e(d.record.notes)}</textarea></label>
     <label>Practice status<select id="case-state">${[
@@ -180,7 +184,7 @@ export function connectRecords(ui, t, d) {
     "Change record",
     "Glossary",
   ];
-  if (track === "linux")
+  if (track !== "network")
     kinds.push(
       "Standard operating procedure",
       "Troubleshooting note",
@@ -189,7 +193,13 @@ export function connectRecords(ui, t, d) {
       "Technical note",
     );
   const category =
-    (track === "linux" ? "Linux pathway" : "Network") + " / " + t.id;
+    (track === "sql"
+      ? "SQL pathway"
+      : track === "linux"
+        ? "Linux pathway"
+        : "Network") +
+    " / " +
+    t.id;
   const related = model.articles.filter(
     (a) => a.category === category && a.mine,
   );
@@ -232,9 +242,11 @@ export function connectRecords(ui, t, d) {
     const result = await api("tasks/0", "PUT", {
       title,
       platform:
-        track === "linux"
-          ? "Linux System Administration"
-          : "Network Administration",
+        track === "sql"
+          ? "SQL and Database Support"
+          : track === "linux"
+            ? "Linux System Administration"
+            : "Network Administration",
       minutes: t.minutes,
       notes: ("#" + track + "/" + t.id + "\n" + $("#resolution").value).slice(
         0,

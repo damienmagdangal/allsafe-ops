@@ -112,7 +112,7 @@ export function diagnostics(root, c, index = 0) {
       "Queries/s": delay ? 32 : 160,
       Latency: delay ? "5200 ms" : "90 ms",
       "Lock waits": delay ? 8 : 0,
-      Deadlocks: 0,
+      Deadlocks: i === 11 ? 1 : 0,
       Disk: i === 9 ? "100%" : "65%",
       CPU: delay ? "92%" : "43%",
       Memory: "63%",

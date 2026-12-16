@@ -57,3 +57,24 @@ Migration 005 adds completion method, assessment time and a draft link to `pathw
 The first Linux pass creates a private draft in the same transaction. Later review preserves that draft and the original completion method. A correct answer cannot lose credit. The current score is also the best score. References omit questions and private answer data. The combined project endpoint checks both pathways.
 
 Run `python -m scripts.linux_inventory` after curriculum changes. Review the [public inventory](LINUX_INVENTORY.md) and run the [acceptance suite](ACCEPTANCE_TESTS.md#linux-system-administration-pathway).
+
+## SQL and Database Support
+
+The SQL dashboard uses `#sql`. The route loads `static/adops/home.js` on demand. The server reads nine private lesson files and generated examples from `allsafe_ops/sql`. Keep unit IDs and question positions stable when changing content.
+
+| Component | Responsibility |
+|---|---|
+| `sql/course.py` | Load lessons, references and private assessment keys. Prepare editable KMS drafts. |
+| `network.py` | Share prerequisites, grading, timing, retries and practice records across all three pathways. |
+| `sql/__init__.py` | Store per-account practice items under `/api/adops`. |
+| `adops/course.js` | Render the roadmap, lessons, challenges and statistics. |
+| `adops/lab.js` and `worker.js` | Start browser PostgreSQL on demand. Enforce time limits and rebuild saved practice edits. |
+| `adops/engine.js` | Compare result columns, row values, duplicate counts and required order. Check both reference datasets. |
+| `adops/tools.js` and `diagnostics.js` | Render simulated plans, locks, topology, sample logs, terminals and metrics. |
+| `adops/support.js` | Connect incident records, Workboard tasks, reference material and KMS search. |
+| `scripts/adops.mjs` | Generate the downloadable package, schema preview and query metadata. |
+| `scripts/sql_examples.mjs` | Run lesson examples and generate expected result digests for both dataset sizes. |
+
+A worker creates three local schemas. The trainee role can change only practice tables. Checks use the baseline and alternate schemas. A new worker replays saved edits on the selected seed. Reset discards the edits and ends the worker. This design supports the same account on another browser. Avoid concurrent edits from multiple tabs.
+
+The server compares a SHA-256 digest of submitted result data with a stored reference. It calculates progression and writes history in a transaction. The client controls the submitted evidence. These checks support practice only. See [Security](SECURITY.md).

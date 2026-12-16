@@ -180,6 +180,8 @@ def overview(user=Depends(authenticate)):
             "completed": verified,
             "network": network.progress(db, uid),
             "linux": network.systems.progress(db, uid),
+            "sql": network.sql_path.progress(db, uid),
+            "sqlRelated": network.database.RELATED,
             "related": network.linux.RELATED,
             "catalog": list(specs.values()),
             "articles": docs,

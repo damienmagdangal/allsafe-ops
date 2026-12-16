@@ -44,14 +44,19 @@ export function learningCards(model, ui) {
     first = linux.find((t) => !t.passed);
   const net = model.network,
     next = net.find((t) => !t.passed);
+  const sql = model.sql,
+    unit = sql.find((x) => !x.passed);
   return `<div class="split learning">
     ${card("linux", "terminal", "Linux System Administration", "Administer Ubuntu servers. Recover services, manage storage and automate operations.", linux, first, first ? "linux/" + first.id : "linux/stats", "linux/path")}
     ${card("network", "network", "Network Administration", "Connect a homelab to enterprise operations. Complete 54 topics and three practical challenges.", net, next, next ? "network/" + next.id : "network/stats", "network/path")}
-    <section class="card learning-card"><div class="inline"><span class="icon-tile">${icon("server",23)}</span><h2>${link("sql","SQL and Database Support")}</h2></div>
+    <section class="card learning-card"><div class="inline"><span class="icon-tile">${icon("server", 23)}</span><h2>${link("sql", "SQL and Database Support")}</h2></div>
       <p>Investigate advertising reports, troubleshoot databases and practice application support.</p>
-      ${model.sql ? meter(model.sql) : ""}
-      ${link("sql/prep","CSlash Interview Preparation · 6 hours","btn primary")}
-      <div class="actions">${link("sql/play","SQL Playground","btn")}${link("sql","Overview","btn")}</div></section>
+      ${meter(sql)}
+      <small>${sql.filter((x) => x.passed && !x.challenge).length} of 54 topics · ${sql.filter((x) => x.passed && x.challenge).length} of 3 challenges</small>
+      <small>${unit?.difficulty || "Completed"} · ${duration(remaining(sql))} remaining</small>
+      <p>Current · <strong>${esc(unit?.title || "Complete")}</strong></p>
+      <div class="actions">${link(unit ? "sql/" + unit.id : "sql/stats", "Continue Learning", "btn primary")}${link("sql/path", "View Roadmap", "btn")}</div>
+      ${link("sql/prep", "CSlash Interview Preparation · 6 hours", "btn")}</section>
     </div>`;
 }
 

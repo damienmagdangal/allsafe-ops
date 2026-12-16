@@ -45,12 +45,34 @@ test("PostgreSQL validation, alternative queries, errors, isolation and mobile f
         (await execute(db, "SELECT count(*) FROM impressions")).rows[0][0],
         light ? 400 : 10000,
       );
-      for (const task of tasks)
-        assert.equal(
-          (await check(db, task.sql, task, parse)).problem,
-          "",
+      const { targets } = JSON.parse(
+        readFileSync("allsafe_ops/sql/examples.json"),
+      );
+      for (const task of tasks) {
+        const { problem, proof } = await check(db, task.sql, task, parse);
+        assert.equal(problem, "", task.goal);
+        assert.ok(
+          targets[task.id].digests.includes(
+            createHash("sha256").update(proof).digest("hex"),
+          ),
           task.goal,
         );
+      }
+      if (!light) {
+        await assert.rejects(
+          execute(
+            db,
+            "delete from impressions where id%4<>0",
+            "practice",
+            true,
+          ),
+          /600 rows/,
+        );
+        assert.equal(
+          (await execute(db, "select count(*) from impressions")).rows[0][0],
+          10000,
+        );
+      }
       const grade = async (n, sql) =>
         (await check(db, sql, tasks[n - 1], parse)).problem;
       assert.equal(
@@ -139,5 +161,46 @@ test("PostgreSQL validation, alternative queries, errors, isolation and mobile f
     } finally {
       await db.close();
     }
+  }
+});
+
+import { transactionModel } from "../allsafe_ops/static/adops/tools.js";
+import { createHash } from "node:crypto";
+import { cases } from "../allsafe_ops/static/adops/diagnostics.js";
+test("AdOps incident fixtures and database links", () => {
+  const schema = JSON.parse(
+    readFileSync("allsafe_ops/static/adops/schema.json"),
+  );
+  assert.equal(cases.length, 20);
+  for (const [index, entry] of cases.entries()) {
+    assert.equal(entry.id, "INC-SQL-" + (101 + index));
+    assert.ok(schema[entry.table]);
+    assert.ok(Object.values(entry).every(Boolean));
+  }
+});
+test("Lock waits, deadlock, rollback and transaction visibility", () => {
+  for (const level of ["Read Committed", "Repeatable Read"]) {
+    const { act, committed } = transactionModel(level);
+    act(0, "BEGIN");
+    act(1, "BEGIN");
+    act(0, "UPDATE");
+    assert.equal(act(1, "READ"), "Row 1 = 100");
+    act(0, "COMMIT");
+    assert.equal(
+      act(1, "READ"),
+      "Row 1 = " + (level === "Read Committed" ? 110 : 100),
+    );
+    if (level === "Repeatable Read") {
+      assert.match(act(1, "UPDATE"), /40001/);
+      act(1, "BEGIN");
+    }
+    act(0, "BEGIN");
+    act(0, "UPDATE", 0);
+    act(1, "UPDATE", 1);
+    assert.match(act(0, "UPDATE", 1), /Waiting/);
+    assert.match(act(1, "UPDATE", 0), /40P01/);
+    act(0, "UPDATE", 1);
+    act(0, "ROLLBACK");
+    assert.deepEqual(committed, [110, 200]);
   }
 });

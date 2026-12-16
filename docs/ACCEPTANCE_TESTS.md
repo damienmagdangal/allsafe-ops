@@ -133,3 +133,28 @@ These checks cover the listed cases. Live boot, RHEL-family services, Proxmox, p
 ### Final Linux regression run
 
 The final run passed 50 tests in 148.600 seconds. No tests failed. Only the live VirtualBox catalog skipped. All nine JavaScript tests passed again. The regression checks now cover the progress indicator immediately after passing. They also check that stopping PostgreSQL causes a failed database check and HTTP 502 in both advanced challenges. The inventory matched all 194 distinct Linux question prompts.
+
+## SQL and Database Support
+
+Use Python 3.12, Node.js 24, the test requirements, Chromium and Docker. Install npm dependencies with `npm ci` before running the PostgreSQL checks. Build the guest image as described in [Deployment](DEPLOYMENT.md).
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/*tools.mjs
+bash scripts/test_adops_lab.sh
+```
+
+### Recorded checks
+
+The final regression run discovered 57 tests. In 266.105 seconds, 56 passed and one was skipped. The live VirtualBox catalog requires an enrolled template. All nine Docker scenarios and the complete browser shift passed. The additional mobile tool test passed separately in 8.385 seconds. Future discovery runs include this test.
+
+- The API journey starts with a schema 5 account. It preserves Linux and network completions through two migration runs. It checks access to locked units and read-only references. It verifies private practice records across accounts.
+- The progression test attempts every question incorrectly and then correctly. It checks retries, first scores, duplicate submissions, completion methods, KMS drafts and review after another sign-in. The first challenge also checks the eight-of-ten pass boundary. All 57 units passed.
+- Chromium checked the 11 sections in each of 57 units at widths of 320 and 1,280 pixels. It checked direct assessment, feedback, hints, retries, saved answers, ticket escalation, a Workboard task and an incident draft. The layout test preloads earlier completions. The API test earns them through submissions.
+- The mobile interaction test covers relationship navigation, JOINs, lock waits, plan comparison, related lessons, architecture, monitoring, alerts and recorded terminal commands.
+- The playground test runs a disposable UPDATE in the worker. It checks saved edits after navigation, CSV export and reset. The independent interview journey covers all seven sessions, alternate SQL, a failed query, bookmarks and interview review.
+- All 13 Node tests passed. The SQL tests check 38 reference queries on full and mobile seeds. Each check uses two data variants. Tests cover ordering, duplicate rows, NULL, timestamps, numeric precision, GROUP BY, write isolation, edit limits and transaction visibility.
+- The archive test ran against PostgreSQL 17.12. Import, sample queries, 38 solutions and reset passed. Reset refused the wrong database. The CSV audit checked all 17 column lists and counted 13,502 rows. The PGlite build ran all 57 worked examples.
+- Reference checks used PostgreSQL error definitions and pg_isready documentation, MySQL 8.4 messages, OpenJDK and Linux error definitions. Oracle's Python driver materials confirm ORA-12514. The Oracle Error Help pages were inaccessible from this environment. ORA-12541 still needs a direct source check. No live MySQL or Oracle database was used.
+
+See the [SQL checklist](SQL_IMPLEMENTATION.md) for scope and limitations.

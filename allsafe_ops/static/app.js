@@ -1253,7 +1253,7 @@ async function route(focusContent = false) {
           link("labs", "Browse labs", "btn primary"),
         ) +
         panel("Tickets and sessions", queue(model.runs)) +
-        serviceQueue({ model, panel, link }) + serviceQueue({ model, panel, link }, "linux");
+        serviceQueue({ model, panel, link }) + serviceQueue({ model, panel, link }, "linux") + serviceQueue({model,panel,link},"sql") + panel("AdOps incident queue", link("sql/tickets","Investigate 20 database incidents","btn"));
     else if (key === "assessment")
       app.innerHTML =
         heading(
@@ -1319,7 +1319,7 @@ async function route(focusContent = false) {
     if (seq === generation) {
       document.title = (app.querySelector("h1")?.textContent || "Operations Center") + " · Allsafe Ops";
       if (focusContent) app.focus();
-      if (key==="linux" && mode==="assessment") {const target=app.querySelector("#assessment-start"); target?.focus();target?.scrollIntoView();}
+      if ((key==="linux"||key==="sql") && mode==="assessment") {const target=app.querySelector("#assessment-start"); target?.focus();target?.scrollIntoView();}
     }
   } catch (e) {
     if (me && generation === seq) {

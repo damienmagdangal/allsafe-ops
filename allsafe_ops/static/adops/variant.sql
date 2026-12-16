@@ -10,3 +10,8 @@ INSERT INTO api_requests VALUES(421,'billing',503,970,'2026-05-20 11:59');
 INSERT INTO advertisements VALUES(61,31,'Mobile');
 INSERT INTO impressions VALUES(10001,61,'2026-05-20 11:00');
 DELETE FROM reports WHERE campaign_id=5;
+UPDATE users SET advertiser_id=17 WHERE id=19;
+UPDATE advertisers SET email=' New@Example.test ' WHERE id=1;
+INSERT INTO job_runs VALUES(19,2,'failed','2026-05-20 10:01','2026-05-20 10:02','export unavailable'),(20,3,'completed','2026-05-20 10:20',NULL,'no finish');
+UPDATE database_metrics SET sessions=98,lag_seconds=95 WHERE id=120;
+INSERT INTO deployments VALUES(3,'billing','1.2','2026-05-20 11:58');

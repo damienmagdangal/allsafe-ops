@@ -1,0 +1,72 @@
+7/campaigns/query/sql-select/0 SELECT and FROM
+The account manager needs a campaign list without billing details.
+SELECT defines the output. FROM identifies the input relation. Projection keeps only named columns. An alias changes a result label without altering stored data. Explicit columns reduce accidental disclosure and preserve a stable API contract.
+SELECT id AS campaign_id,name FROM campaigns ORDER BY id LIMIT 4
+AS labels id for the caller. The result contains two columns and four rows. The base column remains id.
+List four campaign names beside their IDs.|Rename the result column to launch_id.|Run again and verify that only the heading changes.
+SELECT * can expose new columns after a schema change.
+Return only the first three advertiser names and label them customer.~Choose one output field.~Use SELECT name AS customer and sort by id.
+Which clause identifies the input table?~from~FROM locates the source relation.~Find campaigns in the example.
+Does AS rename the stored column?~No::Yes~The alias affects only the projected result.~Inspect the explorer after the query.
+@1
+
+8/transactions/query/queries-table-expressions/1 WHERE and Comparison Operators
+Investigate large payment attempts. Keep the result narrow enough to review.
+WHERE filters rows before grouping. Use = for equality and <> for inequality. A strict > excludes the boundary. A >= comparison includes it. Unknown comparisons do not pass the filter. Compare numeric columns with numbers.
+SELECT id,amount FROM transactions WHERE amount>12 ORDER BY id LIMIT 5
+The amount threshold applies before the five-row cap. ID 11 qualifies because 12.60 exceeds 12.
+Find five payments above 12.|Change the threshold to 12.60 and compare > with >=.|Verify that >= retains ID 11.
+A filter on the payment amount alone cannot prove settlement.
+Identify failed payments worth more than 10.~Use both amount and status.~Join predicates with AND status='failed'.
+Which operator includes the lower bound?~>=::>|<>~Equality includes the boundary.~Keep an exact match.
+Does an unknown amount satisfy amount > 12?~No::Yes~The comparison is unknown and WHERE requires true.~Consider NULL.
+@5
+
+9/campaigns/query/sql-syntax-lexical/12 AND, OR, NOT and Operator Precedence
+A support filter exposes campaigns from another customer. Reconstruct its logic.
+NOT reverses a known truth value. AND requires both predicates. OR permits either. SQL evaluates NOT before AND and AND before OR. Parentheses make scope explicit. A report filter must never replace authorization.
+SELECT id,status FROM campaigns WHERE advertiser_id=1 AND (status='paused' OR status='active') ORDER BY id
+The owner applies to both states. Removing parentheses lets every active campaign pass.
+Compare the scoped result with the ungrouped version.|Identify an active row outside account 1.|Restore parentheses and verify only IDs 1 and 17 remain.
+Appending OR to an existing predicate can broaden the result beyond the intended group.
+List campaigns for owners 1 and 2 excluding pending status.~Group the owner choices first.~Use (advertiser_id=1 OR advertiser_id=2) AND NOT status='pending'.
+Which operator binds more tightly, AND or OR?~AND~AND groups before OR.~Inspect the ungrouped version.
+How many IDs appear in the scoped example?~2~Both matches belong to owner 1.~Read the result table.
+@10
+
+10/application_logs/query/queries-limit/7 DISTINCT, ORDER BY and Row Limiting
+An engineer wants a stable sample of recent errors without duplicate service names in the handover.
+DISTINCT removes duplicate output rows. ORDER BY establishes a sequence. LIMIT then caps output. A unique final sort key prevents changing page boundaries when timestamps tie. FETCH FIRST 5 ROWS ONLY works in PostgreSQL and modern Oracle. MySQL uses LIMIT 5.
+SELECT DISTINCT application,level FROM application_logs ORDER BY application,level LIMIT 5
+Distinctness applies to the pair. A service with both INFO and ERROR appears twice.
+Count the distinct application and level pairs.|Drop level from SELECT and ORDER BY.|Confirm the result now has two service names.
+LIMIT without ORDER BY gives an arbitrary subset. It cannot identify the most recent record.
+Retrieve the newest three requests even if timestamps tie.~Sort times in reverse order.~Use ORDER BY requested_at DESC,id DESC LIMIT 3.
+Which pair of clauses makes a stable top five?~ORDER BY with a unique tie breaker|LIMIT 5::WHERE alone|DISTINCT alone~Ordering selects the sequence and the limit caps it.~Separate rank from count.
+What keyword removes identical result tuples?~distinct~It compares the projected columns together.~Read the first clause.
+@4
+
+11/campaigns/query/functions-matching/12 LIKE, IN and BETWEEN
+Support needs the Launch 1 family within an approved range.
+LIKE matches a pattern. % matches zero or more characters. An underscore matches exactly one character. IN tests an explicit set. BETWEEN includes both endpoints. PostgreSQL LIKE normally respects case. MySQL behavior depends on collation.
+SELECT id,name FROM campaigns WHERE name LIKE 'Launch 1%' AND id BETWEEN 10 AND 13 ORDER BY id
+The prefix also matches Launch 1. The range excludes ID 1. Both 10 and 13 qualify.
+Match the prefix and numeric interval.|Replace the interval with id IN (10,13).|Confirm only the two boundary records remain.
+Do not treat a numeric ID as a name pattern. Check the actual matching field.
+Find two-digit names from Launch 20 through Launch 29 with a single wildcard.~Use a one-character suffix.~Try name LIKE 'Launch 2_'.
+Which wildcard matches exactly one character?~_~An underscore consumes one character.~Compare it with percent.
+How many IDs from 10 through 13 pass the original example?~4~Both boundaries count.~Count inclusively.
+@8
+
+12/advertisers/query/functions-conditional/13 NULL, IS NULL and COALESCE
+An email export silently loses customers. Find the difference between an unknown address and a known empty value.
+NULL represents missing information. Equality with NULL returns unknown. IS NULL and IS NOT NULL test presence. COALESCE selects the first known value. Oracle currently treats an empty character string as NULL. PostgreSQL distinguishes them.
+SELECT id,coalesce(email,'Missing') AS contact FROM advertisers WHERE email IS NULL ORDER BY id
+The filter selects missing emails. The expression supplies a display label without writing to the table.
+Count the missing contacts.|Compare IS NULL with email = NULL.|Restore the valid predicate. Check that IDs 4, 8, 12 and 16 appear.
+Replacing unknown money with zero can hide incomplete ingestion. Label missing values explicitly.
+Find users without an advertiser link.~Look for a nullable foreign key.~Apply IS NULL to users.advertiser_id.
+Which expression finds a known value?~IS NOT NULL::= NULL|<> NULL~IS NOT NULL checks presence directly.~Equality with unknown is unknown.
+What label replaces missing emails in the example?~Missing~COALESCE uses its second argument here.~Inspect the fallback literal.
+@7
+@3

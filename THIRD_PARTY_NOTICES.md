@@ -1,5 +1,5 @@
 # Third-party notices
-The shipped editor and terminal bundles include Milkdown Crepe, ProseMirror, CodeMirror, DOMPurify, marked, highlight.js, Mermaid, xterm.js and their dependencies. The source build uses esbuild. Exact npm versions and integrity digests are in package-lock.json. The license inventory and texts accompany the assets in [THIRD_PARTY_LICENSES.txt](allsafe_ops/static/vendor/THIRD_PARTY_LICENSES.txt).
+The shipped editor and terminal bundles include Milkdown Crepe, ProseMirror, CodeMirror, DOMPurify, marked, highlight.js, Mermaid, xterm.js and their dependencies. The AdOps worker uses PGlite, PostgreSQL WebAssembly and pgsql-ast-parser. The source build uses esbuild. Exact npm versions and integrity digests are in package-lock.json. The license inventory and texts accompany the assets in [THIRD_PARTY_LICENSES.txt](allsafe_ops/static/vendor/THIRD_PARTY_LICENSES.txt).
 
 Installed Python distributions keep their license files. The application uses these components.
 

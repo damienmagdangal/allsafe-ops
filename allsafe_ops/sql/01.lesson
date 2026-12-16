@@ -1,0 +1,71 @@
+1/advertisers/er/tutorial-concepts/12 Introduction to Databases
+Support received an empty customer list. Establish whether the customer records still exist.
+A database stores related facts. A database management system (DBMS) manages access, consistency and recovery. A relational DBMS such as PostgreSQL organizes facts into tables with keys. A document database can nest related facts in one document. The API reads customer rows and builds a response. A blank screen alone cannot identify which layer failed.
+SELECT id,name FROM advertisers ORDER BY id LIMIT 3
+SELECT projects two fields. FROM locates the table. ORDER BY id makes the first three rows predictable.
+Identify the customer table in the explorer.|Compare the first three IDs with the query output.|Change LIMIT to 4. Confirm Brand 4 appears and no email addresses appear.
+A successful query proves these records exist. It cannot verify the API response or customer permissions.
+Check whether campaigns also contain a fourth record without exporting private fields.~Keep the same two columns.~Change the source to campaigns and retain ORDER BY id.
+Which component enforces relational keys?~RDBMS::Web browser|Load balancer~The relational engine checks key constraints on writes.~Find the storage layer.
+Which table holds Brand 3?~advertisers~Names belong to customer rows.~Check FROM.
+An empty web page accompanies a successful query. Is data loss confirmed?~No::Yes~The API and rendering path still need checks.~Separate display from storage.
+
+2/deployments/app/tutorial-arch/2 Database Architecture
+The reporting client reaches the wrong environment. Map the connection before comparing records.
+A client opens a connection to a listening server. PostgreSQL starts a backend process for each ordinary connection. An instance runs the server and shared memory. A database contains schemas. A schema groups named objects. MySQL treats schema and database as synonyms. Oracle connects through services and instances.
+SELECT current_schema() AS namespace, count(*) AS releases FROM deployments
+current_schema() returns the first usable schema in the search path. count(*) counts release rows. The browser uses practice. The downloaded lab uses adops.
+Identify the components between the client and database.|Verify the active schema and release count.|Run SELECT current_database(), current_schema(). Record both values before comparing two clients.
+Identical table names in different schemas can refer to different data.
+Find which deployed application changed last.~Inspect deployed_at.~Order deployments by deployed_at DESC and limit to one.
+What contains tables within a PostgreSQL database?~schema~A schema provides a namespace.~Look at the first selected value.
+How many releases appear in this seed?~2~The deployment table contains two application releases.~Read releases.
+Which process handles a normal PostgreSQL client connection?~Backend::Browser renderer|DNS resolver~A backend runs statements for a connected client.~Follow the server side.
+
+3/campaigns/er/ddl-constraints/13 Tables and Relationships
+Billing needs proof that two campaigns belong to the same customer.
+A row describes one entity. Columns describe its attributes. A primary key identifies each row. A foreign key references a unique parent. Many campaigns can share one advertiser. A unique foreign key limits a child to one per parent. A junction table with two foreign keys models many-to-many membership.
+SELECT id,advertiser_id FROM campaigns WHERE advertiser_id=1 ORDER BY id
+WHERE retains rows whose owner is 1. Each id still names a different campaign.
+Trace the owner key in the relationship diagram.|List both campaign IDs for customer 1.|Repeat for owner 2. Expect IDs 2 and 18.
+Two matching owner IDs do not imply duplicate campaigns. Compare the primary keys first.
+Find the relationship that restricts a click to at most one conversion.~Inspect conversions in Database Explorer.~Find the unique reference to clicks.id.
+Which campaigns field references its customer?~advertiser_id~It points to advertisers.id.~Use the FK label.
+How many campaigns belong to customer 1?~2~Campaigns 1 and 17 share an owner.~Count the returned IDs.
+Which design allows several users on several teams?~Junction table::Single team column|Duplicate primary key~A pair of references models each membership.~Represent one membership per row.
+
+4/transactions/er/datatype/1 SQL Data Types
+Finance sees rounded totals. Confirm that the payment fields preserve cents.
+An integer represents a whole count. NUMERIC(p,s) stores exact decimal values with p digits and s fractional digits. Text preserves codes and leading zeros. A Boolean holds true or false and can also be NULL. DATE stores a day. TIMESTAMP stores date and time. Oracle DATE includes time. MySQL BOOLEAN is a numeric alias.
+SELECT id,amount,amount>2 AS above_two,created_at::date AS day FROM transactions WHERE id IN (1,2) ORDER BY id
+The comparison returns a Boolean. PostgreSQL ::date discards the time. CAST(created_at AS date) is a portable spelling, but Oracle DATE keeps time.
+Identify the amount type in the explorer.|Compare both amounts with the Boolean result.|Replace 2 with 3. Confirm only ID 2 exceeds 3.
+Floating-point rounding can change comparisons near a billing threshold. Keep money as an exact decimal.
+Show the date and exact total for the first invoice.~Read the issued_at field.~Select issued_at and total from invoices where id=1.
+Which type best preserves cents?~NUMERIC::REAL|BOOLEAN~Decimal arithmetic preserves the specified scale.~Avoid approximate values.
+How many fractional digits does NUMERIC(12,2) specify?~2~The second argument defines scale.~Read the second number.
+Which fields preserve leading zeros in an identifier?~TEXT|VARCHAR::INTEGER|BOOLEAN~Both character types preserve the characters as supplied.~Think about a code like 0012.
+
+5/campaigns/er/ddl-constraints/12 Constraints and Data Integrity
+An import proposes a campaign with no owner and a negative budget. Predict rejection before any edit.
+PRIMARY KEY combines uniqueness with NOT NULL. UNIQUE protects candidate keys. A foreign key checks a referenced parent. CHECK rejects false conditions. A NULL can pass a CHECK, so required fields also need NOT NULL. DEFAULT supplies a value when a field is omitted. An explicit NULL bypasses the default.
+SELECT id,daily_budget,spent_today FROM campaigns WHERE daily_budget<=0 OR spent_today<0 UNION ALL SELECT 0,100,0
+The first branch searches for invalid stored amounts. UNION ALL appends a known control row with ID 0. Only the control should appear.
+Identify the positive budget rule.|Distinguish the control from stored rows.|Remove the UNION ALL branch and confirm zero violations.
+A nonnegative spend may still exceed budget. The schema allows this to preserve evidence.
+Find stored campaigns that spend above their budget.~Compare values within each row.~Use WHERE spent_today > daily_budget.
+Which constraint rejects an absent required owner?~NOT NULL::DEFAULT|UNIQUE~NOT NULL requires a value.~A missing value differs from an invalid parent.
+Which constraint rejects an unknown non-null parent?~foreign key|fk~It checks that the parent exists.~Trace advertiser_id.
+How many invalid stored amounts does the example find?~0~ID 0 comes from the control query.~Exclude the added row.
+
+6/deployments/monitor/libpq-connect/4 Database Clients and Connections
+An analyst can reach the host but cannot log in. Identify which connection settings the team needs.
+psql, mysql and SQL*Plus provide command-line clients. DBeaver uses a driver and the same endpoint details. A hostname resolves to an address. The port selects a listener. The database or service selects the target. Credentials authenticate the user. TLS protects transport and can verify server identity.
+SELECT 1 AS reachable, current_schema() AS target
+SELECT 1 needs no business table. In the simulator try pg_isready -h db.test and psql -h db.test -d adops -c 'SELECT 1'. MySQL uses mysql -h db.test -u reader -p. Oracle Easy Connect uses sqlplus reader@//db.test:1521/ADPDB.
+Compare readiness with an authenticated query.|Identify the Oracle service using lsnrctl services.|Compare ADOPS and ADPDB in the Oracle recording. Confirm which service accepts the connection.
+A listening port does not prove valid credentials. Never put a password in a ticket or command history.
+Prepare a DBeaver connection profile for the downloaded lab.~Use the training account and local endpoint.~Use 127.0.0.1, port 5432 or Docker port 55432 and allsafe_adops_training.
+Which client normally runs PostgreSQL scripts?~psql~psql understands PostgreSQL commands and client directives.~Compare the three client names.
+Which Oracle service appears in the listener recording?~ADPDB~The registered service matches the successful connection.~Check lsnrctl services.
+What can SELECT 1 confirm after login?~Basic query execution::Access to every table|Successful backup~It requires no application privileges beyond connecting and executing a constant expression.~Check the missing FROM clause.

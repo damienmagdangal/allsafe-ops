@@ -1,5 +1,6 @@
 """Shared pathway assessments. Only server results grant access."""
 
+import hashlib
 import ipaddress
 import json
 import re
@@ -15,6 +16,7 @@ from .pathway import COURSE, ORDER
 from .pathway.hints import HINTS
 from .pathway.previous import TOPICS as PREVIOUS
 from .security import Input, authenticate
+from .sql import course as database
 
 router = APIRouter()
 Learner = Annotated[dict, Depends(authenticate)]
@@ -32,6 +34,7 @@ class Answer(Input):
     direct: StrictBool = False
     elapsed: int = Field(default=0, strict=True, ge=0, le=30)
     answer: str | list[str]
+    proof: str = Field(default="", max_length=100000)
 
 
 class Check(Input):
@@ -167,7 +170,7 @@ class Ticket(Input):
 
 
 class Pathway:
-    """The public topic numbers stay stable across both sets of routes."""
+    """Keep public topic numbers stable across tracks."""
 
     def __init__(self, track, course, hints, tools, offset):
         self.track = track
@@ -238,7 +241,13 @@ class Pathway:
                     status=status,
                     unlocked=unlocked,
                     type=self.tools[unit["tool"]],
-                    requires=self.label(ORDER[i - 1]) if i else "Basic Linux skills",
+                    requires=self.label(ORDER[i - 1])
+                    if i
+                    else (
+                        "No prerequisite"
+                        if self.track == "sql"
+                        else "Basic Linux skills"
+                    ),
                     domains=unit.get("domains", []),
                     record=records.get(n, {}).get("status"),
                 )
@@ -286,7 +295,7 @@ class Pathway:
                 "SELECT question,answer,correct,at FROM network_attempts WHERE uid=? AND unit=? ORDER BY id",
                 (uid, topic + self.offset),
             )
-        if self.offset:
+        if self.track == "linux":
             # Stable handoff windows vary by account without changing the graded evidence.
             minute = (uid * 17 + topic * 11) % 45
             timeline = f"Dispatch log · 08:{minute:02} received · 08:{minute + 5:02} assigned · 08:{minute + 10:02} evidence attached. See F for the recorded system timeline."
@@ -299,6 +308,7 @@ class Pathway:
                 "choices": q["choices"],
                 "kind": q["kind"],
                 "labels": q["labels"],
+                **({"task": q["task"]} if q["kind"] == "sql" else {}),
                 "result": feedback(q, answers.get(str(i))),
             }
             for i, q in enumerate(unit["questions"], 1)
@@ -308,7 +318,9 @@ class Pathway:
             **unit,
             **results(unit, row),
             "questions": questions,
-            "sections": linux.sections(unit) if self.offset else {},
+            "sections": (database if self.track == "sql" else linux).sections(unit)
+            if self.offset
+            else {},
             "ready": bool(row.get("ready")),
             "checks": json.loads(row.get("checks", "[]")),
             "record": dict(record or {}),
@@ -325,7 +337,18 @@ class Pathway:
             if not 1 <= number <= total:
                 raise HTTPException(404, "Question not found.")
             q = unit["questions"][number - 1]
-            value, correct = evaluate(q, data.answer)
+            if q["kind"] == "sql":
+                if (
+                    not isinstance(data.answer, str)
+                    or not data.answer.strip()
+                    or len(data.answer) > 5000
+                ):
+                    raise HTTPException(422, "Enter a SQL query.")
+                value = data.answer.strip()
+                # Only compare a normalized result from the browser. Never execute learner SQL here.
+                correct = hashlib.sha256(data.proof.encode()).hexdigest() in q["key"]
+            else:
+                value, correct = evaluate(q, data.answer)
             answers = json.loads(row["answers"])
             key = str(number)
             old = answers.get(key, {})
@@ -351,7 +374,9 @@ class Pathway:
                 ):
                     row["completed"] = now()
                     if self.offset:
-                        row["draft"] = linux.draft(db, uid, unit)
+                        row["draft"] = (
+                            database if self.track == "sql" else linux
+                        ).draft(db, uid, unit)
                 db.execute(
                     "UPDATE pathway SET answers=?,completed=?,method=?,assessment_seconds=?,draft=? WHERE uid=? AND unit=?",
                     (
@@ -467,6 +492,7 @@ class Pathway:
 
 network = Pathway("network", COURSE, HINTS, TOOLS, 0)
 systems = Pathway("linux", linux.COURSE, linux.HINTS, linux.TOOLS, 1000)
+sql_path = Pathway("sql", database.COURSE, database.HINTS, database.TOOLS, 2000)
 progress = network.progress
 
 
@@ -485,10 +511,14 @@ def cron(data: Schedule, user: Learner):
 @router.get("/api/reference/{track}/{topic}")
 def reference(track: str, topic: int, user: Learner):
     # Only the linked concepts and diagrams are public to signed-in learners.
-    units = {"linux": linux.COURSE, "network": COURSE}.get(track, {})
+    units = {"linux": linux.COURSE, "network": COURSE, "sql": database.COURSE}.get(
+        track, {}
+    )
     if topic not in units or not 1 <= topic <= 54:
         raise HTTPException(404, "No reference.")
     unit = units[topic]
+    if track == "sql":
+        return {k: unit[k] for k in ("title", "theory", "reference", "command")}
     return {k: unit[k] for k in ("title", "theory", "diagram", "edges", "reference")}
 
 

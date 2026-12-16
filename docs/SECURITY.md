@@ -39,3 +39,12 @@ trivy image --input /tmp/allsafe-web.tar --scanners vuln --pkg-types os --format
 ```
 
 The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 wheels downloaded, including pywin32 311. pip-audit on that explicit list reported zero known advisories. An actual Windows installation, named-pipe login to the Docker engine and VirtualBox execution still require a Windows host.
+
+## Browser database training
+
+- Use synthetic data only. The SQL editor runs in a browser worker. It has no connection to SQLite or a production database.
+- Allsafe Ops stores query text, practice edits, mock interview responses, notes and assessment records for the signed-in learner. Include the SQLite data directory in protected backups.
+- The worker uses local WebAssembly assets. Only its script response permits WebAssembly compilation. The service does not accept SQL for execution.
+- The worker limits each query to five seconds after startup. It limits results and disposable edits to 600 rows. Large intermediate results can still consume browser memory. Reset the database to discard saved edits.
+- The browser contains the drill solutions and generates result evidence. A modified client could submit matching evidence without solving the task. Pathway results cannot certify independent work.
+- Import the downloadable package only into a separate disposable database. Its reset script checks the account and database before replacing training tables.

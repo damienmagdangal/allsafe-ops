@@ -68,3 +68,11 @@ The [Linux checklist](docs/LINUX_IMPLEMENTATION.md) covers milestones 1–21. Th
 Migration 005 preserves guest lab history and Network progress. Each pathway has its own prerequisites and assessment results. Linux supports direct assessment, guided practice, three challenges and automatic KMS drafts. The original guest lab roadmap remains available under **Analyst Development Program**.
 
 See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#linux-system-administration-pathway) for test results. Follow the [upgrade instructions](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before deploying. Start with [Introduction to Linux Administration](http://127.0.0.1:8000/#linux/1) on a local installation.
+
+## SQL and Database Support pathway
+
+The [SQL inventory](docs/SQL_INVENTORY.md) covers nine modules, 54 topics, 177 topic questions and 29 challenge questions. Learners can run 38 SQL drills and investigate 20 AdOps incidents. The independent CSlash course includes 360 minutes of practice and a 150-question interview bank.
+
+Migration 006 adds private practice records. SQL uses separate progress IDs in the shared assessment engine. The pathway reuses KMS drafts, Service Desk, Workboard and the existing account system. The lab uses browser PostgreSQL. MySQL, Oracle and infrastructure diagnostics use recorded examples.
+
+See the [implementation checklist](docs/SQL_IMPLEMENTATION.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md#sql-and-database-support), [upgrade procedure](docs/DEPLOYMENT.md#upgrade-an-existing-installation) and [learner guide](docs/USER_GUIDE.md#start-sql-and-database-support).

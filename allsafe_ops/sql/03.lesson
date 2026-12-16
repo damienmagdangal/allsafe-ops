@@ -1,0 +1,91 @@
+13/campaigns/query/functions-aggregate/12 COUNT, SUM, AVG, MIN and MAX
+Finance asks for the spend range and number of processed campaigns.
+COUNT(*) counts rows. COUNT(column) counts known values. SUM adds values. AVG uses the number of known values. MIN and MAX expose extremes. Except for count, these aggregates return NULL over an empty set.
+SELECT count(*) AS total,count(reported_at) AS known,min(spent_today) AS low,max(spent_today) AS high,avg(spent_today) AS mean FROM campaigns
+Each aggregate reads the same input. Subtract known from total to find pending reports.
+Calculate the number of missing report times.|Add SUM(spent_today) to the projection.|Confirm 32 campaigns and four unknown timestamps.
+AVG of daily customer averages can mislead when sample sizes differ.
+Calculate the lowest and highest failed transaction amount.~Filter before aggregation.~Apply MIN and MAX to amount with status='failed'.
+Which aggregate counts rows even with unknown report times?~count(*)|count(1)~A constant is known for every row.~Avoid a nullable argument.
+How many campaigns lack a timestamp?~4~Four pending campaigns lack reported_at.~Subtract known from total.
+@12
+
+14/transactions/query/queries-table-expressions/1 GROUP BY and HAVING
+A billing analyst suspects repeated reference codes. Report groups with multiple attempts.
+GROUP BY collects rows with equal keys. WHERE controls which attempts enter each group. HAVING keeps groups whose aggregate meets a condition. Grouping by the primary key makes duplicate reference detection impossible.
+SELECT reference,count(*) AS attempts FROM transactions GROUP BY reference HAVING count(*)>1 ORDER BY reference
+The result has one row per repeated reference. Count includes both failed and successful attempts.
+Count repeated references.|Inspect TX-23 using SELECT * FROM transactions WHERE reference='TX-23'.|Confirm one success and one failure before escalating.
+Two attempts do not establish two successful charges.
+Count requests per application with at least 100 calls.~Group on application.~Use HAVING count(*) >= 100.
+Which clause tests an aggregate count?~having~It runs after grouping.~Compare its position with GROUP BY.
+Which key should group business attempts?~reference::id|amount~The reference tracks the same business event.~The ID differs on every row.
+@11
+
+15/campaigns/join/tutorial-join/12 INNER JOIN
+Customer names are missing from a spend report. Verify the link used by the API.
+An inner join emits one row per matching pair. ON states the relationship. Table aliases disambiguate identical column names. A primary key can match many child references. Two unrelated IDs can coincide and produce plausible but incorrect names.
+SELECT c.id,a.name,c.spent_today FROM campaigns c INNER JOIN advertisers a ON a.id=c.advertiser_id WHERE c.id IN (1,17)
+c identifies campaigns. a identifies advertisers. Both campaigns map to Brand 1 through advertiser_id.
+Trace the matching pairs.|Change the condition to a.id=c.id in the disposable query.|Confirm the incorrect second owner. Restore the foreign-key join.
+A match on the wrong columns may return a valid row for the wrong customer.
+Show advertiser names for invoices above 300.~Use invoices.advertiser_id as the foreign key.~Join advertisers on the parent ID before filtering total.
+Which campaign column belongs in the owner join?~advertiser_id~The owner reference identifies the parent.~Check FK in the explorer.
+How many result rows describe Brand 1 here?~2~Two campaigns reference the same advertiser.~Count campaign IDs.
+@23
+
+16/advertisers/join/queries-table-expressions/13 LEFT JOIN and Missing Records
+Two advertisers report an empty campaign list. Distinguish absent campaigns from missing customer accounts.
+LEFT JOIN keeps all left rows. It supplies NULL on the right when no matching row exists. Test the non-null primary key on the right. A filter on right-side status in WHERE can remove unmatched rows.
+SELECT a.id,a.name,c.id AS campaign FROM advertisers a LEFT JOIN campaigns c ON c.advertiser_id=a.id WHERE c.id IS NULL ORDER BY a.id
+The NULL campaign ID marks an unmatched owner. The seed retains two such advertisers.
+Identify owners missing campaigns.|Move an active-only test into ON to find owners without active campaigns.|Confirm the new result still includes owners 17 and 18.
+Testing a nullable attribute such as email can misidentify a matched row.
+Find campaigns with no advertisement creative.~Start from campaigns.~LEFT JOIN advertisements and test advertisements.id IS NULL.
+Which column reliably signals no matching child?~c.id::a.id|a.email~The right primary key is never NULL on an actual match.~Inspect the padded side.
+How many owners have no campaigns in the seed?~2~Only IDs 17 and 18 lack campaigns.~Read the worked result.
+@14
+
+17/transactions/query/functions-datetime/19 Date, Time and Timestamp Queries
+Manila and UTC reports disagree near midnight. Establish the reporting day before counting.
+DATE stores a calendar day. A timestamp includes time. The lab stores UTC wall times without offsets. AT TIME ZONE first identifies the source zone, then converts to the destination. A half-open interval includes the start and excludes the next start.
+SELECT created_at,(created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Manila' AS local_time FROM transactions WHERE id=64
+The source is 16:00 UTC. Adding eight hours reaches the next Manila day. PostgreSQL date_trunc groups times. MySQL uses CONVERT_TZ with loaded zone data.
+Convert the sample to Manila time.|Compare the two calendar dates.|Verify local midnight on 19 May follows 16:00 UTC on 18 May.
+A UTC date cast before conversion assigns events to the wrong reporting day.
+Count events for 20 May in Manila using UTC bounds.~Subtract eight hours from both midnight boundaries.~Use >= '2026-05-19 16:00' and < '2026-05-20 16:00'.
+What is the UTC offset in hours for Manila in this example?~8~The local day begins eight hours ahead of UTC.~Compare the timestamps.
+Which boundary prevents counting midnight twice?~Exclusive upper bound::Inclusive upper bound|No upper bound~The next period owns its starting instant.~Use a half-open interval.
+@6
+@17
+
+18/api_requests/query/functions-conditional/7 CASE Expressions and Basic Data Analysis
+A spike in dashboard errors needs a percentage with a clear denominator.
+CASE selects the first matching branch. ELSE handles remaining rows. A one for failure and zero for success lets AVG compute a fraction. Multiplying by 100 gives a percentage. Leaving out ELSE excludes successful rows from the average.
+SELECT application,round(100*avg(CASE WHEN status_code>=400 THEN 1 ELSE 0 END),2) AS error_pct FROM api_requests GROUP BY application ORDER BY application
+ROUND limits display to two decimal places. The denominator includes every request for that application.
+Compare application failure percentages.|Change the predicate to >=500 and compare the result.|Confirm dashboard exceeds 10 percent in both reports.
+Filtering failures in WHERE first changes the denominator and can produce a misleading 100 percent.
+Classify API calls slower than one second and report their fraction.~Use latency_ms as the condition.~Average a flag for latency_ms > 1000.
+Which value should represent a successful request in this failure flag?~0~A zero keeps successes in the denominator.~Use a binary indicator.
+Which application exceeds the exercise threshold?~dashboard~Its observed failure rate is above 10 percent.~Read error_pct.
+@20
+
+55/reports/join/queries-table-expressions/12 Investigate Incorrect Advertising Reports
+INC-DB-001 · Finance reports incorrect campaign spend. Investigate the 20 May snapshot before anyone adjusts an invoice.
+Separate stored spend, reported totals and transaction attempts. Compare like dates and keys. A missing report differs from a recorded zero. A failed payment can share a reference with a success. The ticket needs evidence before any correction.
+SELECT c.id,c.spent_today,r.spend AS reported FROM campaigns c LEFT JOIN reports r ON r.campaign_id=c.id WHERE r.id IS NULL OR c.spent_today<>r.spend ORDER BY c.id
+The outer join exposes absent reports. Campaign 6 has an existing snapshot with a PHP 5 gap. Campaign 3 has no report.
+Retrieve active campaigns and failed transactions.|Compare total spending, the top three campaigns and missing reports.|Group repeated references and inspect TX-23. Compare campaigns with and without views.|Submit a summary in the ticket. Include the reporting date, evidence, Finance owner and next update.|Verify the PHP 5 discrepancy and separate missing rows from zero values.
+Never alter a charge to make a dashboard agree. Escalate with identifiers and sanitized evidence.
+Investigate which active campaign has no report but a known report timestamp.~Check the missing report key and campaign status.~Combine r.id IS NULL with c.reported_at IS NOT NULL.
+@1
+@2
+@12
+@19
+@16
+@13
+@23
+@15
+What is the absolute gap in PHP for campaign 6?~5~The stored amounts are 24.90 and 19.90.~Subtract the two known values.
+How should L1 handle TX-23?~Escalate reconciliation::Delete the failure|Refund both attempts~The statuses differ. Finance must verify settlement.~Count attempts and charges separately.

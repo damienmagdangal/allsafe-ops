@@ -5,7 +5,7 @@ export const highlight = (sql) =>
 export function table(e, headers, rows, matched = []) {
   return `<div class="table-wrap" tabindex="0"><table><thead><tr>${headers.map((h) => "<th>" + e(h) + "</th>").join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr class="${matched[i] ? "match" : ""}">${row.map((v) => "<td>" + (v == null ? "<em>NULL</em>" : e(v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : v)) + "</td>").join("")}</tr>`).join("")}</tbody></table></div>`;
 }
-export function explorer(root, c, load) {
+export function explorer(root, c, load, initial = "campaigns") {
   const { schema, esc: e, link } = c;
   function show(name) {
     const t = schema[name],
@@ -24,12 +24,42 @@ export function explorer(root, c, load) {
  <p>Each foreign key (FK) points to one parent when set. Select a related table to follow the link.</p>
  ${table(
    e,
-   ["Column", "Type", "Key", "Nullable"],
+   ["Column", "Type", "Key", "Nullable", "Meaning"],
    t.columns.map((f) => [
      f.name,
      f.type,
      f.name === "id" ? "PK" : f.fk ? "FK → " + f.fk + ".id" : "",
      f.nullable,
+     f.fk
+       ? "Parent " + f.fk + " row"
+       : {
+           id: "Unique row identifier",
+           name: "Display name",
+           reference: "Business reference across attempts",
+           email: "Optional contact address",
+           amount: "Amount in PHP",
+           daily_budget: "Daily limit in PHP",
+           spent_today: "Current UTC day spend in PHP",
+           reported_at: "Last verified report time",
+           application: "Service name",
+           status_code: "HTTP response code",
+           level: "Event severity",
+           latency_ms: "Response time in milliseconds",
+           status: "Recorded state",
+           interval_minutes: "Expected scheduling interval",
+           lag_seconds: "Replica delay in seconds",
+           waits: "Waiting sessions",
+           cpu_pct: "CPU use in percent",
+           max_sessions: "Connection ceiling",
+           sessions: "Open sessions",
+           ticket: "Service Desk reference",
+           version: "Release identifier",
+           creative: "Advertisement label",
+           message: "Event detail",
+           spend: "Report spend in PHP",
+           total: "Invoice value in PHP",
+           report_day: "UTC reporting day",
+         }[f.name] || f.name.replaceAll("_", " ") + " (UTC)",
    ]),
  )}
  <h3>Seed preview</h3>${table(
@@ -53,9 +83,9 @@ export function explorer(root, c, load) {
       root.querySelector(".load").onclick = () =>
         load("SELECT * FROM " + name + " ORDER BY id LIMIT 10");
   }
-  show("campaigns");
+  show(initial);
 }
-function query(c, data) {
+export function query(c, data) {
   if (c.pending) return Promise.reject(Error("Wait for the current query."));
   const w = (c.worker ??= new Worker(new URL("./worker.js", import.meta.url), {
     type: "module",

@@ -1,0 +1,92 @@
+49/database_metrics/monitor/app-pg-isready/18 Bash Scripting for Database Health Checks
+The overnight shift needs a bounded readiness check that reports a meaningful exit code.
+A probe must identify the endpoint, timeout and failure layer. pg_isready returns 0 for accepting, 1 for rejecting, 2 for no response and 3 for invalid parameters. An accepting server can still reject the application role. A separate authenticated SELECT tests a different layer.
+SELECT 1 AS ok,max(sampled_at) AS latest FROM database_metrics
+Use pg_isready -h db.test -t 3 in the simulation design. -t sets seconds. On an isolated local client run pg_isready -h 127.0.0.1 -t 3; rc=$?; printf 'readiness=%s\n' "$rc". Capture the status before another command replaces it.
+Compare a successful response with simulated status 2.|Run the example query to check data freshness separately.|Design a scheduled probe with a three-second limit and escalation after three missed samples. Log times and exit codes.
+Do not embed passwords in a script. Stop retries when the incident procedure requires escalation.
+Design a second check for a database that accepts TCP but rejects a role.~Use a read-only SQL probe.~Run psql -X -v ON_ERROR_STOP=1 with an approved connection and SELECT 1.
+Which exit code indicates no response from pg_isready?~2~The server did not respond before the deadline.~Read the exit code list.
+Which shell variable holds the last exit status?~$?~Capture it immediately after the probe.~Look after rc=.
+Does status zero prove application login?~No::Yes~The utility checks server readiness independently.~Separate listener and authentication.
+
+50/job_runs/query/python/6 Python for Database Administration
+Engineering needs a small report for an approved job ID. Keep the code independent of supplied values.
+A driver opens a database session. Psycopg 3 connects to PostgreSQL. MySQL Connector/Python connects to MySQL. Bind values separately from SQL text. Close cursors and connections even when execution fails. Log the error class and context without exposing connection strings.
+SELECT count(*) AS failures FROM job_runs WHERE job_id=1 AND status='failed'
+In a local Python environment with psycopg installed use the supplied script. %s marks a bound value. A one-element tuple needs a trailing comma. The connection context closes on exit. For MySQL use mysql.connector.connect and cursor.execute with a parameter tuple. Close both handles in finally.
+Run the literal query in AdOps.|Compare it with the parameterized example. Change the bound job from 1 to 2 in the local model.|Expect 11 failures for job 1 and zero for job 2. Handle an unavailable database separately from a zero count.
+Never insert input into SQL with a Python f-string. Parameters bind values. Use approved identifiers for table names.
+Design a report accepting a status and job ID separately.~Use two placeholders.~Pass the job ID and status in matching tuple order.
+How many failed job 1 runs are recorded?~11~Runs 5 through 15 failed.~Read failures.
+Which driver does the PostgreSQL example use?~psycopg|psycopg 3~This is the current Psycopg interface.~Read the import.
+What should the script report when login fails?~An explicit error::Zero failed jobs|A successful check~No rows were read. Zero would misrepresent the result.~Separate absence of data from failed collection.
+
+51/job_runs/query/queries-with/6 Data Pipelines, ETL and Data Quality Monitoring
+A pipeline reports completion without an end event. Determine whether the dashboard can trust its watermark.
+Extract, transform and load (ETL) moves source events into reporting tables. A watermark records the last verified boundary. Validate counts, unique keys, missing values and totals before advancing it. An idempotent replay produces the same business result when repeated.
+SELECT id,job_id,status,finished_at FROM job_runs WHERE status='completed' AND finished_at IS NULL
+The predicate looks for an inconsistent transition. It excludes legitimately running jobs. A known successful end timestamp gives a safer reporting cutoff.
+Identify the incomplete completion record.|Compare the last successful report with the dashboard clock.|Hold the watermark at 09:00 for job 1. Request a replay plan with duplicate detection and post-run reconciliation.
+A scheduler start event cannot prove data reached its destination.
+Check for conversion events whose amount is missing.~Inspect NULL independently of zero.~Group conversions by amount IS NULL.
+Which run reports completion without a finish time?~17~The ingestion job lacks the expected terminal event.~Read id rather than job_id.
+Which property protects repeated replay from double counting?~idempotency|idempotence~Repeating the operation preserves its business effect.~Think about safe retries.
+@21
+@37
+
+52/deployments/app/aws/16 Cloud Database Administration
+Allsafe plans a managed PostgreSQL migration. Prepare a simulation that needs no paid account.
+Amazon RDS and Azure Database for PostgreSQL Flexible Server manage infrastructure tasks. Customers still own data, query design, access policy and recovery testing. Use a private endpoint, restricted routes, TLS and an application identity. Multi-zone availability and read scaling solve different needs.
+SELECT application,version FROM deployments ORDER BY application
+Use the release list as the client inventory. Map both clients to a private writer endpoint. Test a separate read endpoint only for latency-tolerant work. Verify provider-specific role restrictions and backup retention.
+Draw private routes for the worker and dashboard.|Model a DNS change and an 80-second replica delay.|Keep writes on the primary. Document a rollback endpoint, connection refresh, cost limit and restore test.
+Managed backups still need validation. Do not open a public listener to solve a private routing problem.
+Choose a home-lab substitute for a paid replica.~Use the two endpoint recordings.~Compare a current writer sample with a delayed reader behind the private application.
+Which component should receive new writes?~Private writer endpoint::Read-only replica|Public monitoring page~The writer accepts changes under the application role.~Trace the worker path.
+Which controls remain customer responsibilities?~Application grants|Query design::Provider hardware replacement|Physical data center cooling~The customer controls application behavior and access.~Review the shared responsibility boundary.
+Does a multi-zone deployment eliminate restore testing?~No::Yes~Availability cannot reverse logical damage.~Consider an erroneous import.
+
+53/database_metrics/monitor/metrics/18 Database Observability and Automated Alerting
+A noisy alert opens repeated incidents. Design a workflow that groups related failures and requests human approval.
+Prometheus collects time series. Grafana presents trends. Alertmanager groups notifications by stable labels. A fingerprint identifies an ongoing condition. A manual n8n workflow can validate a synthetic event and request an incident update. Keep Telegram and Discord payloads free of sensitive data.
+SELECT min(sampled_at) AS first_high,max(sampled_at) AS last_high,count(*) AS samples FROM database_metrics WHERE cpu_pct>=90
+The example measures high CPU samples. Check consecutive times separately. A simulated alert fires after three high samples. Group by service and symptom. Use a separate signal for missing telemetry.
+Inspect the sustained pressure window.|Send the same simulated observation three times and compare incident counts.|Route one update to the owner. Require human approval before simulated recovery. Confirm resolution produces a final record.
+Do not use the timestamp as a fingerprint. This creates a new incident on every poll. No external service is configured.
+Design an alert for stale reporting rather than server CPU.~Measure age since the last verified success.~Group by service and job_id. Suppress duplicates while the ticket remains open.
+Which component collects the time series?~Prometheus~It scrapes metrics at regular intervals.~Separate collection from visualization.
+How many incidents should three events with one active fingerprint produce?~1~The workflow updates a single open record.~Count unique active keys.
+Who must approve a service-changing response?~Authorized human::Alert label|Incoming webhook~An alert alone cannot authorize a change.~Keep the approval boundary.
+
+54/api_requests/query/sre/7 Application Reliability and Database Operations
+The team proposes 99 percent successful requests. Check actual performance before accepting another release.
+A service level indicator (SLI) measures an outcome. A service level objective (SLO) sets the target over a defined window. The error budget permits a bounded number of bad events. Measure user-facing failures separately from database health. A healthy process can serve stale results.
+SELECT count(*) AS requests,count(*) FILTER (WHERE status_code>=400) AS bad,round(100*avg(CASE WHEN status_code<400 THEN 1 ELSE 0 END),2) AS success_pct FROM api_requests
+FILTER applies a condition to one aggregate. Keep the entire sample as the denominator. For a 99 percent objective, 420 requests permit at most four failures.
+Compute the observed success rate.|Compare the bad count with the four-request budget.|Recommend a release review when the budget is exhausted. Add a separate report freshness indicator.
+A single short sample cannot establish monthly compliance. State the actual observation window.
+Calculate the maximum failures for a 99.9 percent goal over 10000 requests.~Subtract the target from one.~Multiply 0.001 by the request count.
+How many failures can 420 requests tolerate at 99 percent success?~4~Five failures exceed 1 percent of 420.~Round the allowance down.
+Which term names the measured outcome?~SLI|service level indicator~The indicator reports what happened.~Separate measurement from the target.
+Is the sample within the stated budget?~No::Yes~The observed failures exceed four.~Compare bad with the allowance.
+@38
+
+57/database_metrics/app/monitoring/17 Enterprise Advertising Platform Reliability
+PRJ-DB-001 · A dashboard release coincides with slow requests and disputed spend. Lead the simulated review. Keep billing writes under owner control.
+At 09:15 the reporting worker lost INSERT access. Dashboard 7.1 deployed at 11:30 UTC. Only new nodes produced 502 responses in a controlled comparison. A new report plan scanned 100000 rows in 5200 ms. The prior plan read 42 rows in 18 ms. Session 42 waited for 17. Sessions reached 96 of 100. CPU reached 92 percent. Replication lag reached 80 seconds against a 30-second target. These findings need separate owners.
+SELECT max(cpu_pct) AS peak_cpu,max(waits) AS peak_waits,max(lag_seconds) AS lag,max(sessions) AS sessions FROM database_metrics
+MAX gives each peak independently. Compare raw sample times, releases, request IDs and the report watermark. A deployment rollback alone cannot repair earlier missing data.
+Trace the proxy, application, JDBC pool, writer, replica and scheduled reporting path.|Review deployments, application logs, transaction references and missing reports. Compare the two plans and the blocking chain.|Prepare an Engineering escalation with resource peaks, timeline, query evidence and the earlier reporting issue. Assign the access review to the DBA.|Design an approved rollback to the prior release. Drain affected nodes, verify compatibility, test a canary and preserve data. Reconcile any replay before reopening billing.|Define alerts for HTTP failures, saturation, blocking, lag and stale reports. Record an RCA, recovery runbook and shift handover in KMS.|Verify fresh reports, reconciled totals, released waits, lag below 30 seconds and successful requests. Record the next owner, update time and residual risk.
+The report failure predates version 7.1. Keep the permission issue separate from the deployment regression. Never promote a lagging replica without review.
+Draft an alternative when application rollback would conflict with a schema migration.~Separate application compatibility from database recovery.~Pause the rollout and request a reviewed forward fix or a verified recovery plan.
+@23
+@25
+@26
+@19
+Which dashboard version introduced the observed regression?~7.1~The controlled comparison isolates the new nodes.~Read the release timeline.
+Which PID blocks session 42?~17~The supplied wait chain points to session 17.~Identify the lock owner.
+How many percentage points below full CPU was the peak?~8~The peak was 92 percent.~Subtract the peak from 100.
+Which issue predates the dashboard deployment?~Worker INSERT denial::New node 502|New dashboard plan~The worker failed over two hours earlier.~Compare UTC times.
+What is the maximum acceptable lag threshold in seconds in the case?~30~The recovery plan targets less than 30 seconds.~Separate target from peak.
+Which deliverables support operational handover?~RCA|Recovery runbook|Next owner and update::Account password|Unverified blame~The next shift needs evidence and responsibility.~Include operational records only.

@@ -1,0 +1,90 @@
+31/database_metrics/monitor/monitoring-stats/2 PostgreSQL Administration and Diagnostics
+An application reports intermittent PostgreSQL errors. Confirm which layer is reachable.
+The postmaster accepts connections and starts backends. Ubuntu cluster units commonly use postgresql@16-main. Verify the cluster with pg_lsclusters before reading status. postgresql.conf controls settings. pg_hba.conf checks client authentication rules in order. SHOW config_file and SHOW hba_file require suitable access.
+SELECT sampled_at,sessions,waits FROM database_metrics ORDER BY sampled_at DESC LIMIT 3
+These samples model server pressure. In psql inspect pg_stat_database for database counters and pg_stat_activity for sessions. pg_locks lists granted and requested locks. Other users’ details may need pg_read_all_stats.
+Test readiness and SELECT 1 in the terminal.|Compare PostgreSQL activity and lock evidence.|Read the service journal and configured PostgreSQL log. Record the waiting PID and SQLSTATE separately.
+A running Ubuntu meta-unit alone cannot confirm cluster availability.
+Determine why port 5433 fails while 5432 accepts connections.~Compare the endpoint with ss -lnt.~Check the JDBC configuration before requesting a service restart.
+Which file defines PostgreSQL client authentication rules?~pg_hba.conf~The first matching record controls authentication.~Look for host-based authentication.
+Which recorded PID waits on a lock?~42~Its wait type is Lock.~Inspect pg_stat_activity.
+@24
+
+32/database_metrics/monitor/mysql/3 MySQL Administration and Diagnostics
+Billing rejects new MySQL connections during a promotion. Determine the capacity limit before escalating.
+mysqld manages clients. InnoDB provides transactional storage, row locks and crash recovery. Ubuntu commonly uses mysql.service. Other packages use mysqld.service. SHOW PROCESSLIST lists visible connections. PROCESS grants wider visibility. Performance Schema instruments waits and statements when enabled.
+SELECT sessions,max_sessions,100.0*sessions/max_sessions AS pct FROM database_metrics ORDER BY sampled_at DESC LIMIT 1
+The PostgreSQL fixture models the ratio. Use the distinct MySQL recording below for the actual scenario. SHOW GLOBAL STATUS returns server counters. SHOW VARIABLES reports configuration. Check log_error for the MySQL error destination.
+Compare Threads_connected with max_connections in the MySQL terminal.|Inspect sleeping threads and the error log.|Report 150 of 150 slots occupied and error 1040. Escalate to the DBA and application owner.
+A sleeping session can be a normal pooled connection. Do not disconnect it without authorization.
+Check whether Performance Schema thread count must equal connected users.~Identify background threads.~Compare the two counts in the recording.
+Which MySQL error number indicates too many connections?~1040~The server rejected a connection at the ceiling.~Inspect the error log.
+How many ordinary connection slots remain in the MySQL case?~0~All 150 slots are occupied.~Subtract connected from maximum.
+Which storage engine supports the transactions described here?~InnoDB::CSV|MEMORY~InnoDB provides transactional row storage.~Review the engine responsibilities.
+
+33/invoices/monitor/oracle/4 Oracle Administration and Diagnostics
+The invoice application receives ORA-12514. Capture the service mismatch without changing the listener.
+An Oracle instance combines memory and processes. A database contains persistent files. A container database (CDB) hosts pluggable databases (PDBs). A SID identifies a local instance. A service name routes a client to a workload or PDB. The listener must know that service.
+SELECT id,issued_at FROM invoices WHERE id=1
+The browser checks synthetic invoice data in PostgreSQL. In the Oracle recording use SQL*Plus with host:port/service. V$INSTANCE reports instance state. V$DATABASE reports open mode. V$SESSION and V$SQL show activity. Ask for approved access.
+Compare the failed connection with lsnrctl services.|Test the listed service in the simulation.|Read V$INSTANCE and the alert log. Report the instance, registered service and error separately.
+A healthy instance cannot make an unregistered service name valid. Avoid guessing SIDs.
+Explain why ORA-12541 requires a different first check.~Compare a missing listener with a missing service.~Verify host and port reachability before service registration.
+Which service does this listener know?~ADPDB~The listener lists this service as ready.~Read the registration output.
+What instance name appears in V$INSTANCE?~ORCL~The instance supports the registered service.~Separate instance from PDB.
+Which view contains cached statement statistics?~V$SQL~It includes executions per cursor.~Use the statement view.
+
+34/deployments/app/java/10 Application Database Connectivity
+Java workers time out after a release. Identify the failed step between client and database.
+JDBC opens a driver connection. In jdbc:postgresql://db.test:5432/adops, the host needs DNS resolution. TCP needs a reachable port. TLS verifies identity before credentials reach the service. The pool reuses sessions. Connection, pool acquisition and query timeouts have different causes.
+SELECT application,version,deployed_at FROM deployments ORDER BY deployed_at DESC
+Review release order before attributing failure. PostgreSQL JDBC uses sslmode=verify-full for certificate and hostname checks. MySQL JDBC uses different property names. Confirm the actual driver.
+Follow the path from DNS to the pool.|Compare a refused port with 10 borrowed slots and 23 waiting clients.|Record the exact timeout and correlate borrower pressure with SQL waits. Escalate persistent impact.
+A HikariPool timeout does not prove that PostgreSQL refused a network connection.
+Classify a hostname mismatch during TLS negotiation.~Check which handshake completed.~Compare the JDBC host with certificate subject alternative names.
+Which layer resolves db.test?~DNS~The driver needs an address before connecting.~Start before TCP.
+How many clients wait for pool slots in the incident?~23~The pending count represents waiting clients.~Inspect the case snapshot.
+Which evidence distinguishes pool exhaustion?~No idle slots|Pending borrowers::A successful DNS answer|One deployed version~These signals show demand exceeding available pool capacity.~Inspect the pool.
+
+35/database_metrics/monitor/metrics/18 Database Monitoring and Alerting
+The NOC sees a failed probe. Decide whether customers also lost access.
+Availability measures successful requests. Saturation measures resource pressure. Track concurrent sessions, failed connections, disk use, response percentiles and traffic rate. A missing sample differs from zero. Compare the exporter with a direct health check. Require a sustained threshold before paging on noisy gauges.
+SELECT count(*) AS high_samples FROM database_metrics WHERE sessions>=0.9*max_sessions
+The threshold is 90 percent. Each row represents one minute. A count measures sample volume. It cannot prove consecutive pressure without checking times.
+Count high samples.|Inspect the monitoring outage recording and compare SELECT 1 with exporter 403.|Confirm 30 high samples in the dataset. Route exporter access failure separately from database availability.
+Calling every exporter failure a database outage can trigger unnecessary restarts.
+Find the first sample above the threshold.~Keep the same condition.~Use min(sampled_at) instead of count(*).
+How many samples meet the threshold?~30~The final 30 minutes show 96 sessions.~Inspect high_samples.
+Which HTTP code appears for the exporter?~403~The exporter lacks access even though a database check succeeds.~Read the case log.
+Does a missing gauge prove zero sessions?~No::Yes~Telemetry can fail independently.~Check for missing observations.
+@31
+
+36/application_logs/monitor/ubuntu/7 Application Support Troubleshooting
+Customers receive intermittent HTTP 500 responses. Identify the operation that fails before asking for changes.
+A request ID connects proxy, Java and SQL events. HTTP 500 describes the application response. SQLException can wrap a specific SQLSTATE. Compare timestamps, deployment version, process health, disk space and the exact rejected action. Identify which observations belong to the same request.
+SELECT logged_at,application,message FROM application_logs WHERE level='ERROR' ORDER BY logged_at LIMIT 5
+The earliest errors show two services. Use journalctl -u worker --since 09:00 to narrow the window. grep -n prints line numbers. Redact sensitive data.
+Compare Linux service state and application logs.|Read the PostgreSQL error and identify its object.|Report HTTP impact and the rejected operation. Record which causal links still need request tracing.
+A matching timestamp is weaker than a shared request ID. Avoid presenting correlation as proof.
+Prepare a handover for the next shift with two open hypotheses.~Separate worker writes and API reads.~List the request ID, last success, service owner and next check.
+Which status represents the observed internal error?~500~The application reports an internal failure.~Inspect the HTTP entry.
+What database object needs a privilege review?~reports~SQLSTATE 42501 accompanies a rejected table operation.~Read the worker log.
+What should accompany an escalation?~UTC timeline|Redacted request ID::Password|Unverified blame~Time and request identity let Engineering reproduce the investigation.~Protect credentials.
+
+56/database_metrics/monitor/monitoring-stats/10 Advertising Platform Experiences Intermittent Failures
+INC-DB-002 · Dashboard response time rises during peak traffic. Customers see intermittent failures. Prepare an Engineering escalation.
+At 11:30 UTC dashboard 7.1 shipped. At 11:31 sessions rose from 36 to 96 of 100. By 11:45 the pool had 10 active, zero idle and 23 pending clients. HikariPool reported an acquire timeout. Health checks still returned 200. A sample report scan took 5.2 seconds. The query limit was five seconds. PID 42 waited for PID 17. Distinguish symptoms, bottlenecks and unconfirmed change causes.
+SELECT min(sampled_at) AS first_pressure,max(sessions) AS peak,max(waits) AS waits FROM database_metrics WHERE sessions>=90
+MIN finds the start of sampled saturation. MAX identifies peaks that may occur at different times. Compare the detailed timestamps before drawing conclusions.
+Check service availability, resource use and PostgreSQL readiness in the terminal.|Compare the database ceiling with pool occupancy and pending borrowers.|Inspect the slowest calls. Review pg_stat_activity and pg_locks. Identify the waiting session and likely connection pressure.|Prepare an Engineering escalation with the customer impact, UTC timeline, evidence, unanswered questions and next update.|Require stable response time below five seconds, free pool capacity and successful customer requests before closure.
+Neither a release timestamp nor one long query proves the entire causal chain. Do not increase connection limits or terminate a blocker.
+Propose a test that separates a pool leak from slow SQL.~Compare time borrowed with database execution time.~Look for long-held idle sessions after SQL finishes.
+@24
+@26
+Which HTTP code does the health probe return?~200~A working probe can coexist with failed transactions.~Read the timeline.
+How many pool slots are idle?~0~All ten slots are borrowed.~Compare active and total.
+How many database slots remain at peak?~4~The sample shows 96 of 100 occupied.~Separate database capacity from pool size.
+Which session waits for PID 17?~42~The activity evidence identifies the waiter.~Read the lock timeline.
+Which exception points to borrower pressure?~HikariPool timeout::UnknownHostException|ORA-12514~A pool acquisition deadline expired.~Look for pending clients.
+Has the deployment been proven to be the cause?~No::Yes~The timing supports investigation but does not prove causation.~Compare release groups.
+Which actions fit L1 authority?~Send a redacted timeline|Request DBA review::Kill PID 17|Raise max_connections~Authorized owners decide mitigation.~Preserve evidence before changes.

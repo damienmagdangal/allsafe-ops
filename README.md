@@ -1,6 +1,6 @@
 # Allsafe Ops
 
-Allsafe Ops is an unofficial Linux and network administration training environment. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
+Allsafe Ops is an unofficial training environment for Linux, networking and database support. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
 
 Run a local Service Desk shift. Investigate an isolated Linux guest and validate its state. Publish the incident report. The control plane uses FastAPI and SQLite. Docker and VirtualBox run separately from the web service. AI, hosted accounts and n8n are optional.
 
@@ -13,6 +13,12 @@ Open **Operations Center → Linux System Administration → Start Lesson**. Cho
 ## Learn Network Administration
 
 Open **Operations Center → Network Administration → Continue Learning**. The [network pathway](docs/NETWORK_INVENTORY.md) includes 54 topics and three practical challenges. Follow the [web-only setup](docs/DEPLOYMENT.md#learning-pathways-without-a-provider) to use the simulations without a guest provider.
+
+## Learn SQL and Database Support
+
+Open **Operations Center → SQL and Database Support → Start Lesson**. Or open [Introduction to Databases](http://127.0.0.1:8000/#sql/1) after sign-in. The [SQL pathway](docs/SQL_INVENTORY.md) includes 54 topics and three practical challenges. Run PostgreSQL in your browser or download the [AdOps practice lab](allsafe_ops/static/adops/allsafe-adops.zip).
+
+See the [SQL learner guide](docs/USER_GUIDE.md#start-sql-and-database-support) for query checks, troubleshooting tickets and the optional six-hour interview course.
 
 ## Start a local shift
 On Ubuntu with Python 3.12 and Docker installed, run `./scripts/install.sh` from the repository root. Create a training account with `.venv/bin/python -m allsafe_ops add-user analyst01 --role Learner`. Run `.venv/bin/python -m allsafe_ops serve` in one terminal. Run `.venv/bin/python -m allsafe_ops worker` in a second terminal. Open http://127.0.0.1:8000 and select **Infrastructure Lab → Restore the shift handoff**. The deployment manual includes Windows and Compose procedures.

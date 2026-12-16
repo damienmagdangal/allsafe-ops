@@ -1,0 +1,73 @@
+43/database_metrics/monitor/diskusage/9 Database Storage and Capacity Management
+A PostgreSQL data mount has 12 GiB free. Growth averages 3 GiB per day. Forecast the latest intervention point.
+Data files, indexes, temporary spills and write-ahead logs (WAL) compete for space. A full disk or exhausted inode table can interrupt writes. Retained WAL can indicate archive or replication trouble. Measure the affected filesystem. A projection assumes constant growth and excludes emergency headroom.
+SELECT 12.0/3 AS days_left, max(waits) AS max_waits FROM database_metrics
+Divide remaining GiB by daily GiB. The wait count adds context but does not measure disk use. Use df -h and df -i on the actual data mount.
+Compute the remaining days at the observed rate.|Change the divisor to 6 and reserve 2 GiB by reducing the numerator to 10.|Report less than two days of usable margin. Escalate actual failed writes immediately.
+Never delete WAL or database files manually. The Linux terminal shows a separate healthy sample. Use the incident mount evidence.
+Determine whether a weekly review is frequent enough for this mount.~Compare seven days with the estimated exhaustion time.~Specify an alert before the required change lead time.
+How many days remain without headroom at the original rate?~4~Twelve divided by three gives four.~Use GiB per day.
+Which checks distinguish byte and inode exhaustion?~df -h|df -i::ip route|dig~The two views show capacity and metadata separately.~Use filesystem tools.
+What should happen first when writes fail at full capacity?~Escalate to storage and DBA owners::Delete WAL|Retry payments repeatedly~Recovery must preserve consistency.~Avoid destructive changes.
+
+44/transactions/plan/routine-vacuuming/14 Database Maintenance and Statistics
+A bulk load left a large gap between estimated and actual rows. Review maintenance evidence before proposing a fix.
+PostgreSQL retains old row versions for concurrent readers. VACUUM reclaims reusable space. ANALYZE samples data for planner statistics. Autovacuum schedules both activities. MySQL InnoDB uses persistent optimizer statistics and background purge. Oracle uses optimizer statistics maintained through DBMS_STATS and automated tasks.
+SELECT status,count(*) AS actual FROM transactions GROUP BY status ORDER BY status
+The grouping measures actual distribution. In a disposable PostgreSQL lab inspect SELECT last_analyze,last_autoanalyze FROM pg_stat_user_tables WHERE relname='transactions'. A NULL timestamp alone cannot prove failure.
+Measure failed and successful row counts.|Compare the distribution with an estimate of five failures.|Confirm 37 failures in the clean sample. Request a statistics review with load and maintenance times.
+Ordinary VACUUM usually retains relation space. VACUUM FULL can rewrite and lock a table. Refer intrusive maintenance to the DBA.
+Determine whether a stale estimate or a full filesystem better explains a bad plan.~Compare estimated and observed rows with disk usage.~Inspect the plan model and request the most recent statistics timestamp.
+Which PostgreSQL operation samples planner statistics?~analyze|analyse~It updates selectivity estimates.~Separate cleanup from sampling.
+How many failed transactions occur in the clean sample?~37~Every sixth attempt fails among 224 rows.~Read the grouped result.
+Does regular VACUUM guarantee OS disk space returns?~No::Yes~It normally frees space for reuse inside the relation.~Distinguish internal and external free space.
+@35
+
+45/invoices/app/continuous-archiving/15 Backup, Recovery and Point-in-Time Recovery
+An incorrect import committed at 10:15. The last base backup finished at 02:00. Plan a recovery before the bad change.
+Point-in-time recovery restores a base backup and replays logs to a chosen boundary. PostgreSQL needs a complete WAL sequence. MySQL can replay binary logs after a suitable backup. Oracle uses redo and archived logs. RPO measures tolerable data loss. RTO measures tolerable recovery time.
+SELECT timestamp '2026-05-20 10:15'-timestamp '2026-05-20 10:12' AS lost_window,count(*) AS expected_rows FROM invoices
+The simulated restore reaches 10:12. Compare the three-minute loss with an RPO of five minutes. The restore took 42 minutes. The RTO is 30 minutes.
+Choose an isolated recovery target and confirm archive continuity.|Compare the achieved recovery with both objectives.|Verify 18 invoices and PHP 5215.50. Require owner approval before cutover. Escalate the missed time objective.
+A replica can reproduce a bad write. It cannot replace independent backups.
+Plan the response when one required archive segment is missing.~Identify the last continuous log sequence.~Report the earliest gap and request an alternate backup chain.
+Which target did the rehearsal miss?~RTO::RPO|Both~Recovery exceeded the permitted 30 minutes.~Compare duration with the limit.
+How many minutes of data fall outside the recovered snapshot?~3~10:12 precedes 10:15 by three minutes.~Subtract the two times.
+Which PostgreSQL log stream must be continuous?~WAL|write-ahead log|write ahead log~Replay needs all changes after the base backup.~Think about recovery records.
+
+46/database_metrics/app/warm-standby/16 Replication and High Availability
+A customer sees an old balance on one dashboard node. Verify read routing and replication lag.
+A primary accepts changes. A standby replays them. Asynchronous replication can leave a replica behind committed writes. Synchronous configurations trade write latency for stronger confirmation. Failover promotes another server. The old writer must be isolated to prevent competing updates.
+SELECT sampled_at,lag_seconds FROM database_metrics ORDER BY lag_seconds DESC,sampled_at LIMIT 3
+The highest lag occurs after 11:30. Compare the same key on writer and reader. PostgreSQL pg_stat_replication exposes sender state to approved monitoring roles.
+Find the peak delay.|Compare it with a 30-second freshness requirement.|Request a DBA check of replay and routing. Verify both endpoints show the same committed record after recovery.
+Lag time alone cannot justify promotion. Check the writer, replication health and approved failover plan.
+Estimate how long a newly committed update could remain invisible on a delayed reader.~Compare the request time with replay progress.~Separate replica delay from cache age.
+Which endpoint normally accepts writes in this architecture?~Primary::Read replica|Metrics exporter~The primary owns the write role.~Trace the writer.
+What must happen before enabling a replacement writer?~Isolate the old writer::Delete backups|Disable audit logs~Fencing prevents split-brain writes.~Ensure a single authority.
+@25
+
+47/advertisers/monitor/ddl-priv/5 Database Security and Access Auditing
+A contractor requests full database access to review missing customer contacts. Define a minimal evidence set.
+Least privilege grants only required objects and operations. Named accounts preserve accountability. Roles group access. Views can hide sensitive columns. Log the request, approver, scope, start time and expiry. Review actual access after the task. Avoid copying secrets into diagnostic exports.
+SELECT id,email IS NULL AS needs_contact FROM advertisers WHERE id<=4 ORDER BY id
+The Boolean projection reveals whether an address exists without returning it. Filtering alone does not enforce access control. An authorized owner must publish and grant an approved view.
+Identify the minimum output needed.|Compare projected fields with the table definition.|Recommend a time-limited read grant on a restricted view. Verify the ticket omits email values.
+A shared administrator account prevents attribution. Never publish a client password or connection secret.
+Design a similar report for missing conversion amounts.~Return a Boolean instead of the amount.~Select id and amount IS NULL from conversions.
+Which output supports the task without sharing contact data?~ID and missing flag::Full email export|Shared password~The flag answers the stated question.~Minimize disclosure.
+Which fields support accountability?~Named operator|Approval record::Reusable password|Anonymous login~Identity and authorization establish responsibility.~Preserve an audit trail.
+Does a SELECT projection revoke underlying table access?~No::Yes~Only controlled privileges restrict other queries.~Distinguish presentation and permission.
+
+48/deployments/monitor/monitoring/17 Advanced Database Incident Investigation
+Two deployments and two error patterns overlap. Construct a timeline before recommending rollback.
+A timeline separates the first symptom from later failures. Normalize event times to UTC. Compare affected and unaffected cohorts. Record the evidence source and remaining uncertainty. An RCA must separate a verified mechanism, contributing conditions and open questions.
+SELECT application AS component,deployed_at AS event_time,version AS detail FROM deployments UNION ALL SELECT application,logged_at,message FROM application_logs WHERE id<=3 ORDER BY event_time
+Aliases align compatible columns. UNION ALL keeps all events. Early worker errors precede the dashboard release. A later release cannot explain an earlier symptom.
+Order the first events and releases.|Compare the worker failure with the 11:30 dashboard deployment.|Draft two separate investigation paths. Include a test that could disprove each theory.
+Never merge all errors into one incident cause solely because the timestamps overlap.
+Determine whether version 3.2 alone explains every worker error.~Inspect the earliest worker timestamp.~Compare log ID 1 with the worker release time.
+Which application deployed at 11:30?~dashboard~The deployment row names dashboard version 7.1.~Inspect the later release.
+Can that deployment explain the earlier 09:02 worker error?~No::Yes~The worker event occurred first.~Order the events.
+Which evidence would strengthen attribution?~Controlled comparison of versions::Timing alone|Unrelated queue size~Compare similar requests on changed and unchanged nodes.~Choose a controlled test.
+@36

@@ -1,0 +1,74 @@
+37/transactions/query/queries-with/12 Advanced Common Table Expressions
+Billing wants successful and attempted revenue in one auditable result. Preserve one row per campaign through several stages.
+Chain CTEs by referencing earlier names. A filter stage defines valid rows. An aggregate stage fixes the grain. A final join restores missing entities. PostgreSQL can inline singly referenced side-effect-free work or materialize intermediate results. Inspect the plan before forcing MATERIALIZED.
+WITH paid AS (SELECT * FROM transactions WHERE status='success'), sums AS (SELECT campaign_id,sum(amount) AS amount FROM paid GROUP BY campaign_id) SELECT c.id,coalesce(s.amount,0) AS settled FROM campaigns c LEFT JOIN sums s ON c.id=s.campaign_id WHERE c.id<=4 ORDER BY c.id
+paid excludes failures. sums groups payments before the join. COALESCE supplies zero only for a campaign with no recorded successes.
+Trace each CTE output by replacing the final SELECT with SELECT * FROM sums.|Add count(*) AS attempts to sums and project s.attempts.|Check the counts against raw successful transactions for campaign 1.
+A CTE alone does not deduplicate attempts. Confirm the required business key first.
+Calculate successful revenue by customer from the campaign totals.~Reuse sums before joining owners.~Group the final projection by c.advertiser_id.
+Which CTE determines the final amount per campaign?~sums~It aggregates the filtered inputs.~Find the GROUP BY stage.
+What key links the summarized values back to c.id?~campaign_id|s.campaign_id~The summary retains its grouping key.~Read ON.
+What protects sums from raw impression multiplication?~Aggregate before the join::Remove the filter|Sort twice~Grouping fixes one value per campaign before adding dimensions.~Identify the grain.
+@32
+
+38/campaigns/query/tutorial-window/12 Window Functions and Analytical SQL
+Operations needs a spending rank within each customer without losing individual campaign details.
+OVER applies a window function while keeping input rows. PARTITION BY restarts calculations per customer. ROW_NUMBER gives a unique sequence. RANK skips positions after ties. DENSE_RANK keeps consecutive ranks. LAG reads the previous value. LEAD reads the next. Use an explicit frame for a running total.
+SELECT id,advertiser_id,spent_today,row_number() OVER w AS pos,lag(spent_today) OVER w AS prior,sum(spent_today) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running FROM campaigns WHERE advertiser_id IN (1,2) WINDOW w AS (PARTITION BY advertiser_id ORDER BY id) ORDER BY advertiser_id,id
+The named window orders campaign IDs per advertiser. The first row has no predecessor. Each running sum adds the current row.
+Compare running totals for the two customers.|Replace lag with lead and inspect the last row per customer.|Verify row numbering starts at 1 for each customer and LEAD ends with NULL.
+Adding a unique ID to the ranking key removes ties. Use it only where a deterministic row sequence is required.
+Compare RANK and DENSE_RANK over three values 10, 10 and 20.~Use a VALUES table ordered by amount.~Try SELECT v,rank() OVER (ORDER BY v),dense_rank() OVER (ORDER BY v) FROM (VALUES (10),(10),(20)) AS t(v).
+Which function reads the following row?~lead~It looks forward within the partition.~Compare with LAG.
+What RANK does 20 receive after 10 and 10 in ascending order?~3~Both tens occupy the first two positions.~Count lower rows.
+What DENSE_RANK does 20 receive?~2~Only one distinct lower value exists.~Count lower groups.
+@33
+
+39/api_requests/plan/using-explain/8 Query Execution Plans
+A report exceeded its time budget. Explain the plan before recommending mitigation.
+Read plan nodes from their inputs upward. Sequential scans visit a relation. Index scans follow ordered keys. A nested loop probes an inner path per outer row. A hash join builds a lookup table. A merge join walks sorted inputs. Cost uses planner units. Actual duration uses milliseconds.
+SELECT id,latency_ms FROM api_requests WHERE latency_ms>1000 ORDER BY latency_ms DESC,id LIMIT 5
+The filter finds slow calls. The sort and limit select five examples. In the downloaded lab prepend EXPLAIN (COSTS ON) to inspect estimates.
+Compare sequential and indexed simulations.|Compare estimated rows with observed rows and record their ratio.|Switch to the join case. Identify both inputs and compare elapsed time separately from cost.
+EXPLAIN ANALYZE executes the statement. Do not run it on production workloads without review.
+Investigate a plan estimating 10 rows and returning 1000.~Compute the error factor.~Review selectivity and statistics before asking for an index.
+Which plan value measures estimated work rather than milliseconds?~cost~Planner units allow relative comparison.~Separate estimates from actual runtime.
+What is the factor between 1000 actual and 10 estimated rows?~100~Divide observed by estimated cardinality.~Use a ratio.
+Which join builds a lookup structure?~hash join~The build side provides a hash table for probes.~Compare with sorted inputs.
+
+40/transactions/plan/indexes-multicolumn/14 Index Design and Optimization
+A transaction search reads too many rows during the evening shift. Decide whether its existing index can serve it.
+A composite B-tree groups keys in column order. Equality on a leading column narrows the search. A range on the next key can bound it further. A function applied to a column may prevent direct use of a plain index. Rewriting a date test as a range often helps.
+SELECT id,created_at FROM transactions WHERE campaign_id=5 AND created_at>='2026-05-19' AND created_at<'2026-05-20' ORDER BY created_at
+The query follows tx_campaign_time(campaign_id,created_at). A partial index covers only rows satisfying its predicate. Extra indexes add maintenance and storage costs.
+Find both search boundaries.|Compare the equivalent created_at::date filter in the downloadable lab with plain EXPLAIN.|Confirm both versions return the same IDs. Record the actual scan choice even if both plans scan the small table.
+Never assume that rewriting SQL forces index use. Compare representative traffic before requesting a production change.
+Design a proposed index for frequent searches by reference alone.~Look for the equality field.~Compare a reference-leading index against tx_campaign_time using the simulator assumptions.
+Which index order matches this equality and time range?~campaign_id then created_at::amount then reference|status then amount~The equality key precedes the bounded time interval.~Read the predicates.
+Which cost increases with more indexes?~Write work::DNS latency|Certificate lifetime~Changed keys require maintenance.~Consider new transaction rows.
+Would a tiny table always benefit from an index scan?~No::Yes~A sequential scan may require fewer page reads.~Review selectivity and size.
+@34
+
+41/database_metrics/locks/explicit-locking/11 Database Locks, Blocking and Deadlocks
+Payments are waiting behind an open transaction. Prove whether a cycle exists.
+A row update holds a conflicting lock until its transaction ends. A waiter may resume after commit or rollback. A deadlock requires a cycle. PostgreSQL aborts a victim with SQLSTATE 40P01. Application owners decide whether retrying the whole transaction is safe.
+SELECT sampled_at,waits FROM database_metrics WHERE waits>0 ORDER BY sampled_at LIMIT 3
+A wait count reports contention. In a monitored PostgreSQL session pg_blocking_pids(pid) identifies blockers. Compare pg_stat_activity with pg_locks. Visibility depends on access.
+Begin both sessions. Update row 1 in A and row 2 in B.|Request row 2 in A. Observe a wait. Request row 1 in B to create a cycle.|Record the victim. Retry the surviving update and commit. Verify the wait clears.
+A single idle transaction can block many writes without a cycle. Ask the owner before terminating any session.
+Repeat the exercise with both transactions requesting rows in the same order.~Start both on row 1.~Have the owner finish before the waiter proceeds.
+Which SQLSTATE identifies a PostgreSQL deadlock?~40P01~The engine aborts one participant to break the cycle.~Look for a five-character code.
+Does one blocked writer alone prove deadlock?~No::Yes~A deadlock requires circular dependency.~Map both directions.
+Who should approve termination of a real blocker?~Database owner or DBA::Any reader|The browser~Termination can discard business changes.~Preserve active work.
+
+42/campaigns/locks/transaction-iso/12 Transactions and Isolation Levels
+An analyst reads two different balances within one incident review. Reproduce the visibility change.
+PostgreSQL Read Committed takes a new snapshot for each statement. Repeatable Read keeps a transaction snapshot starting at the first data statement. Serializable adds checks against inconsistent concurrent outcomes. It can require a full retry. MySQL InnoDB normally defaults to Repeatable Read. Check actual session settings.
+SELECT current_setting('transaction_isolation') AS isolation,spent_today FROM campaigns WHERE id=1
+current_setting reports this server session. The simulator uses independent balances to model two clients. Ordinary reads ignore uncommitted writes.
+Select Read Committed. Begin A and B. Read in B, update and commit in A.|Read again in B. Repeat from reset under Repeatable Read.|Confirm only Read Committed sees the new value before B ends its transaction.
+A multi-statement report can mix snapshots. Agree on the cutoff and read strategy with the DBA.
+Explain how to view a newly committed value after a repeatable read.~End the old snapshot.~Commit B and start a fresh transaction.
+Which PostgreSQL level takes a new snapshot per statement?~read committed~Successive reads can observe new commits.~Compare the two modes.
+Which level can reject a nonserializable outcome?~serializable~It enforces a serializable history through conflict checks.~Use the strongest level described.
+Can an ordinary PostgreSQL SELECT see uncommitted changes from another session?~No::Yes~PostgreSQL prevents dirty reads.~Compare before and after COMMIT.

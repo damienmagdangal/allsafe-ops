@@ -15,3 +15,8 @@
 13. Keep the original Linux provider labs and their verified results separate from the Linux pathway. Reuse the Network assessment engine. Reserve unit keys 1001–1057 for Linux in shared tables.
 14. Use a separate synthetic filesystem for each learner and exercise. Never send simulated input to a guest, worker, host shell or external service. Use a bounded interpreter for Bash practice.
 15. Create one editable KMS draft on the first Linux pass. Keep lab self-checks, practice ticket closure and assessment credit separate. Gate the optional combined project on both final assessments.
+
+16. Use PGlite in a dedicated browser worker for SQL and Database Support. Keep the service database in SQLite. Run no learner SQL on the server. Teach MySQL and Oracle operations with labeled recordings.
+17. Keep the existing pathway tables. Use unit numbers 2001–2057 for SQL records. Migration 006 adds independent practice state. Interview completion cannot grant access to a pathway assessment.
+18. Grade query results with two deterministic data variants. Check the requested SQL construct when a drill requires one. Accept the verified full or mobile result. Keep free practice edits out of grading.
+19. Store a private KMS draft on the first SQL pass. Reuse Service Desk, Workboard, article search and cross-track reference controls. Keep n8n manual.
