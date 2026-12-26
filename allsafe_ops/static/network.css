@@ -1,55 +1,8 @@
-.learning {
-  margin-bottom: 1.2rem;
-}
-.learning-card {
-  --tint: var(--accent);
-  --tile: var(--accent-deep);
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: var(--text);
-  background: linear-gradient(115deg, var(--surface) 60%, var(--tile));
-}
-.learning-card:first-child {
-  --tint: var(--info);
-  --tile: var(--info-deep);
-}
-.learning-card:hover {
-  border-color: var(--tint);
-  text-decoration: none;
-}
-.learning-card .icon-tile {
-  color: var(--tint);
-  background: var(--tile);
-}
-.learning-card h2 {
-  flex: 1;
-  min-width: 0;
-  font-size: 1.12rem;
-}
-.learning-card .inline > .icon {
-  color: var(--tint);
-}
-.learning-card p {
-  font-size: 0.9rem;
-  flex: 1;
-  margin-bottom: 1rem;
-}
 .course-progress {
   display: grid;
   gap: 0.5rem;
   color: var(--secondary);
   font-size: 0.85rem;
-}
-.learning progress {
-  height: 0.32rem;
-  accent-color: var(--tint);
-}
-.learning progress::-webkit-progress-value {
-  background: var(--tint);
-}
-.learning progress::-moz-progress-bar {
-  background: var(--tint);
 }
 .course-back {
   display: inline-block;
@@ -161,13 +114,6 @@
     grid-area: auto;
   }
 }
-.learning-card h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-.learning-card .actions {
-  margin-top: auto;
-}
 .course-nav {
   display: flex;
   flex-wrap: wrap;
@@ -217,7 +163,6 @@
 .unit,
 .stage,
 .course-nav,
-.learning,
 .topology {
   overflow-wrap: anywhere;
   min-width: 0;
@@ -349,16 +294,6 @@
 .practice [role="log"] {
   max-height: 18rem;
   overflow: auto;
-}
-.learning-card p {
-  flex: 0;
-}
-.learning-card p:first-of-type {
-  min-height: 2.8rem;
-}
-.learning-card small {
-  color: var(--muted);
-  margin-top: 0.35rem;
 }
 .course-nav {
   display: grid;

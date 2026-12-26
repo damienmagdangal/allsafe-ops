@@ -1,6 +1,8 @@
 import { linuxPage } from "./linux.js";
-import { serviceQueue } from "./network-records.js";
-import { learningCards, networkPage } from "./network.js";
+import { serviceQueue, pathways } from "./network-records.js";
+import { learningCards, workspace, customize, activity } from "./workspace.js";
+import { homelabPage, addProjects } from "./homelab.js";
+import { networkPage } from "./network.js";
 import { icon } from "./icons.js";
 const $ = (s) => document.querySelector(s),
   app = $("#app");
@@ -166,7 +168,11 @@ async function api(path, method = "GET", data) {
   return j;
 }
 function login() {
+  model = null;
+  $("#palette .matches").replaceChildren();
+  $("#custom").replaceChildren();
   setMenu(false);
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   document.title = "Analyst sign in · Allsafe Ops";
   document.body.classList.add("signed-out");
   app.innerHTML =
@@ -208,8 +214,20 @@ async function bootstrap() {
         "</span></a>",
     )
     .join("");
+  for(const a of document.querySelectorAll("#navigation a")) {
+    a.title=a.textContent;
+    const group={"#dashboard":"Workspace","#knowledge":"Learning","#integration":"System","#settings":me.role==="Administrator"?null:"System"}[a.hash];
+    if(group)a.insertAdjacentHTML("beforebegin",'<div class="nav-group">'+group+'</div>');
+  }
+  workspace(me, { api, notice, esc }, () => model);
   await route();
 }
+document.addEventListener("keydown",event=>{
+  if(me && (event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){
+    event.preventDefault();
+    $("#search-all").click();
+  }
+});
 function setMenu(open) {
   document.body.classList.toggle("nav-open", open);
   $("#menu").setAttribute("aria-expanded", String(open));
@@ -277,10 +295,10 @@ function dashboard() {
   app.innerHTML =
     heading(
       "Operations Center",
-      "Infrastructure Operations · " + model.day + " · Asia/Manila",
-      link("labs", "Browse labs", "btn primary"),
+      new Date(model.day).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}) + " · Asia/Manila",
+      '<div class="actions"><button id="customize">'+icon("settings",16)+'Customize</button>'+link("labs", "Browse labs", "btn primary")+'</div>',
     ) +
-    learningCards(model, { esc, link }) +
+    learningCards(model, { esc, link }) + activity(model) +
     '<div class="metric-grid">' +
     metric(
       "Daily ticket quota",
@@ -371,6 +389,7 @@ function dashboard() {
         .join("") || "No events.",
     ) +
     "</div>";
+  customize(me, model);
 }
 function labs() {
   const keys = [
@@ -1214,10 +1233,9 @@ async function route(focusContent = false) {
     const overview = await api("overview");
     if (seq !== generation) return;
     model = overview;
-    const parent =
-      { run: "desk", scenario: "labs", article: "knowledge", network: "dashboard", linux: "dashboard", sql: "dashboard" }[key] ||
-      key ||
-      "dashboard";
+    const isPathway = Object.hasOwn(pathways, key);
+    const parent = isPathway ? "dashboard" :
+      { run: "desk", scenario: "labs", article: "knowledge" }[key] || key || "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
     document.querySelectorAll(".nav-link").forEach((n) => {
       const current = n.hash === "#" + parent;
@@ -1226,16 +1244,22 @@ async function route(focusContent = false) {
       else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
-    else if (key === "network" || key === "linux" || key === "sql") {
-      $("#breadcrumb").textContent = key === "sql" ? "SQL and Database Support" : key==="linux" ? "Linux System Administration" : "Network Administration";
+    else if (isPathway) {
+      $("#breadcrumb").textContent = pathways[key].title;
       const ui = {
         app, api, esc, panel, heading, link, notice, me, model,
         active: () => seq === generation,
       };
-      const clean = await (key === "sql" ? (await import("./adops/home.js")).sqlPage : key==="linux" ? linuxPage : networkPage)(ui, id, mode);
+      const render = key === "sql"
+        ? (await import("./adops/home.js")).sqlPage
+        : { linux: linuxPage, network: networkPage, homelab: homelabPage }[key];
+      const clean = await render(ui, id, mode);
       if (!ui.active()) {
         clean?.();
         return;
+      }
+      if (key !== "homelab" && (!id || id === "overview" || /^\d+$/.test(id))) {
+        addProjects(ui, key, id === "overview" ? null : id);
       }
       teardown = clean;
       window.scrollTo(0, 0);
@@ -1253,7 +1277,9 @@ async function route(focusContent = false) {
           link("labs", "Browse labs", "btn primary"),
         ) +
         panel("Tickets and sessions", queue(model.runs)) +
-        serviceQueue({ model, panel, link }) + serviceQueue({ model, panel, link }, "linux") + serviceQueue({model,panel,link},"sql") + panel("AdOps incident queue", link("sql/tickets","Investigate 20 database incidents","btn"));
+        ["network", "linux", "sql", "homelab"]
+          .map(track => serviceQueue({ model, panel, link }, track)).join("") +
+        panel("AdOps incident queue", link("sql/tickets", "Investigate 20 database incidents", "btn"));
     else if (key === "assessment")
       app.innerHTML =
         heading(
@@ -1318,8 +1344,12 @@ async function route(focusContent = false) {
     else dashboard();
     if (seq === generation) {
       document.title = (app.querySelector("h1")?.textContent || "Operations Center") + " · Allsafe Ops";
-      if (focusContent) app.focus();
-      if ((key==="linux"||key==="sql") && mode==="assessment") {const target=app.querySelector("#assessment-start"); target?.focus();target?.scrollIntoView();}
+      if (focusContent) { app.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+      if (isPathway && mode === "assessment") {
+        const target = app.querySelector("#assessment-start");
+        target?.focus();
+        target?.scrollIntoView();
+      }
     }
   } catch (e) {
     if (me && generation === seq) {

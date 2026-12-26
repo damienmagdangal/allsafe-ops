@@ -76,3 +76,15 @@ The [SQL inventory](docs/SQL_INVENTORY.md) covers nine modules, 54 topics, 177 t
 Migration 006 adds private practice records. SQL uses separate progress IDs in the shared assessment engine. The pathway reuses KMS drafts, Service Desk, Workboard and the existing account system. The lab uses browser PostgreSQL. MySQL, Oracle and infrastructure diagnostics use recorded examples.
 
 See the [implementation checklist](docs/SQL_IMPLEMENTATION.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md#sql-and-database-support), [upgrade procedure](docs/DEPLOYMENT.md#upgrade-an-existing-installation) and [learner guide](docs/USER_GUIDE.md#start-sql-and-database-support).
+
+## Homelab Engineering and workspace
+
+- [x] Add the fourth pathway with independent progress. Keep the three existing progression sequences.
+- [x] Write nine modules with 18 guided lessons and 18 independent exercises. Include 54 topic questions.
+- [x] Add three recovery drills with 15 challenge questions. Include a practice ticket and rollback steps in every unit.
+- [x] Add six optional exercises to each existing pathway. Keep the drills separate from live infrastructure.
+- [x] Connect Service Desk, Workboard, assessment history and KMS drafts.
+- [x] Update the shared navigation, themes and dashboard. Include search, activity charts, streaks and achievements.
+- [x] Document the [inventory](docs/HOMELAB_INVENTORY.md), [learner steps](docs/USER_GUIDE.md#start-homelab-engineering) and [upgrade steps](docs/DEPLOYMENT.md#homelab-engineering-and-workspace-update).
+
+See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#homelab-engineering-and-workspace). Validate any real equipment separately. The browser uses example device names and sample traffic. The course requires no provider, hardware purchase or n8n installation.

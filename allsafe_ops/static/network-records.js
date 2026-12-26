@@ -1,3 +1,26 @@
+export const pathways = {
+  linux: {
+    title: "Linux System Administration",
+    label: "Linux",
+    category: "Linux pathway",
+  },
+  network: {
+    title: "Network Administration",
+    label: "Network",
+    category: "Network",
+  },
+  sql: {
+    title: "SQL and Database Support",
+    label: "SQL",
+    category: "SQL pathway",
+  },
+  homelab: {
+    title: "Homelab Engineering",
+    label: "Homelab",
+    category: "Homelab",
+  },
+};
+
 export const duration = (minutes) =>
   Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
 export function meter(units) {
@@ -15,11 +38,7 @@ export function serviceQueue({ model, panel, link }, track = "network") {
         `<div class="list-row">${link(track + "/" + t.id, t.ticket + " · " + t.title)}<span class="badge">${t.record || "Open"}</span></div>`,
     );
   return panel(
-    track === "sql"
-      ? "SQL practice tickets"
-      : track === "linux"
-        ? "Linux practice tickets"
-        : "Network practice tickets",
+    pathways[track].label + " practice tickets",
     rows.join("") +
       "<p class='small'>Simulated work uses no provider guest or daily ticket quota.</p>",
   );
@@ -48,7 +67,7 @@ export function report({ model, panel, link, esc }, track = "network") {
     <p>First-attempt accuracy · ${sum("first")} / ${sum("attempted")} checked questions
       ${sum("attempted") ? "(" + Math.round((sum("first") * 100) / sum("attempted")) + "%)" : ""}</p>
     <p>${sum("retries")} retries · ${sum("hints")} distinct lesson and answer hints</p>
-    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : (track === "sql" ? "SQL and Database Support" : track === "linux" ? "Linux System Administration" : "Network Administration") + " pathway complete"}</p>
+    <p>${next ? "Upcoming · " + esc(next.ticket + " · " + next.title) : pathways[track].title + " pathway complete"}</p>
     <p class="small">Assessment results do not certify live infrastructure skills.</p>`,
     ) +
     panel(
@@ -192,14 +211,7 @@ export function connectRecords(ui, t, d) {
       "Recovery procedure",
       "Technical note",
     );
-  const category =
-    (track === "sql"
-      ? "SQL pathway"
-      : track === "linux"
-        ? "Linux pathway"
-        : "Network") +
-    " / " +
-    t.id;
+  const category = pathways[track].category + " / " + t.id;
   const related = model.articles.filter(
     (a) => a.category === category && a.mine,
   );
@@ -241,12 +253,7 @@ export function connectRecords(ui, t, d) {
   bind("#to-board", async () => {
     const result = await api("tasks/0", "PUT", {
       title,
-      platform:
-        track === "sql"
-          ? "SQL and Database Support"
-          : track === "linux"
-            ? "Linux System Administration"
-            : "Network Administration",
+      platform: pathways[track].title,
       minutes: t.minutes,
       notes: ("#" + track + "/" + t.id + "\n" + $("#resolution").value).slice(
         0,

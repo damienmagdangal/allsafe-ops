@@ -28,38 +28,6 @@ export const remaining = (units) =>
         : Math.max(5, t.minutes - Math.floor((t.seconds || 0) / 60))),
     0,
   );
-export function learningCards(model, ui) {
-  const { esc, link } = ui;
-  function card(route, symbol, title, summary, units, current, href, roadmap) {
-    return `<section class="card learning-card"><div class="inline">
-      <span class="icon-tile">${icon(symbol, 23)}</span><h2>${link(route, title)}</h2></div>
-      <p>${summary}</p>${meter(units)}
-      <small>${units.filter((t) => t.passed && !t.challenge).length} of 54 topics · ${units.filter((t) => t.passed && t.challenge).length} of 3 challenges</small>
-      <small>Difficulty · ${current?.difficulty || "Completed"}</small>
-      <p class="small">Estimated remaining time · ${duration(remaining(units))}</p>
-      <p>Current · <strong>${esc(current?.title || "Complete")}</strong></p>
-      <div class="actions">${link(href, "Continue Learning", "btn primary")}${link(roadmap, "View Roadmap", "btn")}</div></section>`;
-  }
-  const linux = model.linux,
-    first = linux.find((t) => !t.passed);
-  const net = model.network,
-    next = net.find((t) => !t.passed);
-  const sql = model.sql,
-    unit = sql.find((x) => !x.passed);
-  return `<div class="split learning">
-    ${card("linux", "terminal", "Linux System Administration", "Administer Ubuntu servers. Recover services, manage storage and automate operations.", linux, first, first ? "linux/" + first.id : "linux/stats", "linux/path")}
-    ${card("network", "network", "Network Administration", "Connect a homelab to enterprise operations. Complete 54 topics and three practical challenges.", net, next, next ? "network/" + next.id : "network/stats", "network/path")}
-    <section class="card learning-card"><div class="inline"><span class="icon-tile">${icon("server", 23)}</span><h2>${link("sql", "SQL and Database Support")}</h2></div>
-      <p>Investigate advertising reports, troubleshoot databases and practice application support.</p>
-      ${meter(sql)}
-      <small>${sql.filter((x) => x.passed && !x.challenge).length} of 54 topics · ${sql.filter((x) => x.passed && x.challenge).length} of 3 challenges</small>
-      <small>${unit?.difficulty || "Completed"} · ${duration(remaining(sql))} remaining</small>
-      <p>Current · <strong>${esc(unit?.title || "Complete")}</strong></p>
-      <div class="actions">${link(unit ? "sql/" + unit.id : "sql/stats", "Continue Learning", "btn primary")}${link("sql/path", "View Roadmap", "btn")}</div>
-      ${link("sql/prep", "CSlash Interview Preparation · 6 hours", "btn")}</section>
-    </div>`;
-}
-
 const buyingNote = `<p>Use ₱2,000 as your switch budget. Check the current local price and hardware revision before buying.</p>
   <p>One example is the <strong>TP-Link TL-SG105E</strong>. It supports 802.1Q VLANs, tagged and untagged ports, and per-port PVIDs.</p>
   <p>TP-Link’s <a href="https://github.com/Code-Hauptwache/PCNA_SoSe_25_Lehmann/blob/5a6e67f27b22560cb2705210b7662a3277d80458/Exercise03/TL-SG108E_V2_UG.pdf" target="_blank" rel="noopener noreferrer">Gigabit Easy Smart Switch User Guide</a> covers the TL-SG105E in sections 7.3–7.4 (REV1.0.3, mirrored PDF). This revision keeps VLAN 1 fixed. Check the <a href="https://www.tp-link.com/ph/support/download/tl-sg105e/" target="_blank" rel="noopener noreferrer">manual for your hardware revision</a>.</p>

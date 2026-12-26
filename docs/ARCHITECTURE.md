@@ -78,3 +78,16 @@ The SQL dashboard uses `#sql`. The route loads `static/adops/home.js` on demand.
 A worker creates three local schemas. The trainee role can change only practice tables. Checks use the baseline and alternate schemas. A new worker replays saved edits on the selected seed. Reset discards the edits and ends the worker. This design supports the same account on another browser. Avoid concurrent edits from multiple tabs.
 
 The server compares a SHA-256 digest of submitted result data with a stored reference. It calculates progression and writes history in a transaction. The client controls the submitted evidence. These checks support practice only. See [Security](SECURITY.md).
+
+## Homelab Engineering and the workspace
+
+The web service reads `homelab.lesson` on startup. Keep this file outside `static/`. Each block defines a ticket, guided steps, observation, rollback, independent task, simulation and assessment. `homelab.py` loads those blocks and provides two views.
+
+- The overview includes titles, progress and optional practice scenarios. It excludes graded questions and keys.
+- The authenticated lesson endpoint checks the prerequisites before returning assessment prompts. The server checks the answers.
+
+The `Pathway` class uses an explicit order for this shorter course. Its public IDs are 1–18 and 55–57. The shared tables store each ID plus 3000. The course awards no credit for optional practice on another pathway. Completing a unit creates one draft runbook in the learner's KMS.
+
+`workspace.js` uses the current account's overview to build the search index. It includes only article titles and records visible to that account. Links use the same access checks as direct navigation. The server groups checked answers by Manila date. A check counts once when the grader writes a history row. The browser calculates streaks and achievements from that history and the saved results.
+
+The browser stores panel visibility and sidebar width per account. Theme preferences stay in SQLite. Browser simulations use synthetic evidence and reset when the learner leaves the lesson. Ticket notes, answers and checklist items remain in SQLite.

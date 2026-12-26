@@ -1,0 +1,278 @@
+1/linux/43/15 Map the M70q management path
+A maintenance ticket proposes reusing an Ethernet port on the Lenovo M70q Gen 4. Identify the management path first.
+A Linux bridge switches frames between ports. A VM network adapter attaches to a bridge. A bridge with no physical port can isolate test guests. Check guest routes before assuming VM 100 handles home traffic.
+G14 → home LAN → eno1 (untagged) → vmbr0 (management) → VM 100 net0 (role unknown)
+ip -br addr → vmbr0 192.0.2.15/24; bridge link → eno1 master vmbr0; qm config 100 → net0 bridge=vmbr0
+Read ip -br addr for addresses and ip -br link for MAC addresses. Run bridge link to identify the physical uplink.|Read qm config 100. Match the MAC addresses to pfSense interfaces. Run ipconfig on the G14. Compare its gateway with the Huawei and pfSense addresses.|Inventory each spare port. Choose a new bridge name for a future isolated lab.
+Confirm the address on the management bridge and identify the client gateway.|Read-only inventory. Close the console after saving a sanitized map.
+Compare qm list and pct list. Document which workloads share the management bridge and which need an isolated clone.
+Test bridge attachment|eno1|vmbr0|No physical port|Management path shared|Management broadcast domain shared|Lab guests have no physical uplink
+Which bridge holds the example host IP?~vmbr0~The address belongs to the bridge.
+Which port must remain connected?~eno1::eno2|net0~eno1 carries the management path.
+Does the bridge mapping prove that VM 100 routes home traffic?~No::Yes~Compare the gateway and routes before assigning that role.
+
+2/sql/30/0 Restore a Proxmox backup
+A Jellyfin LXC backup completed. A restored test container has an empty media directory.
+Proxmox backs up the container root disk. Bind mounts point to host directories and require separate protection. An archive status alone cannot prove that application files are recoverable.
+LXC 210 → root disk → backup store → isolated restore 910
+pct config 210 → mp0: /srv/media,mp=/media; archive → rootfs OK; restore → /media empty
+Read the configuration of a disposable container. Identify storage-backed volumes and host paths.|In Proxmox, back up only the disposable guest to a test target. Use a separate copy of a synthetic media file.|Restore to an unused ID with startup disabled. Disconnect its NIC and inspect mount paths before boot. Restore the test file to independent storage.
+Compare sha256sum on the synthetic source and recovered file. Check the application index.|Stop the clone. Remove only the verified test ID and retain the original archive.
+For a PostgreSQL guest, list a custom archive with pg_restore --list lab.dump. Identify the table data entries and plan a separate restore test.
+Recovery source|Root disk only|Root disk and media copy|New empty mount|Media missing|Media and configuration recovered|Directory exists without content
+Which entry points to host media?~mp0~The source is a host path.
+Which guest ID is the example clone?~910~The source remains at 210.
+Which check confirms file recovery?~Compare checksums::Check archive size|Check folder name~Matching checksums verify the selected file.
+
+3/linux/23/17 Diagnose disk and controller faults
+Immich reports EIO during import. A later write reports EROFS. Protect the photos before proposing a repair.
+EIO indicates an I/O failure. EROFS indicates a read-only filesystem. EXT4 can remount read-only after errors. A SMART health pass cannot rule out a cable, power or controller fault.
+Immich → EXT4 → virtual disk → SATA controller → SSD
+09:10 ata2 write timeout; 09:11 reset; 09:12 EXT4 remount-ro; 09:13 EROFS; SMART PASSED; CRC count 7 → 18
+Use lsblk -o NAME,SIZE,MODEL,SERIAL to map disks on the host. Redact serials in notes.|Read journalctl -k -b and findmnt on the affected layer. Compare timestamps with the app log.|On a healthy lab host use smartctl -a with the verified device path. Compare interface errors across readings.
+Identify the earliest failure. Record the affected path and the last verified backup.|Use recorded evidence for failure injection. Leave suspect media offline for authorized recovery.
+Compare two boot journals with journalctl -k -b -1 and journalctl -k -b. List signs that would justify investigating the SATA path.
+Response|Force read-write|Restart imports|Pause writes and protect copies|Further corruption possible|Failures repeat|Recovery evidence preserved
+Which error indicates a read-only mount?~EROFS~The filesystem refused a write.
+Which event happened first?~Write timeout::EXT4 remount|Application EROFS~The device failed before the filesystem protected itself.
+How much did the CRC count increase?~11~Subtract 7 from 18.
+
+4/linux/40/1 Plan NAS capacity and ZFS recovery
+Nextcloud needs a new NAS share. Check capacity and redundancy before accepting the migration.
+A two-disk mirror stores two copies. Its raw usable capacity approximates the smaller disk before overhead. A snapshot shares the pool failure domain. A scrub checks stored blocks against checksums.
+Nextcloud → NFS share → ZFS dataset → mirror
+tank DEGRADED; disk A 2 TiB ONLINE; disk B 2 TiB UNAVAIL; allocated 1.5 TiB; growth 0.1 TiB/day
+Read zpool status -v on a lab ZFS host. Match each device to the pool. Use this fixture if ZFS is unavailable.|Run zfs list -o name,used,avail,mountpoint. Identify which dataset serves the share.|Estimate time to the 80% planning threshold. Design an independent copy and recovery test.
+Check pool health, snapshot usage and actual available bytes separately.|Read-only planning. Keep replacement and scrub operations outside this exercise.
+Compare a mirrored pool with a 4 TiB stripe at the same load. Explain how losing one device changes recovery.
+Storage layout after recovery|Two-disk mirror plus independent backup|Stripe only|Single disk with local snapshots|One device can fail and an independent copy exists|One device failure loses the stripe|Device failure loses snapshots
+What is the nominal mirror size in TiB?~2~Both members hold the same data.
+How many days to 80% at the example rate?~1~The target is 1.6 TiB.
+What protects against loss of the entire pool?~Independent backup::Local snapshot|Scrub~A separate copy survives pool loss.
+
+5/network/22/15 Build an isolated VLAN test
+A new test guest reaches a server that should be in another broadcast domain.
+A VLAN-aware bridge separates frames by VLAN ID. An access guest sends untagged frames. The bridge associates its port with a VLAN. A trunk carries tags between VLAN-aware endpoints.
+Client A untagged → vmbr9 VLAN 20 → Client B untagged
+vmbr9 ports none; A tag 20 address 10.77.0.2/24; B tag 20 address 10.77.0.3/24; no router
+Use an isolated nested Proxmox lab. Confirm vmbr9 is unused. Create a VLAN-aware Linux bridge without physical ports, IP or gateway.|Attach two disposable guests with VLAN tag 20. Assign the example addresses only after checking for conflicts. Test ping -c 3 10.77.0.3 from A.|Change only guest B to tag 30. Repeat the test. Inspect ip neigh and bridge vlan show.
+Confirm that the first test succeeds and the second fails with unresolved neighbor discovery.|Restore B to tag 20. Detach the guests and remove the test bridge when unused.
+Map managed switch equivalents. Record the PVID for incoming untagged frames on each access port and both allowed trunk VLANs.
+Guest B VLAN|20|30|Untagged default VLAN|A reaches B directly|Separate broadcast domains|Guest enters the default VLAN
+Which VLAN ID isolates guest B from VLAN 20 in this exercise?~30~Guest B moves to VLAN 30.
+Which link carries multiple VLAN tags?~Trunk::Access port|Loopback~The trunk carries tagged frames for several VLANs.
+Which bridge has no physical uplink?~vmbr9~No physical port joins the test bridge.
+
+6/network/26/18 Enforce a pfSense access policy
+Allsafe needs HTTPS from Trusted to Servers. Guest management access must stay blocked.
+pfSense normally checks interface rules on ingress. The first matching rule determines the decision for a new connection. State permits return traffic. Log the tested path before broadening access.
+Trusted VLAN 20 → vmbr9 tagged 20/30 → pfSense LAB → Servers VLAN 30
+Trusted 10.77.20.5 → server 10.77.30.8 TCP 443; rules 1 block any, 2 pass server 443; log BLOCK
+Use a disposable pfSense VM and export its configuration. Attach a new virtual NIC to the isolated VLAN-aware bridge. Leave its access tag blank. Permit tags 20 and 30 on the virtual trunk.|Create VLAN interfaces with example gateways 10.77.20.1/24 and 10.77.30.1/24. Set each guest to its matching subnet and gateway.|On the lab server confirm an HTTPS listener with ss -lnt. On Trusted place a narrow pass to the server on TCP 443 above the logged block. Test a fresh HTTPS connection and a blocked management port.
+Verify a successful TLS connection and a block log for the second port. Check the source and destination.|Restore the lab export or remove only the added rules, VLANs and test NIC.
+Design a third guest VLAN. Specify an untagged access port, its PVID and one allowed DNS destination.
+Trusted rules|Block first|Pass all|Pass server 443 first, then block|Required HTTPS fails|Management also exposed|HTTPS passes and management is blocked
+Which interface receives the first client packet?~Trusted~Filter at the source interface.
+Which transport port serves the requested traffic?~443~The policy allows HTTPS.
+What explains the original failure?~Rule order::Missing NAT|Expired certificate~The earlier block matched before the pass.
+
+55/network/24/2 Recover the lab network
+INC-HL-001 · A restored application clone has no network access. Preserve the original server and recover the clone.
+Restore jobs can preserve a source VLAN or MAC address. Duplicate identities can disrupt a shared network. Start disconnected and inspect the restored configuration through the console.
+Clone 910 untagged → vmbr9 access VLAN 30 → tagged 20/30 trunk → lab firewall
+Clone tag 20; IP 10.77.30.8/24; gateway 10.77.30.1 on VLAN 30; unique MAC; link up; gateway ARP incomplete
+Draw the clone path. Compare its guest subnet, access tag and gateway.|On the detached disposable clone select the matching access VLAN. Connect only to the isolated bridge.|Verify the gateway first. Test allowed HTTPS and blocked management traffic. Document recovery and handover.
+Record the resolved neighbor, HTTPS response and denied port log.|Disconnect the clone and restore its saved NIC configuration.
+Prepare a recovery checklist for two clones that previously shared an address.
+Clone access VLAN|20|30|10|Gateway unresolved|Gateway reachable on the matching VLAN|Wrong broadcast domain
+Which guest is under repair?~910~The source is protected.
+Which VLAN hosts the gateway?~30~The gateway is on the server subnet.
+Which lookup failed?~ARP~The IPv4 neighbor entry is incomplete.
+What should you verify first after correcting the tag?~Gateway reachability::Public DNS|External port forwarding~The gateway must be reachable locally.
+Which extra test verifies isolation?~Denied management connection::Successful HTTPS alone|Host uptime~A denied path verifies the restriction.
+
+7/network/27/5 Resolve private names with Pi-hole
+Your G14 opens Jellyfin by address. Its private DNS name fails in WSL2.
+A client sends a name to a resolver. Pi-hole can answer local records and forward other queries. Windows and WSL2 can use different DNS paths. Compare the actual answers before editing records.
+G14 → WSL2 resolver → Pi-hole → private record
+dig @10.77.20.2 media.home.arpa +short → 10.77.30.8; dig media.home.arpa → NXDOMAIN; default resolver 10.77.20.9
+Run Resolve-DnsName media.home.arpa on Windows. In WSL2 inspect /etc/resolv.conf.|Query a disposable Pi-hole instance directly with dig @SERVER media.home.arpa. Replace SERVER with the verified lab address.|In a test guest record its DNS settings. Use the lab resolver and compare direct and default answers.
+Verify that both answers match the origin. Check Pi-hole query history for the test guest.|Restore the test guest DNS configuration. Remove only temporary records.
+Compare a local override with an upstream record. Explain how a cached negative answer can delay recovery.
+Test resolver|10.77.20.9|Public resolver|10.77.20.2|NXDOMAIN persists|Private name unavailable|Private record resolves
+Which IPv4 address does the direct query return?~10.77.30.8~The local record points to the media server.
+Which service supplied the correct answer?~Pi-hole::Public DNS|Jellyfin~The direct resolver query succeeded.
+What does the default lookup return?~NXDOMAIN~The default path reports an unknown name.
+
+8/network/34/13 Publish HTTPS through a private proxy
+Nextcloud displays a gateway error after a move. Determine where TLS ends and which upstream port responds.
+Nginx Proxy Manager can terminate TLS and forward a request to an internal HTTP service. A certificate must cover the requested host. A 502 can occur after a successful TLS handshake.
+Browser HTTPS 443 → Nginx Proxy Manager → Nextcloud HTTP 8080
+cloud.home.arpa TLS verified; proxy upstream http://10.77.30.8:8081 refused; curl -I http://10.77.30.8:8080 → 200
+Use a test hostname and a disposable HTTP service. Save the existing proxy host settings.|From the proxy network check the verified upstream with curl -I. Compare scheme, port and address with the proxy host.|On the test proxy select HTTP and the responding port. Use a certificate trusted by the test client. Keep the listener private.
+Run curl -I https://cloud.home.arpa from the test client. Confirm the expected response and valid certificate.|Restore the test proxy destination or remove the temporary proxy host.
+Compare a hostname mismatch with a refused upstream. Record which connection fails before HTTP.
+Upstream|HTTP 8081|HTTP 8080|HTTPS 8080|Connection refused|Application headers returned|Plain HTTP listener rejects TLS
+Which status indicates a bad gateway?~502~The proxy failed to reach its upstream.
+Which port answered the direct HTTP check?~8080~The evidence shows HTTP 200.
+Where does client TLS terminate?~Proxy::DNS resolver|Storage pool~The proxy accepts the client HTTPS connection.
+
+9/linux/45/3 Operate a Docker Compose service
+A staging update loses application files when a container is recreated.
+Compose describes services, networks and volumes in YAML. The writable layer belongs to one container. A named volume survives a normal container replacement. Keep application versions explicit for rollback.
+Browser → Compose web → /data → named volume
+docker compose ps → web running; mounts → none; write /data/probe OK; after recreate → file missing
+Use an isolated Compose project with a disposable web container. Run docker compose config --services to verify its name.|Save the prior YAML. Declare a top-level volume named labdata. Add labdata:/data to the web service volumes list.|Run docker compose up -d. Create a synthetic probe under /data from the container console. Recreate only the test service with docker compose up -d --force-recreate web.
+Read the probe again. Compare docker compose logs --tail 20 web with the expected start sequence.|Run docker compose down in the test project. Preserve the volume and restore the previous YAML.
+Trace the Immich upload directory and database volume in a sanitized Compose file. Identify which paths need separate backups.
+Mount target|Writable layer|labdata:/tmp|labdata:/data|Probe disappears|Wrong mount path|Probe survives recreation
+Which path contains the test file?~/data/probe~The application writes beneath /data.
+What survives replacement here?~Named volume::Writable layer|Container PID~The volume exists independently of the container.
+Which command lists Compose services without starting them?~docker compose config --services~The command renders service names.
+
+10/sql/34/4 Route Kubernetes traffic to PostgreSQL
+A local report pod times out when it opens a database connection. The database pod is ready.
+A Service selects pods by label. An EndpointSlice lists backend addresses. The Service port accepts client traffic. The targetPort selects the backend listener. The database must also allow the application role.
+Report pod → Service db:5432 → EndpointSlice → PostgreSQL pod
+namespace lab; db selector app=pg; ready pod label app=postgres; endpoints 0; listener 5432
+Use an isolated local cluster or the fixture. Read kubectl -n lab get pods --show-labels.|Inspect kubectl -n lab get service db -o yaml and kubectl -n lab get endpointslices. Compare selectors and ports.|In a disposable manifest copy, match the selector to the database pod. Review kubectl diff -f lab-service.yaml before a lab-only apply.
+Expect a ready endpoint. Test SELECT 1 from an approved client. Verify the application role separately.|Restore the saved manifest in the lab namespace.
+Write a read-only database readiness query. Explain why a ready endpoint alone cannot confirm table access.
+Service selector|app=pg|app=postgres|app=report|No endpoints|Database pod selected|Traffic points to the client
+How many endpoints exist initially?~0~The selector matches no pods.
+Which namespace contains the fixture?~lab~Each command targets this namespace.
+Which selector reaches the intended pod?~app=postgres::app=pg|app=report~The database pod carries this label.
+
+11/sql/45/12 Recover Nextcloud files and metadata
+A file restore succeeded. Nextcloud still shows an old directory listing.
+The database stores metadata about files. A consistent backup includes configuration, data, custom apps, themes and the database. A PostgreSQL custom dump supports selective inspection. Match every component to one recovery point.
+Nextcloud test → files and configuration → PostgreSQL dump → isolated copy
+09:00 files 20 and DB 20; 10:00 files 25 and DB dump failed; restore target 09:00
+Use a disposable Nextcloud copy. Record its version. In its installation directory run sudo -u www-data php occ maintenance:mode --on.|Use an authorized PostgreSQL account. Run pg_dump -Fc -f lab.dump labcloud and inspect pg_restore --list lab.dump. Copy the application directories to an empty test location.|Exit maintenance mode with sudo -u www-data php occ maintenance:mode --off. Restore matching files and database into a separate isolated clone with its own credentials.
+Check a synthetic download and compare its checksum. Verify the matching metadata in the clone.|If a backup fails, exit maintenance mode on the test source. Preserve the failed backup separately. Stop the clone and retain the tested archive.
+Create a recovery manifest with timestamps, file counts and dump status. Define the latest consistent recovery point.
+Files and database|10:00 files only|09:00 pair|10:00 files and 09:00 DB|Missing database|20 consistent entries|Five unmatched files
+Which hour has the latest complete pair?~09:00|9:00~Both components completed at that time.
+How many files lack matching metadata in the mixed set?~5~The later set added five files.
+Which tool lists a custom dump?~pg_restore::pg_isready|ps~Use the list option before testing restoration.
+
+12/linux/35/6 Monitor the host and route alerts
+A short CPU burst generates repeated notifications. Identify sustained pressure before opening a ticket.
+Prometheus evaluates an alert expression at intervals. A for duration keeps a condition pending until it persists. Grafana displays trends. Alertmanager groups notifications by labels. Include a service owner and verification step.
+Node Exporter → Prometheus → Alertmanager → on-call analyst
+Every minute from 12:00 to 12:03 CPU is 92%. At 12:04 it is 45%. Threshold >90%. Goal fire at 12:03.
+Inspect an existing test target and its up metric. Compare CPU with disk wait and available memory.|Copy a test rule file to lab.yml. Set expr to lab_cpu_percent > 90. Set for to the duration needed to fire at 12:03.|Check syntax with promtool check rules lab.yml on a test machine. Walk the supplied samples one minute at a time.
+Confirm one firing period and recovery on the next evaluation. Record the service and next owner.|Discard the scratch rule. Keep notification delivery disabled for this lab.
+Design a second rule for storage headroom. Specify the threshold, duration and labels that keep alerts for different disks separate.
+Pending duration|0m|5m|3m|Fires immediately|Never fires during the sample|Fires at 12:03 and clears at 12:04
+Which component evaluates the expression?~Prometheus~Prometheus applies the rule at each evaluation.
+Which minute ends the high condition?~12:04~CPU falls to 45 percent.
+Which component groups notifications?~Alertmanager::Grafana|Node Exporter~It groups alerts using routing labels.
+
+56/sql/36/3 Repair a failed application rollout
+INC-HL-002 · The reporting API fails after a Compose update. The health endpoint still responds.
+A process check cannot verify the whole request path. Compare the first failing request with the last working deployment. Preserve persistent data and confirm backward compatibility before rollback.
+Client → API v3 → JDBC → db:5432
+11:00 v2 OK; 11:05 v3 deployed; 11:06 HTTP 500; JDBC db:5433 refused; pg_isready db:5432 accepting; schema unchanged
+Build a UTC timeline from the fixture. Check docker compose ps and docker compose logs --tail 30 api in a test project.|Compare the rendered connection target against the service listener. Redact credentials. Prepare a configuration correction for review.|Test the corrected endpoint on one isolated replica. Verify an authenticated SELECT 1 and a reporting request.
+Record a successful report and the database response. Prepare an Engineering handover.|Restore the saved v2 settings on the disposable replica if the test fails.
+Design a check that detects an unavailable dependency even when a process probe succeeds.
+Database target|db:5433|db:5432|localhost:5432|Connection refused|Report query succeeds|Client container has no local database
+Which version introduced the symptom?~v3|3~The first failure followed the v3 release.
+Which port rejected the request?~5433~JDBC targeted the incorrect port.
+Which port accepts connections?~5432~The readiness check confirms a listener.
+What should the final probe test?~Report request::Only process uptime|Only DNS~The customer uses the reporting path.
+Which owner reviews the application configuration?~Engineering::Billing|Customer~Engineering owns the deployment settings.
+
+13/network/30/14 Limit remote access with WireGuard
+A remote analyst needs one internal dashboard. Keep Proxmox management private.
+A tunnel carries IP packets between peers. AllowedIPs controls peer selection and accepted source addresses. Firewall rules restrict destinations and ports. A working handshake alone cannot confirm an application path.
+G14 lab peer → WireGuard tunnel → lab firewall → dashboard
+Handshake 18s ago; destination 10.77.30.8; route 10.77.20.0/24 via tunnel; target TCP 443
+Use the simulation or two isolated lab peers. Inspect wg show and ip route get 10.77.30.8. Keep keys private.|Record the peer routes without private keys. Identify the smallest prefix that includes only the dashboard address.|On the disposable peer use that prefix in AllowedIPs. Permit only HTTPS on the lab tunnel interface. Check the return route.
+Verify the dashboard and confirm a denied management connection. Keep household traffic on its existing path.|Restore the saved peer configuration and remove the temporary firewall rule.
+Map a second client that needs private DNS. Document its resolver route and the exact firewall exception.
+Peer route|10.77.20.0/24|10.77.30.8/32|0.0.0.0/0|Dashboard missed|Single dashboard selected|All IPv4 destinations selected
+Which prefix length covers one IPv4 host?~32|/32~All address bits are fixed.
+Which port needs access?~443~The dashboard uses HTTPS.
+Which control filters the destination port?~Firewall::Handshake|Peer name~A route selects a path. The firewall checks traffic.
+
+14/network/47/7 Audit management access
+A test VM accepts SSH from a guest VLAN. Restrict the permitted source without losing console access.
+A firewall controls network reachability. SSH independently verifies identity. Test administrative access through a second session before closing the first. Keep an independent hypervisor console available.
+Admin VLAN 10 → firewall → isolated Ubuntu VM TCP 22
+Admin 10.77.10.4; guest 10.77.50.7; policy permit any to TCP 22; both sessions connect
+Use a disposable VM console. Inspect sudo sshd -T and sudo ufw status numbered. Save the policy.|Confirm the test administrator can authenticate with a key. Restrict the sample firewall rule to the lab management subnet.|Open a second authorized admin session. Check an approved negative test from the guest fixture.
+Verify admin succeeds and guest fails. Record the matching rule and authentication log.|Restore the saved lab policy through the console if the second login fails.
+Review a separate management interface. Identify which VLAN should reach it and which service ports need explicit access.
+SSH source|Any|10.77.50.0/24|10.77.10.0/24|Guest still connects|Admin locked out|Only management connects
+Which VLAN contains the admin?~10~The diagram assigns administration to VLAN 10.
+Which TCP port appears in the policy?~22~The sample SSH listener uses TCP 22.
+Where can you recover a failed rule?~VM console::Blocked SSH session|Guest Wi-Fi~The console works independently of the guest network.
+
+15/linux/41/8 Diagnose Active Directory sign-in
+An Ubuntu test host finds the domain controller. A new domain login fails.
+Active Directory Domain Services stores domain objects. DNS SRV records locate controllers. Kerberos issues time-sensitive tickets. SSSD connects Linux identity lookups to directory services. Cached identity data can mask an outage.
+Ubuntu → DNS SRV → domain controller → Kerberos ticket
+dig SRV _kerberos._tcp.lab.test → dc1; id learner@lab.test OK; clock offset 480s; policy 300s; kinit clock skew
+Use a lab domain or the sample. Read timedatectl status and compare both clocks.|Query the SRV record and run getent passwd learner@lab.test on the joined test host. Compare identity lookup with ticket issuance.|Choose a trusted lab time source in the simulation. Test a fresh ticket with a synthetic account. Inspect klist.
+Confirm the offset is inside policy and a new ticket appears.|Discard the synthetic ticket in the disposable session. Restore the test time settings.
+Compare cached and online identity results. Record which evidence can confirm live directory authentication.
+Clock offset|480 seconds|60 seconds|360 seconds|Ticket refused|Within policy, ticket issued|Still outside policy
+What protocol issues the ticket?~Kerberos~The KDC issues time-sensitive tickets.
+How many seconds beyond policy is the original offset?~180~Subtract 300 from 480.
+Which utility lists tickets?~klist::lsblk|dig~The cache contains issued tickets.
+
+16/sql/27/16 Map LDAP identities to database roles
+The reporting team can authenticate but cannot read approved summaries.
+LDAP queries directory entries using a search base and filter. A directory group describes membership. PostgreSQL permissions depend on local roles and grants. LDAP authentication by itself creates no database privileges.
+Directory group → approved mapping → report_reader → summary view
+LDAP memberOf=reporting; local role analyst; membership report_reader=false; view SELECT denied; writes prohibited
+Use sanitized group records. Identify the group and local login. Check the search base against the lab directory.|In a PostgreSQL test client run SELECT current_user. With a precreated role inspect SELECT pg_has_role(current_user,'report_reader','member').|Compare view privileges with the approved access request. Simulate the smallest approved mapping.
+Verify SELECT on the summary view and a denied write using privilege checks. Record the owner.|Remove any temporary mapping from the isolated test directory. Keep live grants under DBA control.
+Draft a joiner and leaver test. Include a fresh connection and a negative check for the former reader.
+Mapped database role|None|report_reader|Database owner|Read denied|Summary read allowed, writes denied|Excess privileges granted
+Which role grants the approved read?~report_reader~The view grant belongs to that role.
+Which directory protocol supports the group search?~LDAP~The search returns directory attributes.
+Which access is excessive?~Database ownership::Summary SELECT|Group lookup~Ownership exceeds the read requirement.
+
+17/sql/49/9 Automate checks with Ansible
+A team needs consistent read-only database readiness checks on two Ubuntu guests.
+An Ansible inventory groups managed hosts. A playbook defines tasks. Check mode predicts supported changes. A skipped command provides no evidence of readiness. Use an explicit read-only probe in an authorized test.
+Control VM → SSH → db-a and db-b → PostgreSQL
+db-a pg_isready exit 0; db-b exit 2; check mode skipped command; required healthy hosts 2
+Create an inventory group named labdb with two isolated guest aliases. Verify scope with ansible labdb --list-hosts.|Run ansible labdb -m ansible.builtin.ping. This checks the management channel. Use ansible labdb -m ansible.builtin.command -a 'pg_isready -t 3' on test hosts with PostgreSQL clients.|Compare return codes. Record the failed host and inspect its service before approving any rollout.
+Require two successful probes and a separate application login test. Review proposed playbooks with --check on supported tasks.|Remove the test inventory. The readiness probe changes no database records.
+Design a scheduled health report. Distinguish skipped tasks, failed connections and successful probes in its output.
+Rollout action|Proceed on ping|Ignore skipped checks|Hold and investigate db-b|Readiness unknown|Missing evidence|Failed guest isolated for review
+Which host needs investigation?~db-b~Its readiness check returned 2.
+Which exit code indicates an accepting server?~0~pg_isready reports an accepting endpoint.
+Does an Ansible ping verify PostgreSQL?~No::Yes~It checks management connectivity.
+
+18/sql/52/10 Review Terraform plans and recovery
+A proposed infrastructure change replaces a database disk. Detect data loss risk before approval.
+Terraform compares configuration and state with provider observations. A plan can propose replacement when an attribute cannot change in place. State may contain secrets. A reviewed plan and a tested recovery point serve different purposes.
+Git change → Terraform plan → owner approval → disposable environment
+lab_db_disk -/+ replacement; plan 1 add, 0 change, 1 destroy; last verified restore none
+Use the supplied offline plan or an existing local-only sandbox. Inspect the resource address and replacement marker.|In an initialized disposable directory run terraform validate. For an existing saved local plan use terraform show lab.tfplan. Keep its contents private.|Trace the disk to the database workload. Request a tested restore and an approved migration plan before replacement.
+Record the destroy count and the owner decision. Confirm that the original volume stays available during review.|Discard the draft change. No apply or cloud account is required.
+Write a recovery gate for a replacement database. Require a restored row count, a test login and a rollback owner.
+Change decision|Apply immediately|Pause for restore test|Delete state|Unverified recovery risk|Data preserved pending review|Resource tracking lost
+How many resources would be destroyed?~1~A replacement destroys the prior resource.
+Which command reads a saved plan?~terraform show~It renders the saved artifact.
+Which evidence supports recovery?~Verified restore::Valid syntax|Successful formatting~Only a tested restore demonstrates usable data.
+
+57/linux/48/12 Restore a segmented homelab
+PRJ-HL-001 · A disk outage interrupts Nextcloud. Restore a consistent clone, limit access and hand over operations.
+The service depends on healthy storage, matched files and database records, private DNS, TLS and a worker. Verify each layer before changing the client route. Record recovery time and the data loss window separately.
+G14 → private DNS → TLS proxy → server VLAN 30 → Nextcloud and PostgreSQL
+09:45 last complete pair; 10:00 outage; 10:20 clone ready; 10:25 checksum and login pass; guest TCP 22 allowed; target recovery 30 min
+Draw the service dependencies. Match the backup pair and restore a disconnected clone in the simulator. Preserve the original source.|Verify synthetic files, row counts and login. Restrict management to VLAN 10. Permit the proxy to reach the application.|Test HTTPS from a trusted client and a denied guest SSH connection. Review monitoring and prepare a reversible private DNS update.
+Save an RCA, recovery times, access tests, remaining risk and next owner in the KMS.|Restore the previous DNS record only if its destination is healthy. Otherwise keep the outage page and preserve the clone.
+Create a repeatable monthly restore drill. Include a failed login, one alert, a rollback decision and a handover.
+Cutover gate|Login alone|Open all ports|Verified restore and restricted access|Guest SSH remains exposed|Management exposed|Trusted access succeeds and guest SSH is blocked
+How many minutes of data could be lost?~15~The last complete backup preceded failure by fifteen minutes.
+How many minutes elapsed from outage to verified login?~25~The service test passed at 10:25.
+Which VLAN should reach management?~10~Only the designated management segment needs access.
+What still blocks cutover at 10:25?~Guest SSH access::Missed recovery target|Checksum failure~The security check failed despite the successful restore.
+Where should the recovery runbook go?~KMS|knowledge base|allsafe knowledge base~The next shift needs a reviewed article.

@@ -54,17 +54,17 @@ Use the design tokens in `allsafe_ops/static/theme.css`. Dark is the initial the
 
 | Foreground and background | Dark contrast | Light contrast |
 |---|---:|---:|
-| Primary text on panel | 14.37:1 | 14.68:1 |
-| Secondary text on panel | 9.69:1 | 8.56:1 |
-| Muted text on panel | 7.42:1 | 5.85:1 |
-| Selected navigation text on accent surface | 8.24:1 | 5.42:1 |
-| Primary button text on accent | 9.92:1 | 6.43:1 |
+| Primary text on panel | 16.43:1 | 17.20:1 |
+| Secondary text on panel | 10.95:1 | 10.01:1 |
+| Muted text on panel | 7.22:1 | 5.96:1 |
+| Selected navigation text on active row | 13.34:1 | 14.21:1 |
+| Primary button text on button | 17.58:1 | 16.35:1 |
 | Information text on information surface | 6.92:1 | 6.14:1 |
 | Warning text on warning surface | 8.24:1 | 6.06:1 |
 | Critical text on critical surface | 7.53:1 | 5.65:1 |
-| Focus outline on page | 11.80:1 | 5.92:1 |
-| Control boundary against input fill | 4.39:1 | 4.00:1 |
-| Control boundary against raised panel | 3.64:1 | 3.92:1 |
+| Focus outline on page | 8.90:1 | 6.59:1 |
+| Control boundary against input fill | 4.17:1 | 3.49:1 |
+| Control boundary against raised panel | 3.49:1 | 3.28:1 |
 | Terminal text on terminal surface | 14.42:1 | 14.42:1 |
 
 ## Interface checks

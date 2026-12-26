@@ -181,6 +181,14 @@ def overview(user=Depends(authenticate)):
             "network": network.progress(db, uid),
             "linux": network.systems.progress(db, uid),
             "sql": network.sql_path.progress(db, uid),
+            "homelab": network.home_path.progress(db, uid),
+            "projects": network.homelab.PROJECTS,
+            "activity": rows(
+                db,
+                """SELECT date(at,'+8 hours') day, count(*) checks, sum(correct) correct
+                   FROM network_attempts WHERE uid=? GROUP BY day ORDER BY day DESC""",
+                (uid,),
+            ),
             "sqlRelated": network.database.RELATED,
             "related": network.linux.RELATED,
             "catalog": list(specs.values()),

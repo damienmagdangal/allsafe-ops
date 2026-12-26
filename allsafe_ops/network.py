@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, StrictBool
 
-from . import linux
+from . import homelab, linux
 from .db import audit, now, rows, transaction
 from .linux.sandbox import Entry, Schedule, preview, session
 from .pathway import COURSE, ORDER
@@ -178,6 +178,8 @@ class Pathway:
         self.hints = hints
         self.tools = tools
         self.offset = offset
+        self.order = homelab.ORDER if track == "homelab" else ORDER
+        self.material = {"sql": database, "homelab": homelab, "linux": linux}.get(track)
         sub = APIRouter(prefix="/api/" + track)
         sub.get("/{topic}")(self.lesson)
         sub.post("/{topic}/answers/{number}")(self.grade)
@@ -204,7 +206,7 @@ class Pathway:
         }
         units = []
         unlocked = True
-        for i, n in enumerate(ORDER):
+        for i, n in enumerate(self.order):
             unit = self.course[n]
             row = saved.get(n, {})
             r = results(unit, row)
@@ -241,11 +243,11 @@ class Pathway:
                     status=status,
                     unlocked=unlocked,
                     type=self.tools[unit["tool"]],
-                    requires=self.label(ORDER[i - 1])
+                    requires=self.label(self.order[i - 1])
                     if i
                     else (
                         "No prerequisite"
-                        if self.track == "sql"
+                        if self.track in ("sql", "homelab")
                         else "Basic Linux skills"
                     ),
                     domains=unit.get("domains", []),
@@ -258,7 +260,7 @@ class Pathway:
     def load(self, db, uid, n, write=False):
         if n not in self.course:
             raise HTTPException(404, "Topic not found.")
-        before = ORDER[: ORDER.index(n)]
+        before = self.order[: self.order.index(n)]
         done = {
             r[0] - self.offset
             for r in db.execute(
@@ -313,20 +315,18 @@ class Pathway:
             }
             for i, q in enumerate(unit["questions"], 1)
         ]
-        index = ORDER.index(topic)
+        index = self.order.index(topic)
         return {
             **unit,
             **results(unit, row),
             "questions": questions,
-            "sections": (database if self.track == "sql" else linux).sections(unit)
-            if self.offset
-            else {},
+            "sections": self.material.sections(unit) if self.offset else {},
             "ready": bool(row.get("ready")),
             "checks": json.loads(row.get("checks", "[]")),
             "record": dict(record or {}),
             "history": attempts,
             "revealed": [self.hints[topic][-h - 1] for h in hints if h < 0],
-            "next": ORDER[index + 1] if index + 1 < len(ORDER) else None,
+            "next": self.order[index + 1] if index + 1 < len(self.order) else None,
         }
 
     def grade(self, topic: int, number: int, data: Answer, user: Learner):
@@ -374,9 +374,7 @@ class Pathway:
                 ):
                     row["completed"] = now()
                     if self.offset:
-                        row["draft"] = (
-                            database if self.track == "sql" else linux
-                        ).draft(db, uid, unit)
+                        row["draft"] = self.material.draft(db, uid, unit)
                 db.execute(
                     "UPDATE pathway SET answers=?,completed=?,method=?,assessment_seconds=?,draft=? WHERE uid=? AND unit=?",
                     (
@@ -493,6 +491,7 @@ class Pathway:
 network = Pathway("network", COURSE, HINTS, TOOLS, 0)
 systems = Pathway("linux", linux.COURSE, linux.HINTS, linux.TOOLS, 1000)
 sql_path = Pathway("sql", database.COURSE, database.HINTS, database.TOOLS, 2000)
+home_path = Pathway("homelab", homelab.COURSE, homelab.HINTS, homelab.TOOLS, 3000)
 progress = network.progress
 
 

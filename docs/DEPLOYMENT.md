@@ -3,7 +3,7 @@ Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a 
 
 ## Learning pathways without a provider
 
-All three pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all three pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
+All four pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all four pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
 
 On a fresh installation, use Python 3.12 from the repository root.
 
@@ -21,6 +21,14 @@ Open http://127.0.0.1:8000/#linux/1 for Linux, http://127.0.0.1:8000/#network/1 
 Deploy the complete `allsafe_ops` directory. Include both private curriculum directories in `allsafe_ops/linux` and `allsafe_ops/sql`, all migrations and the static modules. Serve only the existing static directory as browser assets. Never publish the private curriculum files. Refresh open browser tabs after upgrade.
 
 The web service needs write access to its SQLite data directory. Cron previews use Python zoneinfo. Install the operating system time zone database or the Python tzdata package when IANA zones are unavailable. The existing backup must include the upgraded database. It now contains simulated terminal history and KMS drafts.
+
+### Homelab Engineering and workspace update
+
+Use the existing web service. Deploy the complete checkout, including `allsafe_ops/homelab.lesson` and the static assets. Keep the lesson file outside the static directory. It contains assessment keys.
+
+Follow the upgrade steps below. This update reuses schema 6. Keep your existing data directory, startup account and host allowlist. Restart the web service and refresh the browser. Verify all four cards and open http://127.0.0.1:8000/#homelab/1 on the server. Check that earlier pathway scores still appear. The drills never connect to your equipment.
+
+For a private LAN, include the server IP in `ALLSAFE_OPS_HOSTS`. Use the server address without the port. Keep access restricted to trusted devices. Use HTTPS to protect credentials.
 
 ### Browser PostgreSQL
 
@@ -51,11 +59,11 @@ The last command requires Docker and the PostgreSQL 17 image. It creates a tempo
 3. Deploy the updated application files together. Start the new web service against the same database. Do not initialize another account.
 4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. Migration 006 adds private SQL practice records. Startup accepts schema versions 0 through 6.
 5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Restart the updated worker for Linux guest labs.
-6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. The previous version cannot open schema 6.
+6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. Keep the upgraded database separately. Releases before schema 6 cannot open a schema 6 database.
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.
 
-The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. Both learning pathways need only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
+The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. All four learning pathways need only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
 
 ## Install and start Linux labs
 In Bash on Ubuntu, from the repository root, run these commands. Use an account authorized to manage the training Docker engine for the image build and worker. Keep the web service account outside the Docker group in a multi-user deployment.

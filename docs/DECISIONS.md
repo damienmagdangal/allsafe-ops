@@ -20,3 +20,7 @@
 17. Keep the existing pathway tables. Use unit numbers 2001–2057 for SQL records. Migration 006 adds independent practice state. Interview completion cannot grant access to a pathway assessment.
 18. Grade query results with two deterministic data variants. Check the requested SQL construct when a drill requires one. Accept the verified full or mobile result. Keep free practice edits out of grading.
 19. Store a private KMS draft on the first SQL pass. Reuse Service Desk, Workboard, article search and cross-track reference controls. Keep n8n manual.
+20. Use one separate Homelab Engineering pathway and six optional practice exercises in each existing pathway. Keep the existing topic numbers, scores and unlock order.
+21. Reuse the pathway tables with unit keys 3001–3018 and 3055–3057. Use a separate ordered list for the three shorter stages. Schema 6 needs no changes.
+22. Keep simulation controls local to the browser. Require separate self-checks for real equipment. The app does not need access to Proxmox, pfSense or a home network.
+23. Use the authenticated overview for the workspace search and charts. Keep layout preferences local to each browser and account.

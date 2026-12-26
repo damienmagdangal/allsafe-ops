@@ -9,6 +9,37 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - **Linux System Administration** opens the Linux dashboard. Select **Analyst Development Program** to open the existing guest lab roadmap.
 - **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
 - **SQL and Database Support** opens the AdOps dashboard. Select **Learning Path** to see the nine modules.
+- **Homelab Engineering** opens a separate pathway. Its browser simulations work without access to your equipment.
+
+## Set up the workspace
+
+- Select the sidebar button to collapse or expand the sidebar. On phones, use the menu button.
+- Select the sun or moon to switch themes. Your account keeps this setting.
+- Select **Customize** to choose the dashboard panels. This browser stores the panel and sidebar preferences for your account.
+- Press **Ctrl+K** or **Command+K** to search. Enter a lesson title, ticket ID or article title. Use the arrow keys and Enter. Escape closes the search window. A search result cannot unlock a lesson.
+- Choose 7, 14 or 28 days in **Learning activity**. Focus or select a day to inspect your checked answers. A retry counts as another check. Repeating a correct answer adds no checks.
+- Your streak counts consecutive Manila dates with at least one pathway answer check. You have until midnight to continue yesterday's streak. The four achievements track your first pass, a three-day streak, a challenge pass and a pass in each pathway.
+
+## Start Homelab Engineering
+
+Open **Operations Center → Homelab Engineering → Start Lesson**. The first lesson is [Map the M70q management path](http://127.0.0.1:8000/#homelab/1). For remote access, replace the host and port with your server address.
+
+Allow about 18 hours and 45 minutes for the pathway. Each stage has six topics and one practical challenge.
+
+| Stage | Topics | Challenge |
+|---|---|---|
+| Easy | M70q discovery, Proxmox restore, disk health, NAS and ZFS, VLANs, pfSense | INC-HL-001 · Recover an isolated clone without exposing management. |
+| Medium | Pi-hole, private HTTPS, Docker Compose, Kubernetes, Nextcloud recovery, Prometheus alerts | INC-HL-002 · Diagnose a failed API rollout and verify a report. |
+| Hard | WireGuard, SSH access, Active Directory, LDAP roles, Ansible, Terraform | PRJ-HL-001 · Restore a segmented service and verify the access policy before cutover. |
+
+1. Open the practice ticket. Read the example service path and evidence. Compare the three simulation options.
+2. For a challenge, select a configuration in **Recovery drill**. Select **Run checks**. Change one setting and compare the results.
+3. Use the guided steps and independent task. For optional hardware practice, verify the guest IDs and interfaces first. Keep a backup and console access. Use disposable copies. Leave VM 100 and household services unchanged.
+4. Record the checks, rollback and handover in the ticket. Select **Save ticket** or **Add to Workboard**. Reopen unlocked tickets from **Service Desk**.
+5. Answer every question. Pass with three correct answers per topic or four of five per challenge. Retry missed answers. Use **Next Topic** to continue.
+6. Review the draft runbook in the KMS. Remove sensitive details before publication. The hands-on checklist records your own checks. The app does not verify live equipment.
+
+Each existing track also has six **Homelab practice** exercises on its overview and in the related lessons. These optional exercises do not change your grades or unlock requirements.
 
 ## Start SQL and Database Support
 

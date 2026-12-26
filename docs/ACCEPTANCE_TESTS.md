@@ -158,3 +158,29 @@ The final regression run discovered 57 tests. In 266.105 seconds, 56 passed and 
 - Reference checks used PostgreSQL error definitions and pg_isready documentation, MySQL 8.4 messages, OpenJDK and Linux error definitions. Oracle's Python driver materials confirm ORA-12514. The Oracle Error Help pages were inaccessible from this environment. ORA-12541 still needs a direct source check. No live MySQL or Oracle database was used.
 
 See the [SQL checklist](SQL_IMPLEMENTATION.md) for scope and limitations.
+
+## Homelab Engineering and workspace
+
+Run the full checks with a disposable data directory and the approved Docker lab image. The tests create temporary accounts.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/*tools.mjs
+```
+
+| Check | Observed result |
+|---|---|
+| Inventory | Nine modules, 18 topics, three required challenges and 69 graded questions. Each existing pathway has six optional exercises. |
+| Progression | The API accepted all 69 answer keys. It rejected locked requests. One missed answer and its retry yielded 70 checks. Duplicate correct submissions added no checks. |
+| Persistence | Each first pass created a KMS draft. Earlier Linux, network and SQL progress stayed unchanged. A second learner had separate activity and progress. |
+| Browser | Search opened a ticket by ID. Changing theme, sidebar width and panel visibility survived a reload. Direct assessment, ticket updates, Workboard, saved notes, streaks and runbook search passed. |
+| Recovery drills | Each initial configuration failed a check. Each corrected configuration passed. Reset cleared the results. |
+| Layout | All 21 Homelab Engineering units fit at 320 pixels. Seven pages also passed checks at 320, 390, 768, 820, 1024, 1280 and 1440 pixels. These pages covered Operations Center, all four overviews, the homelab roadmap and the first homelab lesson. |
+
+An intermediate run found horizontal overflow on Network Topic 2 at 320 pixels. The shared diagram wrapping rule was restored. The separate network test passed. The focused homelab and navigation run passed all nine tests in 226.378 seconds.
+
+The simulations use synthetic data. These checks do not verify physical hardware, live Proxmox guests or household services. Some official documentation sites blocked automated access. The review used available upstream manuals and source repositories. Check version-specific procedures before applying a change.
+
+The final Python run completed 62 tests in 455.337 seconds. It passed 61 and skipped the live VirtualBox catalog. That test needs an enrolled template. All nine Docker scenarios, the live shift and the SQL interview browser test passed. All 13 JavaScript tests passed.
+
+Ruff passed for the new Python files and the updated pathway engine. The API module retained its 21 existing lint findings. Comparing rule codes and messages with the previous commit found no new findings.
