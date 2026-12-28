@@ -24,3 +24,5 @@
 21. Reuse the pathway tables with unit keys 3001–3018 and 3055–3057. Use a separate ordered list for the three shorter stages. Schema 6 needs no changes.
 22. Keep simulation controls local to the browser. Require separate self-checks for real equipment. The app does not need access to Proxmox, pfSense or a home network.
 23. Use the authenticated overview for the workspace search and charts. Keep layout preferences local to each browser and account.
+24. Keep Proxmox VE Administration separate from Homelab Engineering. Reuse the shared assessment order and schema 6. Reserve 4001–4057 for Proxmox.
+25. Teach Proxmox VE 9.3 with a 9.2 starting point. Simulate updates and multi-node operations. Require no credentials, hardware changes or upgrade.

@@ -2,6 +2,7 @@ import { drill } from "./homelab-drills.js";
 import { bindLesson, question } from "./lesson.js";
 import { remaining } from "./network.js";
 import {
+  pathways,
   duration,
   meter,
   report,
@@ -52,13 +53,15 @@ export function addProjects(ui, track, id) {
   if (id) app.querySelector(".unit .quiz").closest(".panel").before(box);
   else app.append(box);
 }
-export async function homelabPage(ui, page, mode) {
+export async function homelabPage(ui, page, mode, track = "homelab") {
+  const pve = track === "proxmox";
+  const config = pathways[track];
   const { app, model, esc: e, link, heading, panel, api } = ui,
-    units = model.homelab;
+    units = model[track];
   const current = units.find((t) => !t.passed),
     t = units.find((u) => String(u.id) === page);
   const nav =
-    '<nav class="course-nav" aria-label="Homelab">' +
+    `<nav class="course-nav" aria-label="${config.category}">` +
     [
       ["", "Overview"],
       ["/path", "Learning Path"],
@@ -68,7 +71,7 @@ export async function homelabPage(ui, page, mode) {
     ]
       .map(([k, v]) =>
         link(
-          "homelab" + k,
+          track + k,
           v,
           "btn" + (k === (page ? "/" + page : "") ? " primary" : ""),
         ),
@@ -77,25 +80,27 @@ export async function homelabPage(ui, page, mode) {
     "</nav>";
   const actions = (u) =>
     u.unlocked
-      ? `<div class="actions">${link("homelab/" + u.id, u.passed ? "Review lesson" : "Start Lesson", "btn primary")}${link("homelab/" + u.id + "/assessment", u.passed ? "Review assessment" : "Attempt Assessment", "btn")}</div>`
+      ? `<div class="actions">${link(track + "/" + u.id, u.passed ? "Review lesson" : "Start Lesson", "btn primary")}${link(track + "/" + u.id + "/assessment", u.passed ? "Review assessment" : "Attempt Assessment", "btn")}</div>`
       : "";
   const top =
     heading(
-      "Homelab Engineering",
-      "Lenovo M70q · Proxmox VE · 18 topics and 3 practical challenges",
+      config.title,
+      pve
+        ? "VE 9.3 · Starting from 9.2 · 54 topics and 3 practical challenges"
+        : "Lenovo M70q · Proxmox VE · 18 topics and 3 practical challenges",
     ) + nav;
   if (!t?.unlocked) {
     let body = "";
-    if (page === "stats") body = report(ui, "homelab");
-    else if (page === "tickets") body = serviceQueue(ui, "homelab");
+    if (page === "stats") body = report(ui, track);
+    else if (page === "tickets") body = serviceQueue(ui, track);
     else if (page === "knowledge") {
       const notes = model.articles.filter((a) =>
-        a.category.startsWith("Homelab /"),
+        a.category.startsWith(config.category + " /"),
       );
       app.innerHTML =
         top +
         panel(
-          "Homelab runbooks",
+          config.category + " runbooks",
           '<label>Filter by title or ticket<input type="search"></label><div id="runbooks"></div>',
         );
       const input = app.querySelector("input");
@@ -129,13 +134,18 @@ export async function homelabPage(ui, page, mode) {
             : "") +
           (current
             ? `<h3>${e(current.title)}</h3><p>${e(current.objectives[0])}</p>${actions(current)}`
-            : link("homelab/stats", "Pathway complete · Review progress")),
+            : link(track + "/stats", "Pathway complete · Review progress")),
       );
       if (!page || page === "overview") {
         const total = remaining(units);
+        if (pve)
+          body += panel(
+            "One M70q · No upgrade required",
+            `<p>Read the installed version first. The lessons use Proxmox VE 9.3 examples and explain differences for 9.2. Practice cluster and upgrade decisions in the browser.</p><p>${link("proxmox/1", "Check the host baseline")} · <a href="https://pve.proxmox.com/wiki/Roadmap" target="_blank" rel="noopener">Official release history</a></p>`,
+          );
         body += panel(
           "Practice safely",
-          `<p>Start with the browser simulation. Use disposable copies for optional hands-on work. Keep the management connection and household services available.</p><p>${duration(total)} remaining · ${ui.me.weekly} hours per week · No deadline</p><p>${link("homelab/path", "View Roadmap", "btn")}</p>`,
+          `<p>Start with the browser simulation. Use disposable copies for optional hands-on work. Keep the management connection and household services available.</p><p>${duration(total)} remaining · ${ui.me.weekly} hours per week · No deadline</p><p>${link(track + "/path", "View Roadmap", "btn")}</p>`,
         );
         body +=
           '<div class="card-grid">' +
@@ -143,7 +153,7 @@ export async function homelabPage(ui, page, mode) {
             .map((stage) => {
               const group = units.filter((u) => u.stage === stage);
               const challenge = group.at(-1);
-              return `<section class="card"><span class="badge level-${stage}">${challenge.difficulty}</span><h3>${e(challenge.title)}</h3><p>${e(challenge.mission)}</p><div>${meter(group)}</div></section>`;
+              return `<section class="card"><span class="badge level-${stage}">${challenge.difficulty}</span><h3>${e(challenge.title)}</h3><p>${e(challenge.objectives[0])}</p><div>${meter(group)}</div></section>`;
             })
             .join("") +
           "</div>";
@@ -151,16 +161,16 @@ export async function homelabPage(ui, page, mode) {
         body += [1, 2, 3]
           .map((stage) => {
             const group = units.filter((u) => u.stage === stage);
-            return `<details class="stage" ${stage === (current?.stage || 3) ? "open" : ""}><summary><span class="badge level-${stage}">${group[0].difficulty}</span> ${["Foundation", "Service operations", "Infrastructure engineering"][stage - 1]} · ${group.filter((u) => u.passed).length}/7</summary><ol class="rail">${group.map((u, i) => `<li class="${u.unlocked ? "open" : ""}">${u.module !== group[i - 1]?.module ? "<h3>" + e(u.module) + "</h3>" : ""}<div class="card"><span class="badge">${u.status}</span> · ${u.minutes} min · ${u.score}%<h3>${u.challenge ? u.ticket : u.id} · ${e(u.title)}</h3><p>${e(u.objectives[0])}</p><small>${u.id === 1 ? "" : "Requires "}${e(u.requires)} · ${e(u.equipment)}</small>${actions(u)}</div></li>`).join("")}</ol></details>`;
+            return `<details class="stage" ${stage === (current?.stage || 3) ? "open" : ""}><summary><span class="badge level-${stage}">${group[0].difficulty}</span> ${(pve ? ["Node and guest operations", "Storage, networking and recovery", "Reliability and automation"] : ["Foundation", "Service operations", "Infrastructure engineering"])[stage - 1]} · ${group.filter((u) => u.passed).length}/${group.length}</summary><ol class="rail">${group.map((u, i) => `<li class="${u.unlocked ? "open" : ""}">${u.module !== group[i - 1]?.module ? "<h3>" + e(u.module) + "</h3>" : ""}<div class="card"><span class="badge">${u.status}</span> · ${u.minutes} min · ${u.score}%<h3>${u.challenge ? u.ticket : u.id} · ${e(u.title)}</h3><p>${e(u.objectives[0])}</p><small>${u.id === 1 ? "" : "Requires "}${e(u.requires)} · ${e(u.equipment)}</small>${actions(u)}</div></li>`).join("")}</ol></details>`;
           })
           .join("");
     }
     app.innerHTML = top + '<div class="stack home-path">' + body + "</div>";
     return;
   }
-  const d = await api("homelab/" + t.id);
+  const d = await api(track + "/" + t.id);
   if (!ui.active()) return;
-  d.track = "homelab";
+  d.track = track;
   d.compose = (kind, notes) =>
     Object.entries(d.sections)
       .map(([k, v]) => "## " + k + "\n\n" + v)
@@ -169,31 +179,39 @@ export async function homelabPage(ui, page, mode) {
     kind +
     "\n\n" +
     notes;
-  const parent = model[d.source].find((u) => u.id === d.parent);
-  const base = "homelab/" + t.id;
+  const parent = model[d.source]?.find((u) => u.id === d.parent);
+  const base = track + "/" + t.id;
   app.innerHTML =
-    link("homelab/path", "← Homelab Engineering") +
+    link(track + "/path", "← " + config.title) +
     heading(
       t.title,
       t.module + " · " + t.difficulty + " · " + t.minutes + " min",
       link(base + "/assessment", "Attempt Assessment", "btn primary"),
     ) +
-    `<article class="unit stack"><div class="inline"><span id="homelab-status"></span><progress aria-label="Pathway progress" max="${units.length}"></progress></div>` +
+    `<article class="unit stack"><div class="inline"><span id="${track}-status"></span><progress aria-label="Pathway progress" max="${units.length}"></progress></div>` +
     panel(
       "Mission briefing",
       `<p>${e(d.mission)}</p>${recordPanel(ui, t, d)}`,
     ) +
     panel(
       "How it works",
-      `<p>${e(d.theory)}</p><p>Related topic · ${parent.unlocked ? link(d.source + "/" + parent.id, parent.title) : e(parent.title) + " (locked)"}</p>`,
+      `<p>${e(d.theory)}</p>${parent ? `<p>Related topic · ${parent.unlocked ? link(d.source + "/" + parent.id, parent.title) : e(parent.title) + " (locked)"}</p>` : ""}`,
     ) +
     panel(
-      "Test the incident",
-      '<p>Compare the three options. Identify the result that meets the ticket requirements.</p><div class="sim"></div>',
+      pve ? "Diagnostic console" : "Test the incident",
+      pve
+        ? '<div class="sim pve-console"></div>'
+        : '<p>Compare the three options. Identify the result that meets the ticket requirements.</p><div class="sim"></div>',
     ) +
+    (pve
+      ? panel(
+          "Worked example",
+          `<pre class="net-evidence">${e(d.evidence)}</pre><p>${e(d.verify)}</p>`,
+        )
+      : "") +
     panel(
       "Guided exercise",
-      `<p class="callout">Start with the simulation. For hands-on practice, use disposable guests or copies. Verify IDs, interfaces and free storage. Save a backup before changes. Keep VM 100, home Wi-Fi and management outside the test.</p><ol class="net-steps">${d.steps.map((x) => "<li>" + e(x) + "</li>").join("")}</ol><h3>Verification</h3><p>${e(d.verify)}</p><h3>Rollback</h3><p>${e(d.rollback)}</p><details><summary>Hands-on self-check</summary>${d.checklist.map((x, i) => `<label class="answer-option"><input type="checkbox" data-check="${i + 1}" ${d.checks.includes(i + 1) ? "checked" : ""}>${e(x)}</label>`).join("")}</details>`,
+      `<p class="callout">${pve ? "<strong>" + e(d.scope) + ".</strong> " : ""}${d.scope === "Simulation only" ? "Use the supplied records. Leave the real host and its guests unchanged." : "Start with the simulation. For hands-on practice, use disposable guests or copies. Verify IDs, interfaces and free storage. Save a backup before changes. Keep VM 100, home Wi-Fi and management outside the test."}</p><ol class="net-steps">${d.steps.map((x) => "<li>" + e(x) + "</li>").join("")}</ol><h3>Verification</h3><p>${e(d.verify)}</p><h3>Rollback</h3><p>${e(d.rollback)}</p><details><summary>Hands-on self-check</summary>${d.checklist.map((x, i) => `<label class="answer-option"><input type="checkbox" data-check="${i + 1}" ${d.checks.includes(i + 1) ? "checked" : ""}>${e(x)}</label>`).join("")}</details>`,
     ) +
     panel(
       "Independent task",
@@ -210,11 +228,14 @@ export async function homelabPage(ui, page, mode) {
     "</article>";
   const map = app.querySelector(".sim");
   map.controller = new AbortController();
-  simulation(map, d, e);
+  const tools = pve ? await import("./proxmox.js") : null;
+  if (!ui.active()) return;
+  if (pve) tools.consoleLab(map, d, e);
+  else simulation(map, d, e);
   if (t.challenge) {
     const root = document.createElement("div");
     map.after(root);
-    drill(root, t.id, e);
+    drill(root, t.id, e, tools?.drills);
   }
   connectRecords(ui, t, d);
   return bindLesson(ui, t, d, map, mode === "assessment");

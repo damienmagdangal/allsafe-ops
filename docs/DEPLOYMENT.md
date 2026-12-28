@@ -3,7 +3,7 @@ Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a 
 
 ## Learning pathways without a provider
 
-All four pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all four pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
+All five pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all five pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.
 
 On a fresh installation, use Python 3.12 from the repository root.
 
@@ -22,11 +22,19 @@ Deploy the complete `allsafe_ops` directory. Include both private curriculum dir
 
 The web service needs write access to its SQLite data directory. Cron previews use Python zoneinfo. Install the operating system time zone database or the Python tzdata package when IANA zones are unavailable. The existing backup must include the upgraded database. It now contains simulated terminal history and KMS drafts.
 
+### Proxmox VE Administration update
+
+Follow [Upgrade an existing installation](#upgrade-an-existing-installation). Keep the same account, data directory and host allowlist. This update uses schema 6. Deploy `allsafe_ops/proxmox.py`, `allsafe_ops/proxmox.lesson` and the updated static files together. The private lesson file contains answer keys. Never serve it as a static asset.
+
+For a clean checkout on the `work` branch, run `git pull --ff-only origin work` after the backup. Restart the existing web service. Refresh the browser. Sign in and open `/#proxmox/1`. Confirm that the previous pathway scores still appear.
+
+Allsafe Ops needs no Proxmox API token, SSH key, hypervisor upgrade or additional node. No new provider or worker is required.
+
 ### Homelab Engineering and workspace update
 
 Use the existing web service. Deploy the complete checkout, including `allsafe_ops/homelab.lesson` and the static assets. Keep the lesson file outside the static directory. It contains assessment keys.
 
-Follow the upgrade steps below. This update reuses schema 6. Keep your existing data directory, startup account and host allowlist. Restart the web service and refresh the browser. Verify all four cards and open http://127.0.0.1:8000/#homelab/1 on the server. Check that earlier pathway scores still appear. The drills never connect to your equipment.
+Follow the upgrade steps below. This update reuses schema 6. Keep your existing data directory, startup account and host allowlist. Restart the web service and refresh the browser. Verify all five cards and open http://127.0.0.1:8000/#homelab/1 on the server. Check that earlier pathway scores still appear. The drills never connect to your equipment.
 
 For a private LAN, include the server IP in `ALLSAFE_OPS_HOSTS`. Use the server address without the port. Keep access restricted to trusted devices. Use HTTPS to protect credentials.
 
@@ -63,7 +71,7 @@ The last command requires Docker and the PostgreSQL 17 image. It creates a tempo
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.
 
-The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. All four learning pathways need only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
+The Linux lab image now pins Ubuntu libc6 and libc-bin to 2.39-0ubuntu8.13. Rebuild the image for Linux labs after you finish active sessions. All five learning pathways need only the web service. See [acceptance evidence](ACCEPTANCE_TESTS.md) for the build results.
 
 ## Install and start Linux labs
 In Bash on Ubuntu, from the repository root, run these commands. Use an account authorized to manage the training Docker engine for the image build and worker. Keep the web service account outside the Docker group in a multi-user deployment.

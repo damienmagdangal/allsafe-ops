@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, StrictBool
 
-from . import homelab, linux
+from . import homelab, linux, proxmox
 from .db import audit, now, rows, transaction
 from .linux.sandbox import Entry, Schedule, preview, session
 from .pathway import COURSE, ORDER
@@ -179,7 +179,12 @@ class Pathway:
         self.tools = tools
         self.offset = offset
         self.order = homelab.ORDER if track == "homelab" else ORDER
-        self.material = {"sql": database, "homelab": homelab, "linux": linux}.get(track)
+        self.material = {
+            "sql": database,
+            "homelab": homelab,
+            "proxmox": proxmox,
+            "linux": linux,
+        }.get(track)
         sub = APIRouter(prefix="/api/" + track)
         sub.get("/{topic}")(self.lesson)
         sub.post("/{topic}/answers/{number}")(self.grade)
@@ -247,7 +252,7 @@ class Pathway:
                     if i
                     else (
                         "No prerequisite"
-                        if self.track in ("sql", "homelab")
+                        if self.track in ("sql", "homelab", "proxmox")
                         else "Basic Linux skills"
                     ),
                     domains=unit.get("domains", []),
@@ -492,6 +497,7 @@ network = Pathway("network", COURSE, HINTS, TOOLS, 0)
 systems = Pathway("linux", linux.COURSE, linux.HINTS, linux.TOOLS, 1000)
 sql_path = Pathway("sql", database.COURSE, database.HINTS, database.TOOLS, 2000)
 home_path = Pathway("homelab", homelab.COURSE, homelab.HINTS, homelab.TOOLS, 3000)
+pve_path = Pathway("proxmox", proxmox.COURSE, proxmox.HINTS, proxmox.TOOLS, 4000)
 progress = network.progress
 
 

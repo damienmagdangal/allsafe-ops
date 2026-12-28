@@ -91,3 +91,11 @@ The `Pathway` class uses an explicit order for this shorter course. Its public I
 `workspace.js` uses the current account's overview to build the search index. It includes only article titles and records visible to that account. Links use the same access checks as direct navigation. The server groups checked answers by Manila date. A check counts once when the grader writes a history row. The browser calculates streaks and achievements from that history and the saved results.
 
 The browser stores panel visibility and sidebar width per account. Theme preferences stay in SQLite. Browser simulations use synthetic evidence and reset when the learner leaves the lesson. Ticket notes, answers and checklist items remain in SQLite.
+
+## Proxmox VE Administration
+
+`proxmox.py` reads `proxmox.lesson` at startup. Each block defines a ticket, two observations, guided steps, recovery instructions and fixed questions. The server interprets the optional `exact:`, `command:` and `ip:` answer types. The browser receives the question without its key.
+
+The authenticated `/api/proxmox` routes use the shared `Pathway` class. The order is 1–18, 55, 19–36, 56, 37–54, 57. SQLite stores each unit ID plus 4000. The same offset separates answer history, progress and ticket records. A first pass creates a draft runbook. No schema change is necessary.
+
+`homelab.js` renders both course layouts. `proxmox.js` supplies recorded output, alternative outcomes, calculators and three incident drills. The browser never sends a command to a hypervisor. Only fixed assessments unlock the next unit. The learner records optional hands-on checks separately.

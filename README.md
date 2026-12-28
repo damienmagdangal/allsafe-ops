@@ -1,6 +1,6 @@
 # Allsafe Ops
 
-Allsafe Ops is an unofficial training environment for Linux, networking, database support and homelab engineering. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
+Allsafe Ops is an unofficial training environment for Linux, networking, database support, Proxmox VE and homelab engineering. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
 
 Run a local Service Desk shift. Investigate an isolated Linux guest and validate its state. Publish the incident report. The control plane uses FastAPI and SQLite. Docker and VirtualBox run separately from the web service. AI, hosted accounts and n8n are optional.
 
@@ -19,6 +19,10 @@ Open **Operations Center → Network Administration → Continue Learning**. The
 Open **Operations Center → SQL and Database Support → Start Lesson**. Or open [Introduction to Databases](http://127.0.0.1:8000/#sql/1) after sign-in. The [SQL pathway](docs/SQL_INVENTORY.md) includes 54 topics and three practical challenges. Run PostgreSQL in your browser or download the [AdOps practice lab](allsafe_ops/static/adops/allsafe-adops.zip).
 
 See the [SQL learner guide](docs/USER_GUIDE.md#start-sql-and-database-support) for query checks, troubleshooting tickets and the optional six-hour interview course.
+
+## Learn Proxmox VE Administration
+
+Open **Operations Center → Proxmox VE Administration → Start Lesson**. Compare a VE 9.2 installation with VE 9.3. No upgrade or cluster is necessary. The [course inventory](docs/PROXMOX_INVENTORY.md) lists all 54 topics and three practical challenges. Follow the [learner guide](docs/USER_GUIDE.md#start-proxmox-ve-administration) to run your first simulation.
 
 ## Learn Homelab Engineering
 

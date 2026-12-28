@@ -182,6 +182,7 @@ def overview(user=Depends(authenticate)):
             "linux": network.systems.progress(db, uid),
             "sql": network.sql_path.progress(db, uid),
             "homelab": network.home_path.progress(db, uid),
+            "proxmox": network.pve_path.progress(db, uid),
             "projects": network.homelab.PROJECTS,
             "activity": rows(
                 db,

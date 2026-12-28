@@ -177,7 +177,7 @@ button[type="submit"].primary:hover {
   margin-bottom: 1.25rem;
 }
 .paths {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .path-card {
   --tone: #a69aff;
@@ -381,6 +381,27 @@ button[type="submit"].primary:hover {
 .awards .icon:last-child {
   margin-left: auto;
 }
+@media (min-width: 78.01rem) and (max-width: 91rem) {
+  .path-body {
+    padding: 0.8rem;
+  }
+  .paths {
+    gap: 0.7rem;
+  }
+  .path-body h2 {
+    font-size: 1.04rem;
+  }
+  .path-stat {
+    font-size: 0.7rem;
+  }
+  .path-actions .btn {
+    padding: 0.45rem;
+    font-size: 0.76rem;
+  }
+}
+.path-card.proxmox {
+  --tone: #f39aca;
+}
 @media (max-width: 78rem) {
   .paths {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -551,7 +572,7 @@ html[data-theme="light"] .level-1 {
 }
 
 @media (min-width: 66.01rem) {
-  .course-nav[aria-label="Homelab"] {
+  .course-nav:is([aria-label="Homelab"], [aria-label="Proxmox"]) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
@@ -569,4 +590,25 @@ html[data-theme="light"] .level-1 {
 }
 .home-path .card-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.pve-console button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pve-console pre {
+  font-size: 0.87rem;
+  min-height: 6rem;
+  background: var(--terminal-bg);
+  color: var(--terminal-text);
+  padding: 1rem;
+  border-radius: 0.55rem;
+}
+.pve-console .actions {
+  margin: 0.7rem 0;
+}
+.pve-console button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }

@@ -1,4 +1,9 @@
 export const pathways = {
+  proxmox: {
+    title: "Proxmox VE Administration",
+    label: "Proxmox VE",
+    category: "Proxmox",
+  },
   linux: {
     title: "Linux System Administration",
     label: "Linux",

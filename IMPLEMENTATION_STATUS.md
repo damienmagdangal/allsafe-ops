@@ -88,3 +88,21 @@ See the [implementation checklist](docs/SQL_IMPLEMENTATION.md), [acceptance evid
 - [x] Document the [inventory](docs/HOMELAB_INVENTORY.md), [learner steps](docs/USER_GUIDE.md#start-homelab-engineering) and [upgrade steps](docs/DEPLOYMENT.md#homelab-engineering-and-workspace-update).
 
 See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#homelab-engineering-and-workspace). Validate any real equipment separately. The browser uses example device names and sample traffic. The course requires no provider, hardware purchase or n8n installation.
+
+## Proxmox VE Administration
+
+- [x] Add a fifth pathway with independent progress and a 9.2 baseline for VE 9.3.
+- [x] Complete nine modules, 54 guided lessons, 54 independent tasks and 162 topic questions.
+- [x] Add three gated recovery challenges with 24 questions. Include 57 practice tickets and automatic draft runbooks.
+- [x] Add simulated diagnostic consoles, configuration comparisons, capacity estimates, quorum calculations and recovery time checks.
+- [x] Verify all prerequisites, retries, review, sign-in persistence and previous pathway records.
+- [x] Document the [inventory](docs/PROXMOX_INVENTORY.md), [learner guide](docs/USER_GUIDE.md#start-proxmox-ve-administration) and [deployment](docs/DEPLOYMENT.md#proxmox-ve-administration-update).
+
+The [test runs](docs/ACCEPTANCE_TESTS.md#proxmox-ve-administration) passed 64 Python tests and 13 JavaScript tests. One VirtualBox test needs an enrolled template. No live Proxmox node was used.
+
+### Suggested future work
+
+1. Map guests, physical NICs, bridges and service dependencies. Record VM 100's role only after discovery.
+2. Keep a history of restore drills. Compare actual recovery times and data loss with targets.
+3. Add a guided upgrade checklist. Include compatibility, tested backups, console access, recovery steps and post-update checks.
+4. Add a monitoring dashboard with simulated incidents. Show which services a storage or network failure affects.

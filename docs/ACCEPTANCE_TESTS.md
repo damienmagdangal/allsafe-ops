@@ -184,3 +184,26 @@ The simulations use synthetic data. These checks do not verify physical hardware
 The final Python run completed 62 tests in 455.337 seconds. It passed 61 and skipped the live VirtualBox catalog. That test needs an enrolled template. All nine Docker scenarios, the live shift and the SQL interview browser test passed. All 13 JavaScript tests passed.
 
 Ruff passed for the new Python files and the updated pathway engine. The API module retained its 21 existing lint findings. Comparing rule codes and messages with the previous commit found no new findings.
+
+## Proxmox VE Administration
+
+The regression suite and the new Proxmox suite ran separately. The following commands reproduce the checks in a checkout with the new tests. The first command now includes the Proxmox tests.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+ALLSAFE_OPS_BROWSER_TESTS=1 .venv/bin/python -m unittest discover -s tests -p test_proxmox.py -v
+node --test tests/*tools.mjs
+```
+
+| Check | Observed result |
+| --- | --- |
+| Existing regression suite | 61 passed in 223.126 seconds. One live VirtualBox test skipped because no enrolled template was available. The Docker catalog and browser shift passed. |
+| Proxmox suite | All three passed in 22.546 seconds. Tests checked all 186 answer keys, incorrect responses, accepted variants and 57 progression gates. |
+| JavaScript tools | All 13 passed. |
+| Authentication and storage | A new account started with only Topic 1 available. Earlier progress in all four other tracks stayed unchanged. The test signed in again and found all 57 passes and draft runbooks. |
+| Assessment and review | Direct access to locked lessons and answer submission returned HTTP 403. Six correct challenge answers failed. Seven passed after all eight attempts. Repeating a correct answer added no retry. |
+| Chromium | All 57 units fit at 320 pixels. Checks included direct assessment, hints, retries, ticket notes, Workboard, KMS and a page reload. The three drills showed failure, recovery and reset. |
+| Layout probe | The dashboard, overview, roadmap and first lesson fit at 320, 390, 768, 1024, 1250, 1280, 1440 and 1600 pixels. |
+| References | All course guide anchors matched the Proxmox documentation source. The official download page returned HTTP 403. |
+
+These checks used synthetic Proxmox records. They do not establish hardware compatibility or verify a real upgrade. The live Docker checks used disposable Linux guests.

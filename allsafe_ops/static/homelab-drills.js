@@ -108,8 +108,8 @@ const drills = {
   },
 };
 
-export function drill(root, id, e) {
-  const { controls, test } = drills[id];
+export function drill(root, id, e, scenarios = drills) {
+  const { controls, test } = scenarios[id];
   root.innerHTML =
     '<h3>Recovery drill · Simulation</h3><p>Change the isolated configuration. Run the checks again until the service and access tests pass.</p><form class="drill">' +
     controls

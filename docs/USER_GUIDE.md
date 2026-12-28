@@ -9,6 +9,7 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - **Linux System Administration** opens the Linux dashboard. Select **Analyst Development Program** to open the existing guest lab roadmap.
 - **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
 - **SQL and Database Support** opens the AdOps dashboard. Select **Learning Path** to see the nine modules.
+- **Proxmox VE Administration** covers the node, guests, storage, networking and recovery. You can start with one host.
 - **Homelab Engineering** opens a separate pathway. Its browser simulations work without access to your equipment.
 
 ## Set up the workspace
@@ -18,7 +19,25 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - Select **Customize** to choose the dashboard panels. This browser stores the panel and sidebar preferences for your account.
 - Press **Ctrl+K** or **Command+K** to search. Enter a lesson title, ticket ID or article title. Use the arrow keys and Enter. Escape closes the search window. A search result cannot unlock a lesson.
 - Choose 7, 14 or 28 days in **Learning activity**. Focus or select a day to inspect your checked answers. A retry counts as another check. Repeating a correct answer adds no checks.
-- Your streak counts consecutive Manila dates with at least one pathway answer check. You have until midnight to continue yesterday's streak. The four achievements track your first pass, a three-day streak, a challenge pass and a pass in each pathway.
+- Your streak counts consecutive Manila dates with at least one pathway answer check. You have until midnight to continue yesterday's streak. The four achievements track your first pass, a three-day streak, a challenge pass and a pass in any four pathways.
+
+## Start Proxmox VE Administration
+
+Open **Operations Center → Proxmox VE Administration → Start Lesson**. You can also [open Topic 1](http://127.0.0.1:8000/#proxmox/1). Replace the host and port with your server address for remote access. Use your existing learner account.
+
+1. Select **pveversion -v** and **uname -r** in the diagnostic console. Compare the installed manager with the running kernel.
+2. Change the version in **Compare simulated outcomes**. The running kernel can stay the same after a package update.
+3. Select **Append evidence to lesson notes**. Save your notes before leaving the lesson. **Reset console** clears the simulation only.
+4. Complete the guided exercise. Try the independent task before opening a hint.
+5. Open the practice ticket to record the result. Use **Attempt Assessment** to go straight to the questions.
+6. Select **Check Answer** after each response. Answer every question. Pass with 3 of 3 per topic or 7 of 8 per challenge.
+7. Retry missed questions. Select **Next Topic** after passing. Open **Runbooks** to review the draft in the Knowledge Base.
+
+Use **Learning Path** to find the challenges after Topics 18, 36 and 54. Try each failed configuration first. Change one setting and select **Run checks**. **Reset drill** restores the example. The assessment controls progression. The hands-on checklist records your own checks.
+
+Use **Progress and Statistics** for scores, study time and revision suggestions. **Continue Learning** opens the first unfinished unit. Use **Ctrl+K** to find a ticket such as `LAB-PVE-001`.
+
+The [course inventory](PROXMOX_INVENTORY.md) explains VE 9.2 and 9.3 differences. The simulation never connects to your host. Keep VM 100, management access and household services unchanged. Use a verified disposable copy for optional changes.
 
 ## Start Homelab Engineering
 

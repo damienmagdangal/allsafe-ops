@@ -1252,13 +1252,13 @@ async function route(focusContent = false) {
       };
       const render = key === "sql"
         ? (await import("./adops/home.js")).sqlPage
-        : { linux: linuxPage, network: networkPage, homelab: homelabPage }[key];
-      const clean = await render(ui, id, mode);
+        : { linux: linuxPage, network: networkPage, homelab: homelabPage, proxmox: homelabPage }[key];
+      const clean = await render(ui, id, mode, key);
       if (!ui.active()) {
         clean?.();
         return;
       }
-      if (key !== "homelab" && (!id || id === "overview" || /^\d+$/.test(id))) {
+      if (key !== "homelab" && key !== "proxmox" && (!id || id === "overview" || /^\d+$/.test(id))) {
         addProjects(ui, key, id === "overview" ? null : id);
       }
       teardown = clean;
@@ -1277,7 +1277,7 @@ async function route(focusContent = false) {
           link("labs", "Browse labs", "btn primary"),
         ) +
         panel("Tickets and sessions", queue(model.runs)) +
-        ["network", "linux", "sql", "homelab"]
+        ["network", "linux", "sql", "homelab", "proxmox"]
           .map(track => serviceQueue({ model, panel, link }, track)).join("") +
         panel("AdOps incident queue", link("sql/tickets", "Investigate 20 database incidents", "btn"));
     else if (key === "assessment")

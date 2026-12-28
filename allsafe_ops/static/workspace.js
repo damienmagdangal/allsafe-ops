@@ -18,6 +18,11 @@ const tracks = {
     "Query data and diagnose application faults.",
     "database",
   ],
+  proxmox: [
+    pathways.proxmox.title,
+    "Operate VMs and containers on VE 9.3.",
+    "cpu",
+  ],
   homelab: [
     pathways.homelab.title,
     "Build and recover self-hosted services.",
@@ -25,6 +30,8 @@ const tracks = {
   ],
 };
 const art = {
+  proxmox: `<path fill="url(#proxmox-fill)" d="M-52 6L0-19 52 6V22L0 47-52 22Z"/><path d="M-52 6L0 31 52 6M0 31v16M-45 15l20 10M10 33l6-3m4-2 6-3"/>${[-24, 24].map((x) => `<g transform="translate(${x} -15)"><path fill="url(#proxmox-fill)" d="M-21-9L0-19 21-9V13L0 23-21 13Z"/><path d="M-21-9L0 1 21-9M0 1v22m-16-21 10 5"/></g>`).join("")}`,
+
   linux: `<path d="M-48 20v-39l56-24 39 17v42l-55 26z" fill="url(#linux-fill)"/><path d="M-48-19l39 17 56-24M-9-2v44M-9 2l56-24M-48-14l39 17"/><g transform="matrix(1 -.43 0 1 -2 14)" stroke-width="2.5"><path d="M0 0l7 6-7 6M12 12h11"/></g><path d="M-42 1l26 11m-26-6 26 11m-26-6 26 11" opacity=".6"/><circle cx="38" cy="13" r="1.6" fill="currentColor"/>`,
   network: `<path d="M0-28L52 0 0 28-52 0zM0-28v56M-52 0H52" stroke-width="1.5"/>${[
     [0, -25],
@@ -110,7 +117,8 @@ export function activity(model) {
     ["Challenge solved", passed.some((u) => u.challenge), "shield"],
     [
       "Four pathways",
-      Object.keys(tracks).every((k) => model[k].some((u) => u.passed)),
+      Object.keys(tracks).filter((k) => model[k].some((u) => u.passed))
+        .length >= 4,
       "layers",
     ],
   ];

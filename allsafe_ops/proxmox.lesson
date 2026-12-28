@@ -1,0 +1,755 @@
+1 #chapter_system_administration Establish a 9.2 baseline for VE 9.3
+Allsafe needs a maintenance record for the M70q. Determine which version actually runs before reviewing a change.
+Proxmox VE combines Debian, KVM virtual machines and Linux containers. The manager package identifies the installed release. The running kernel can differ from an installed kernel awaiting reboot. VE 9.3 adds guest identity metadata. Earlier backups may lack it.
+G14 → HTTPS 8006 → M70q → guests
+pveversion -v => pve-manager 9.2.4 · proxmox-ve 9.2.0
+uname -r => 7.0.0-1-pve
+Identify the installed manager version. Use the simulated console first.|On an authorized node use Shell. Run pveversion -v for package details and uname -r for the running kernel.|Record both results and the 9.3 target in a draft. Remove real hostnames.
+Confirm the manager and kernel have separate entries. Leave updates pending.|Read-only. Close the shell. No upgrade is required.
+Compare a 9.3.1 manager with the same running kernel. Decide which field proves the manager changed.
+Which manager version does the example report?~9.2.4~The pve-manager row gives the package version.
+Which command reports the running kernel?~uname -r::qm list|pveversion --help~The release flag reads the active kernel version.
+Which course release introduces guest identity metadata?~9.3|VE 9.3|Proxmox VE 9.3~The new metadata helps distinguish reused guest numbers.
+
+2 #install_recommended_requirements Check host readiness and resource reserves
+A technician proposes a second application VM. Check whether it fits without starving the host.
+Intel VT-x enables hardware virtualization for KVM. Virtual CPUs share physical execution time. Memory demand includes host services and storage caches. Leave headroom for backups and bursts.
+M70q → VT-x → KVM → application VM
+lscpu => Virtualization VT-x · CPU(s) 8
+free -h => Total 16 GiB · Available 7 GiB · keep 3 GiB available
+Identify hardware virtualization and the available memory.|Read lscpu and free -h. The human-readable flag shows scaled units. Use available memory for this estimate.|Subtract the reserve. Compare requests for 4 GiB and 6 GiB before overhead.
+Show why 6 GiB exceeds the budget. Allow extra overhead before deployment.|Read-only. Discard the allocation proposal.
+Repeat the estimate with 10 GiB available and a 4 GiB reserve.
+What Intel feature appears here?~VT-x|VT x~The CPU reports Intel virtualization support.
+How many GiB remain for guests before overhead?~4~Seven available minus three reserved leaves four.
+Which memory field includes reclaimable capacity?~Available::Total|Swap used~Available estimates memory that new applications can use.
+
+3 #chapter_installation Plan a safe installation
+An installation proposal lists two disks. One holds the only photo archive.
+The installer replaces data on selected targets. Device names can change after a reboot. Match model, size and serial against an inventory. A recovery plan needs an independent verified copy.
+Installer → selected disk → system volumes
+lsblk -d -o NAME,SIZE,MODEL,SERIAL => sda 2T Archive A72 · nvme0n1 256G Lab N91
+Asset register => A72 photos only copy · N91 disposable · install approval pending
+Match both sample serials to the asset register.|Simulate the installer review. Mark A72 protected and check the proposed target N91.|Document the hostname, management address and console recovery plan. Stop before confirmation.
+Verify that no protected disk appears in the target list. Keep approval pending.|Simulation only. Cancel the proposal. Never run this installer on the active M70q.
+Create a preflight checklist for two identical disks with different serials.
+Which serial identifies the archive?~A72~The register links A72 to the only photo copy.
+What should identify the approved disk across reboots?~Serial and inventory::Device name alone|First disk listed~The kernel can assign a different device name.
+Which step still prevents installation?~Missing approval::Short hostname|NVMe support~A disposable label does not authorize erasure.
+
+4 #chapter_gui Trace a failed web console request
+The G14 cannot open the management page. The local console works.
+The pveproxy service accepts HTTPS on TCP 8006. It forwards privileged work to local services. Listening sockets show local availability. A browser also needs the correct address, route and trusted certificate.
+G14 → management LAN → pveproxy → pvedaemon
+ss -lnt => LISTEN 0.0.0.0:8006
+Browser request => http://pve.lab.test:80 · refused
+Compare the requested port and scheme with the listener.|Inspect ss -lnt on the node. It lists listening TCP sockets numerically.|Use the verified lab hostname with HTTPS and port 8006. Check the certificate through the authorized console.
+Record the login page response and expected certificate identity.|Read-only. Close the browser tab. Keep management private.
+Explain how a name mismatch differs from a refused TCP connection.
+Which TCP port is listening?~8006~The listening socket ends in 8006.
+Which protocol belongs on that port?~HTTPS::HTTP|SSH~The proxy expects TLS.
+Which service accepts the browser connection?~exact:pveproxy~The proxy provides the web endpoint.
+
+5 #sysadmin_network_configuration Protect the management bridge
+A request asks you to free an Ethernet port for a lab switch. Preserve administrative access.
+A Linux bridge connects guest adapters and physical ports. The host IP often resides on the bridge. Disconnecting its only uplink can strand the host. The Huawei gateway and VM 100 roles require separate checks.
+G14 → LAN untagged → eno1 → vmbr0 → management IP
+ip -br addr => vmbr0 UP 192.0.2.10/24 · eno2 DOWN
+bridge link => eno1 master vmbr0 · tap100i0 master vmbr0
+Identify the bridge and its physical uplink.|Compare ip -br addr with bridge link. Distinguish the tap device from the physical NIC.|Read the G14 gateway with ipconfig. Compare it with the router and pfSense console before assigning roles.
+Protect eno1 and document the unknown state of eno2.|Read-only. Do not disconnect cables or apply network changes.
+Draw the path if the host address instead appears on vmbr0.10.
+Which interface owns the sample IP?~exact:vmbr0~The address appears beside the bridge.
+Which physical NIC carries management?~exact:eno1~The bridge lists eno1 as a member.
+Does a tap device prove VM 100 routes the LAN?~No::Yes~Bridge membership proves attachment only.
+
+6 #chapter_pmxcfs Map guests and configuration files
+The shift handover calls guest 210 a VM. Find the correct configuration before assigning work.
+The Proxmox cluster file system, pmxcfs, presents configuration under /etc/pve. qm manages QEMU VMs. pct manages Linux containers. Both use the same guest number space.
+Node → /etc/pve → qemu-server and lxc
+qm list => 100 pfSense running · 910 lab-web stopped
+pct list => 210 running media · 920 stopped test
+Classify each guest by manager and state.|Read qm config 910 and pct config 920 for verified test IDs. Compare their disk and network entries.|Map VM settings to /etc/pve/qemu-server and container settings to /etc/pve/lxc on the owning node.
+Record the guest type, ID, owner and state for each test guest.|Read-only. Keep configuration files unchanged.
+Investigate a missing guest by checking the selected node before considering recovery.
+Which manager lists guest 210?~exact:pct~The container inventory contains 210.
+Which directory contains local VM configuration?~exact:/etc/pve/qemu-server|/etc/pve/qemu-server/~The QEMU configuration lives below pmxcfs.
+Which ID is the stopped VM?~910~Guest 920 is a container.
+
+7 #chapter_virtual_machines Build an isolated Ubuntu VM
+Allsafe needs an Ubuntu sandbox for deployment tests. The sandbox must have no home network access.
+QEMU emulates devices. KVM accelerates guest execution. A virtual machine boots its own kernel. Use an installer ISO from a trusted source and assign only the resources needed.
+Ubuntu ISO → VM 910 → virtual disk
+Storage view => local ISO ubuntu-server.iso · lab-thin images 40 GiB free
+VM request => 2 vCPU · 2048 MiB · 20 GiB disk · network disconnected
+Select storage for the installer and guest disk.|For optional practice reserve an unused VMID. In Create VM select the verified ISO and lab disk store.|Assign the requested CPU, RAM and disk. Disconnect the NIC. Install Ubuntu onto the new virtual disk only.
+Confirm the console reaches a local login without a LAN connection.|Shut down the disposable VM. Remove only the verified test VM after saving evidence.
+Plan a second guest with 30 GiB of disk. Check whether both fit without overcommit.
+Which store contains the ISO?~local~The ISO appears under local.
+How much RAM does the request specify in MiB?~2048~The request allocates two GiB.
+What provides an independent guest kernel?~KVM virtual machine::LXC container|Linux bridge~The VM boots a separate operating system.
+
+8 #qm_virtual_machines_settings Diagnose firmware and boot order
+A restored Ubuntu VM opens its firmware menu after the ISO is removed.
+OVMF provides UEFI firmware. SeaBIOS uses legacy boot. The EFI disk stores firmware variables. The system disk contains the operating system. Boot order controls which devices firmware tries.
+OVMF → boot order → scsi0 → Ubuntu
+qm config 910 => bios ovmf · efidisk0 present · scsi0 20G · boot order=ide2
+Hardware view => ide2 empty · source booted from scsi0
+Identify the missing boot device.|Save a stopped test clone configuration. In Options open Boot Order. Enable scsi0 and place it first.|Keep the source firmware type. Boot the clone from the console.
+Verify Ubuntu starts without installer media.|Stop the clone and restore its saved boot order.
+Explain what else you would inspect if the correct disk still opens the UEFI shell.
+Which disk should boot first?~exact:scsi0~The source used this disk.
+Which firmware provides UEFI?~OVMF::SeaBIOS|VirtIO~OVMF implements UEFI for the VM.
+Which device stores firmware variables?~exact:efidisk0~The EFI disk persists variable data.
+
+9 #chapter_virtual_machines Size virtual CPU and memory
+A test service slows down after several guests start together.
+A socket contains virtual cores. Their product determines configured vCPUs in this example. Ballooning can return guest memory with driver support. It cannot guarantee capacity during a simultaneous peak.
+Host scheduler → VM vCPUs → application workers
+qm config 910 => sockets 2 · cores 2 · memory 4096 · balloon 2048
+Node summary => CPU 96% · memory available 5 GiB
+Calculate the configured vCPUs and memory range.|Compare the host CPU graph with guest top output during the same interval.|On a stopped clone test one socket with two cores. Repeat the same bounded workload.
+Compare response time and host pressure before retaining the setting.|Restore the original socket and core values on the stopped clone.
+Estimate the maximum memory demand of three identical guests.
+How many vCPUs were configured initially?~4~Two sockets times two cores gives four.
+What is the configured maximum RAM in MiB?~4096~The memory field gives the upper value.
+Which resource needs investigation first?~CPU::Disk capacity|DNS~Host CPU utilization is near saturation.
+
+10 #chapter_virtual_machines Inspect VirtIO devices
+An Ubuntu clone boots but its new network adapter has no address.
+VirtIO provides efficient paravirtual devices. The guest needs a matching driver. A detected NIC can still lack an address if configuration refers to an older interface name.
+vmbr9 → VirtIO net0 → guest ens18
+qm config 910 => net0 virtio=02:00:00:00:09:10 bridge=vmbr9 · link enabled
+Guest ip -br link => ens18 UP 02:00:00:00:09:10 · saved profile matches ens19
+Match the guest interface with its profile.|Check the MAC in VM Hardware and guest ip link. Save the disposable guest profile.|Use the console to match the test profile to the detected NIC. On Ubuntu validate with netplan try when Netplan owns the interface.
+Verify the intended lab address with ip -br addr and test the isolated peer.|Let the trial expire or restore the saved profile through the console.
+Compare this failure with an adapter missing from the guest entirely.
+Which interface is detected?~exact:ens18~The guest lists ens18 as up.
+Which interface does the old profile expect?~exact:ens19~The saved profile points to the previous name.
+What should you match across both systems?~MAC address::Guest uptime|Disk serial~The MAC identifies the virtual adapter.
+
+11 #chapter_virtual_machines Restore guest agent communication
+The VM responds to users but the Summary page shows no agent information.
+The QEMU Guest Agent runs inside the VM. It communicates through a virtual channel. Both the VM option and the guest service must work. VE 9.3 also documents optional clock synchronization on resume.
+PVE → agent channel → qemu-guest-agent
+qm config 910 => agent enabled=1
+Guest systemctl is-active qemu-guest-agent => inactive
+Locate the failed side of the agent channel.|In the disposable Ubuntu VM verify the installed package. Start the installed service with sudo systemctl start qemu-guest-agent.|Check the service again. On the node use qm guest cmd 910 ping for the test guest.
+Confirm agent communication and compare the reported interface information.|Return the test service to its recorded state. Leave production services alone.
+Prepare a resume test that compares the guest clock with the host clock.
+Where does the agent service run?~Inside the VM::Only on the node|On the switch~The guest service reports guest state.
+What state did systemctl report?~inactive~The installed service is stopped.
+Which command checks the guest channel?~command:qm guest cmd 910 ping|qm agent 910 ping~This ping uses the agent channel.
+
+12 #qm_cloud_init Create a reusable cloud-init template
+Two Ubuntu clones inherited the same static IP. Prepare unique first-boot settings.
+Cloud-init reads instance metadata at boot. A template supplies the base disk. A full clone has independent disks. A linked clone depends on the base storage.
+Template 900 → cloud-init drive → clones 911 and 912
+qm cloudinit dump 911 network => address 10.77.9.11/24
+qm cloudinit dump 912 network => address 10.77.9.11/24
+Find the conflicting address in the rendered network data.|Use a clean, stopped cloud image with a cloud-init drive. Convert only a disposable base into a template.|Create two disconnected clones. Set distinct unused lab addresses in Cloud-Init. Regenerate the configuration before first boot.
+Verify unique addresses and hostnames in both consoles before connecting to the isolated bridge.|Stop and discard the test clones before retiring their temporary base.
+Compare full and linked clones when the original storage must be retired.
+Which IP is duplicated without its prefix?~ip:10.77.9.11~Both drives supply the same address.
+Which clone type needs the base disk?~Linked clone::Full clone|Independent restore~A linked disk reads unchanged blocks from its base.
+When should the addresses differ?~Before first boot::After both join the LAN|Only during backup~First boot consumes the supplied configuration.
+
+13 #chapter_pct Choose between LXC and KVM
+Support needs a lightweight DNS test and a separate kernel recovery exercise.
+Linux containers isolate processes but share the host kernel. A VM has its own kernel. An unprivileged container maps its root account to a non-root host identity.
+M70q kernel → LXC 920 → DNS process
+pct config 920 => unprivileged 1 · ostype debian
+Training request => DNS test 512 MiB · second lab requires custom kernel
+Choose an environment for each task.|Compare uname -r in a test container with the host. Identify which environment owns the kernel.|Assign the DNS service to the container. Reserve an isolated VM for kernel work.
+Explain which workload cannot use a shared kernel.|Read-only. Discard the placement worksheet.
+Select an environment for a bootloader repair exercise and explain the boundary.
+Which workload needs KVM here?~Custom kernel::Simple DNS test|Reading a text file~A container cannot replace its host kernel.
+Which command reads the container settings?~command:pct config 920~pct manages this container.
+Which value marks an unprivileged container?~1~The flag enables user namespace mapping.
+
+14 #chapter_pct Provision a disposable container
+A new service needs a small Debian test environment with no LAN access.
+A container template supplies a root filesystem. Storage must support container volumes. A template archive is different from a VM installer ISO.
+local template → CT 920 → lab-thin rootfs
+Storage contents => local vztmpl debian.tar.zst · lab-thin rootdir 12 GiB available
+Request => CT 920 free · disk 4 GiB · memory 512 MiB · no uplink
+Select the template and root disk locations.|Use Create CT with a verified template and unused ID. Select unprivileged mode, the requested limits and a disconnected adapter.|Start only the disposable container. Check its console and pct status with the actual ID.
+Verify the running state and root disk size with df -h inside the container.|Shut down the test CT and remove it only after confirming its ID.
+Plan a second 6 GiB container and calculate the nominal space left.
+Which content type holds the archive?~vztmpl~This storage type holds container templates.
+Which storage supports rootdir?~lab-thin~The fixture lists container volume support there.
+How many GiB remain after allocating 4 GiB at full use?~8~Twelve minus four leaves eight.
+
+15 #chapter_pct Diagnose unprivileged user mappings
+The media service cannot write its test directory after a container restore.
+A UID identifies a user. A user namespace maps each container UID to a host UID range. With this example mapping, add the host offset to the guest UID.
+CT media UID 1000 → user namespace → host directory
+Guest cat /proc/self/uid_map => 0 100000 65536
+Host ls -ldn /srv/lab-media => drwx------ owner 1000 · guest process UID 1000
+Calculate the mapped identity from the three columns.|Read the inside start, outside start and range length. Compare the numeric directory owner with the mapped user.|On paper grant only the mapped service user access to the disposable directory. Keep the CT unprivileged.
+Show why the current owner-only mode denies access.|Simulation only. Discard the proposed grant.
+Calculate the host UID for guest UID 33 under the same mapping.
+Which host UID represents the service?~101000~Add 1000 to the host starting UID.
+Which guest UID maps to 100000?~0~The first guest UID begins the range.
+What should remain enabled?~Unprivileged mode::World write|Privileged root mapping~Fix the narrow grant without broadening container privileges.
+
+16 #chapter_pct Distinguish volumes and bind mounts
+A recovered Jellyfin container has its database but lacks its media files.
+A bind mount exposes a host directory inside a container. Proxmox does not include bind-mounted content in vzdump. Storage-backed mount points can participate when backup is enabled.
+Host /srv/lab → mp0 → CT /media
+pct config 920 => mp0 /srv/lab,mp=/media · mp1 lab:volume,mp=/db,backup=1
+Restore log => rootfs OK · mp1 OK · media files absent
+Classify both mount points.|Read each source before the comma. Identify the host path and the managed volume.|Plan an independent copy of synthetic media and restore it to a different directory.
+Verify the file checksum and the matching media index on an isolated copy.|Detach the temporary copy. Leave the source path unchanged.
+Design a restore test for an Immich upload folder outside the container disk.
+Which mount needs a separate copy?~exact:mp0~Host bind data stays outside the archive.
+Which guest path contains managed database files?~exact:/db~The mp1 option maps the volume there.
+What proves media recovery?~Matching checksum::Successful CT boot|Archive filename~A checksum tests file content.
+
+17 #chapter_pct Test container resource limits
+A scheduled thumbnail job exits during a burst of memory demand.
+Control groups limit CPU and memory. A container can hit its own limit while the host has free memory. An out-of-memory event can terminate a process.
+Image worker → CT memory limit → host RAM
+pct config 920 => memory 512 · swap 0 · cores 1
+Guest memory.events => oom_kill 2 before job · oom_kill 3 after job · host available 6 GiB
+Compare the before and after counters.|Inspect the recorded limits. Correlate the increment with the job exit and kernel timestamps.|On a disposable copy reduce worker concurrency from four to one. Process a tiny synthetic batch.
+Verify the batch completes without another counter increase.|Restore the test concurrency and stop the worker. Never induce host exhaustion.
+Define a memory alert that distinguishes guest pressure from host pressure.
+How many new OOM kills occurred?~1~The counter increased once.
+Which limit applies in MiB?~512~The container configuration sets memory in MiB.
+Which change reduces simultaneous allocations?~One worker::More workers|Disable monitoring~Lower concurrency reduces peak demand.
+
+18 #chapter_pct Recover a container service
+The container starts but a local health check fails after maintenance.
+The host controls the container lifecycle. The guest init system controls its services. A running container can contain a failed service.
+pct → CT 920 → systemd → nginx
+pct status 920 => status running
+Guest nginx -t => unexpected directive on line 8 · nginx failed
+Separate guest availability from service availability.|Open the test console. Inspect systemctl status nginx and journalctl -u nginx -n 20 for the last 20 entries.|On the clone restore the saved site file. Run nginx -t before starting nginx.
+Confirm systemctl is-active nginx and curl -I http://127.0.0.1 return the expected results.|Stop the clone and revert its test configuration.
+Design a health check that catches an incorrect HTTP response from a running service.
+Which line failed validation?~8~The parser identifies the affected line.
+Which command validates the configuration?~command:nginx -t~The test checks configuration before startup.
+What verifies application recovery?~Expected HTTP response::CT running alone|Host uptime~A successful request exercises the service.
+
+55 #chapter_virtual_machines Recover the Allsafe training server
+INC-PVE-001 · A restored reporting VM cannot start the internal training site. Keep the original offline copy intact.
+Separate firmware, network and application faults. Confirm local boot before diagnosing a remote request. Use the isolated network and test the specific service.
+Lab client → vmbr9 → VM 910 → nginx
+qm config 910 => boot ide2 empty · system disk scsi0 · net0 vmbr9 link_down=1 · original 110 protected
+Console after disk boot => Ubuntu ready · nginx inactive · nginx -t successful · target HTTP 200
+Identify the protected source and the disposable target.|Use the drill to select the OS disk, reconnect only to vmbr9 and start the validated service.|Test the response from a lab client. Record the failure order, repair and verification in the incident.
+Confirm HTTP 200 on the isolated path. Document a support handover.|Disconnect the clone, stop it and restore the original test settings.
+Plan a rollback if the local service starts but the lab client still times out.
+Which guest is safe to change in the simulation?~910~The original 110 remains protected.
+Which slot is empty?~exact:ide2~The boot entry refers to an empty drive.
+Which disk contains Ubuntu?~exact:scsi0~The system disk holds the installed OS.
+Which setting disconnects the guest?~exact:link_down=1~The virtual adapter is administratively down.
+Which bridge keeps the test isolated?~exact:vmbr9~The lab client and clone share vmbr9.
+Which two conditions appear after boot?~Inactive nginx|Valid nginx configuration::Corrupt configuration|Missing disk~The console reports an inactive service and a successful syntax check.
+Order the recovery checks.~>Boot the OS|Check the isolated link|Verify HTTP~Each check depends on the earlier layer.
+Which status meets the ticket requirement?~200~The request must return HTTP 200.
+
+19 #chapter_storage Read the storage inventory
+A VM creation request fails because the selected store offers only installation media.
+Storage IDs describe backends. Content types restrict what each backend can hold. A directory can store files. A block pool typically provides guest disks.
+Node → storage ID → permitted content
+pvesm status => local active 30 GiB free · local-lvm active 80 GiB free
+Datacenter Storage => local iso,vztmpl,backup · local-lvm images,rootdir
+Match the request to a supported content type.|Compare pvesm status with the content list in Datacenter → Storage.|Choose the ISO source and disk target for a 24 GiB disposable VM.
+Verify the disk target accepts images and has adequate capacity.|Read-only. Cancel the creation wizard before allocation.
+Choose a store for a container template and explain why a block pool can be unsuitable.
+Where should the VM disk go?~local-lvm~The images content type permits VM disks.
+Which type stores VM disks?~images~Images are distinct from installer media.
+Where can the sample backup file go?~local::local-lvm|Neither~Only local lists backup content.
+
+20 #chapter_storage Monitor LVM-thin headroom
+The storage graph shows space inside a guest while its thin pool approaches capacity.
+Thin provisioning allocates blocks as guests write them. Data and metadata have separate limits. A large virtual disk does not reserve its full physical size.
+VM disk → thin volume → thin pool → SSD
+lvs -o lv_name,lv_size,data_percent,metadata_percent => data 200G 92.00 63.00
+Guest df -h => root 40% used · projected pool growth 4 GiB/day
+Estimate remaining physical capacity.|Multiply pool size by the unused fraction. Divide remaining capacity by daily growth.|Compare the data and metadata percentages. Escalate before the pool reaches its limit.
+Report remaining GiB and days at constant growth. Include metadata utilization.|Read-only. Defer new allocations until capacity is reviewed.
+Calculate time to a 96% warning threshold.
+How many GiB remain in the data area?~16~Eight percent of 200 is 16.
+How many days to nominal exhaustion?~4~Sixteen divided by four gives four.
+Which field tracks mapping space?~metadata_percent::lv_name|Guest df~Thin metadata stores block mappings.
+
+21 #storage_zfspool Interpret ZFS health and snapshots
+The NAS still responds after one mirror member becomes unavailable.
+A ZFS pool contains virtual devices. A mirror stores redundant copies. Snapshots retain referenced blocks and share the pool failure domain. A scrub checks data integrity.
+SSD pair → mirror → tank → dataset
+zpool status -v => tank DEGRADED · mirror-0 · disk A ONLINE · disk B UNAVAIL
+zfs list -o name,used,avail,refer => tank/media 600G 200G 500G
+Identify the missing member and the remaining risk.|Read the pool tree and error details. Compare dataset usage with referenced data.|Check independent recovery evidence before proposing replacement. Verify device identity separately.
+Report degraded redundancy and the last verified backup.|Read-only. Do not detach, replace or clear a device in this lesson.
+Explain why a snapshot of the media dataset cannot recover a lost pool.
+Which disk is unavailable?~B|disk B~Member B has no available path.
+Which state describes the pool?~DEGRADED~The remaining member serves data without full redundancy.
+What survives complete pool loss?~Independent backup::Local snapshot|Scrub history~A separate recovery copy has a different failure domain.
+
+22 #storage_nfs Investigate a missing NFS target
+Nightly backups stop after the NAS changes its export path.
+Network File System shares directories over the network. The server controls exported paths and client access. A reachable server can refuse an obsolete export.
+Node → storage network → NAS → export
+pvesm status => nas-backup inactive
+NAS export record => approved /exports/pve · configured /export/pve · TCP 2049 reachable
+Compare the configured path with the approved export.|Inspect Datacenter → Storage and the NAS export list. Match the client address and access restrictions.|Simulate correcting only the path. Leave other nodes and credentials unchanged.
+Confirm the target is active and lists the expected backup set.|Revert the simulated entry. Never write to an unmounted fallback directory.
+Identify the evidence needed if the paths match but the NAS denies the client.
+Which exact path is approved?~exact:/exports/pve~The configured path lacks an s.
+Which TCP port responds?~2049~The sample NFS service responds there.
+What needs correction first?~Export path::Guest CPU|DNS suffix~The configured export differs from the server record.
+
+23 #chapter_storage Expand a guest disk safely
+A database guest still reports its old capacity after a virtual disk expansion.
+The hypervisor controls the virtual device. The guest manages partitions, volumes and filesystems. Growing one layer leaves higher layers unchanged until their own resize operation.
+Virtual disk → partition → ext4 → /data
+Guest lsblk => disk 40G · data partition 20G · no LVM
+Guest findmnt -o SOURCE,FSTYPE,SIZE /data => data partition · ext4 · 20G
+Identify which layer already grew.|Use the recorded guest outputs. Confirm the disk identity, backup and adjacent free space.|Plan partition growth followed by ext4 growth on an offline copy. Leave real devices unchanged.
+Compare the new partition size, filesystem capacity and sample file checksums.|Simulation only. Restore a verified copy for rollback. Never shrink the virtual device as an undo step.
+Add an LVM layer and describe the extra resize checks.
+How large is the virtual device in GiB?~40~The guest detects the expanded disk.
+What filesystem serves /data?~ext4~The mount record identifies ext4.
+Order the layers from outside to inside.~>Virtual disk|Partition|Filesystem~Capacity must reach each layer.
+
+24 #chapter_storage Trace a storage timeout
+Immich reports EIO followed by EROFS during a photo import.
+EIO indicates an input or output failure. EROFS means a filesystem is read-only. A SATA link reset may precede protective remounting. SMART health alone cannot isolate cable, controller, power or disk faults.
+Immich → guest ext4 → virtual disk → SATA path
+Host journalctl -k -b => 14:01 write timeout · 14:02 link reset · CRC 7 to 11 · SMART PASSED
+Guest journalctl -k -b => 14:03 EXT4 remount read-only · 14:04 EROFS
+Correlate the host and guest timelines using the same time zone.|Read the kernel messages for the current boot. Locate the earliest failed layer.|Simulate pausing imports. Preserve logs and check a separate restore before proposing hardware isolation.
+Document the SATA path as suspect and list unresolved causes.|Keep writes stopped in the simulation. Avoid forced remounts and repair on suspect media.
+Prepare evidence that could distinguish a cable fault from a failing SSD.
+Which event came first?~Write timeout::Link reset|Protective remount~The timeout occurred at 14:01.
+How many new CRC errors appeared?~4~Eleven minus seven equals four.
+Which error describes the protected filesystem?~EROFS~The later writes reached a read-only filesystem.
+
+25 #sysadmin_network_configuration Create a private virtual switch
+Two temporary Ubuntu guests need to exchange data without reaching the home LAN.
+A Linux bridge switches Ethernet frames. A portless test bridge has no physical uplink. A second guest adapter or forwarding service can still connect it to another network.
+Guest A → vmbr9 untagged → Guest B
+Bridge review => vmbr9 ports none · no host IP · no gateway
+Guest routes => A 10.77.9.2/24 · B 10.77.9.3/24 · no default routes
+Identify the isolated bridge and check for conflicting subnets.|Simulate a Linux bridge with no physical ports. Attach one adapter per disposable guest.|Use the example addresses on an isolated lab only. From A test ping -c 3 10.77.9.3 and inspect ip route.
+Verify three replies and no route to management.|Detach both test adapters. Remove only an unused test bridge in the simulation.
+Predict the effect of adding a second adapter with forwarding enabled.
+Which bridge carries the traffic?~exact:vmbr9~Both adapters use the isolated switch.
+How many physical ports are attached?~0~The port list is empty.
+Which command shows the guest paths?~ip route::qm list|free -h~The guest routing table identifies possible exits.
+
+26 #sysadmin_network_configuration Separate test VLANs
+The clone network must isolate a second tenant without a physical switch.
+A VLAN-aware bridge classifies untagged guest frames using the configured access tag. Hosts on distinct VLANs cannot exchange broadcasts through the bridge.
+Guest A untagged → vmbr9 VLAN 20 → guest B untagged
+bridge vlan show => tap910i0 20 PVID Egress Untagged · tap911i0 20 PVID Egress Untagged
+Test change => guest B tag 30 · no router · unchanged addresses
+Identify the initial broadcast domain.|In the simulation enable VLAN awareness on the test bridge. Give both guest adapters tag 20 and verify connectivity.|Move only B to tag 30. Compare bridge membership and the unresolved ARP entry after a fresh test.
+Confirm A reaches B only with matching tags in this design.|Restore tag 20 and remove temporary addresses.
+Map the guest access tags to physical switch PVIDs on a future managed switch.
+Which tag did both guests start with?~20~Both access ports classified frames into VLAN 20.
+Which tag isolates B?~30~B now belongs to another broadcast domain.
+What fails without a router here?~ARP resolution::Host boot|Disk access~The broadcast cannot reach the other VLAN.
+
+27 #sysadmin_network_configuration Trace a pfSense virtual trunk
+An isolated firewall sees client traffic but never receives server VLAN frames.
+A virtual trunk carries multiple tagged VLANs to a VLAN-aware guest. Proxmox access tags belong on endpoint adapters. The router needs matching VLAN interfaces and allowed trunk membership.
+Client access 20 → vmbr9 tagged trunk → test pfSense vtnet1 → Servers 30
+qm config 930 => net1 bridge=vmbr9 trunks=20 · no access tag
+Test firewall => vtnet1.20 10.77.20.1/24 · vtnet1.30 10.77.30.1/24
+Compare the required VLAN IDs with the trunk list.|Model both VLANs on the firewall parent. Leave VM 100 and its existing adapters unchanged.|Add VLAN 30 to the simulated trunk. Check each isolated gateway before testing a narrow HTTPS rule.
+Verify both gateways and an allowed HTTPS request. Record a denied management request.|Restore the simulated trunk list and saved test firewall policy.
+Trace a missing VLAN on the physical switch side of a future uplink.
+Which VLAN is missing?~30~The trunk permits only VLAN 20.
+Which firewall VM is the test target?~930~VM 100 remains protected.
+Which interface owns the server gateway?~exact:vtnet1.30~The server subnet belongs to VLAN 30.
+
+28 #chapter_pvesdn Plan a software-defined network
+Allsafe needs a private development segment with a documented subnet.
+Software-defined networking separates a zone from its virtual networks or VNets. A Simple zone provides node-local connectivity. A VNet gives guests an attachment point. A subnet describes the address range.
+Simple zone → VNet devnet → test guests
+SDN plan => zone sandbox · VNet devnet · subnet 10.77.44.0/24
+Review => changes pending · no gateway · one node
+Match zone, VNet and subnet.|In the simulated plan place devnet inside sandbox. Reserve two unused host addresses in its subnet.|Compare pending configuration with the active view. Model applying only after review.
+Check that both endpoints use devnet and the expected prefix.|Discard the pending plan. Leave the real datacenter configuration unchanged.
+Explain why two isolated Simple zones on separate nodes need an additional connectivity design.
+Which object do guest adapters select?~VNet::Zone name alone|Cluster vote~The VNet provides the attachment point.
+Which zone type is proposed?~Simple~The scenario uses node-local switching.
+What is the subnet prefix length?~24~The plan specifies a /24 network.
+
+29 #chapter_pve_firewall Test firewall scope and direction
+An internal lab server accepts SSH from the guest segment. Only the admin segment should connect.
+Proxmox firewall policies have datacenter, node and guest scope. A VM input rule filters traffic entering the guest. Check the guest NIC firewall setting and effective policy before changing rules.
+Admin 10.77.10.0/24 → guest firewall IN → TCP 22
+Lab policy => datacenter enabled · VM enabled · net0 firewall=1
+VM rules => IN ACCEPT tcp 22 source any · default DROP
+Locate the overly broad rule.|In the simulator replace any with the admin subnet. Preserve independent console access.|Compare new SSH connections from an admin client and a guest client. Inspect the rule log.
+Show one permitted and one denied connection without changing host access.|Restore the sample policy. Never enable a host firewall remotely as part of this exercise.
+Design a separate rule for HTTPS from the proxy address only.
+Which direction applies to a connection entering the VM?~IN~The client initiates traffic toward the guest.
+Which destination port needs restriction?~22~SSH uses the sample listener on TCP 22.
+Which source meets the requirement?~10.77.10.0/24::Any|10.77.50.0/24~Only the admin subnet should reach SSH.
+
+30 #chapter_user_management Delegate least privilege
+A shift analyst needs to inspect a single training VM without starting or changing it.
+A realm authenticates a user. An access control list binds a role to a path. Roles group privileges. Inherited permissions can expand effective access beyond a local grant.
+analyst@pve → ACL /vms/910 → PVEAuditor
+Access request => inspect VM 910 only · no power operations
+Effective grants => PVEAdmin at / inherited · PVEAuditor at /vms/910
+Identify the inherited grant that exceeds the request.|Use the sample permissions view to trace role membership and inheritance.|Model a separate training identity with only PVEAuditor on /vms/910. Review effective privileges again.
+Verify the analyst can read the target but cannot change power state or inspect unrelated guests.|Discard the simulated identity. Preserve existing administrator access.
+Compare direct grants with assigning the auditor role through a support group.
+Which realm appears after the at sign?~pve~The suffix identifies the realm.
+Which path limits the VM grant?~exact:/vms/910~The path targets one VM.
+Which role should the analyst retain here?~PVEAuditor::PVEAdmin|Administrator~The target requires read-only access.
+
+31 #chapter_vzdump Choose a backup mode
+A test database needs a backup during business hours. The owner permits no planned shutdown.
+VM snapshot mode uses live backup. A guest agent can freeze and thaw supported filesystems. Database consistency may require application-specific preparation. Stop mode includes downtime.
+VM → live backup → separate archive
+Backup request => VM 910 online · no shutdown · database dump verified
+Agent log => filesystem freeze OK · thaw OK
+Select a suitable VM backup mode.|Review the agent state and application backup procedure. Check the target has space.|In Backup now on a disposable VM choose snapshot mode and a separate test target. Monitor the task log.
+Confirm successful completion and thaw. Schedule an isolated restore test.|Keep the verified archive. Remove only temporary schedules created for practice.
+Compare the plan with a maintenance window that permits an offline backup.
+Which VM mode meets the availability requirement?~Snapshot::Stop|Shutdown and copy~Live backup avoids a planned shutdown.
+Which event follows the freeze?~Thaw~The guest must resume filesystem writes.
+Which check demonstrates recovery?~Isolated restore::Task creation|Archive extension~A restore tests usability.
+
+32 #vzdump_retention Schedule backups and predict retention
+A small archive store must retain three recovery points after each backup. Determine what a new backup displaces.
+A backup job selects guests, a schedule and a destination. Retention rules decide which recovery points to keep. keep-last counts the newest backups in each group.
+Scheduler → backup job → retention policy
+Job summary => VM 910 daily 01:00 · keep-last=3 · no other rules
+Archive list => Mon Tue Wed Thu · no protected entries
+List the recovery points in time order.|Mark the newest three for this single group. Check space for a new archive before pruning.|Compare the proposed result with the owner's oldest required date. Use the simulation only.
+Identify the oldest remaining point and the candidate for removal.|Discard the preview. Never prune real backups during this exercise.
+Repeat the preview for six archives with keep-last=4.
+Which day would be removed?~Monday|Mon~Monday falls outside the newest three.
+Which retained day is oldest?~Tuesday|Tue~Tuesday starts the retained set.
+Which control affects retention?~keep-last::Job start time alone|VM memory~The rule specifies the count.
+
+33 #storage_pbs Design a Proxmox Backup Server target
+A backup VM shares the same SSD as the protected guests. The owner wants protection from drive failure.
+Proxmox Backup Server stores deduplicated chunks in a datastore. An independent storage location reduces shared failure risk. Verification checks stored data. Restoration tests the application.
+M70q → backup network → PBS datastore → independent media
+Placement A => source SSD A · PBS virtual disk on SSD A
+Placement B => source SSD A · remote datastore on independent disk B
+Compare the failure domains.|Sketch placement B. Record the approved datastore, restricted identity and verified TLS fingerprint.|Plan a scheduled verification and a restore to a fresh guest ID. Use the simulated PBS target.
+Show which copy remains after SSD A fails.|Simulation only. Discard the connection proposal.
+Plan recovery when the source host fails and the backup encryption key is stored only on that host.
+Which placement survives loss of A?~B|Placement B~Disk B is independent.
+What stores backup chunks?~Datastore::Guest agent|Bridge~PBS organizes backup data in a datastore.
+What should be compared through a trusted channel?~TLS fingerprint::CPU count|VM uptime~The fingerprint identifies the presented certificate.
+
+34 #guest_identity Distinguish guest identities in VE 9.3
+An operator reuses VMID 910 for a different service. Old archives still appear under that number.
+VE 9.3 adds uid and rtime to guest metadata. A clone gets a new uid. Registration time describes registration in the cluster. Older 9.2 archives may lack these fields. Retention still groups by guest type and VMID.
+Old VM 910 → backup history → replacement VM 910
+Archive metadata => VMID 910 · uid ending a81x · service reports
+Current configuration => VMID 910 · uid ending b92y · service media
+Compare the abbreviated identity values.|Inspect the meta line in qm config for a sample 9.3 VM. Compare uid separately from rtime.|Separate the two services in the inventory. For missing identities check timestamps, guest configuration and application records.
+Flag the identity mismatch before any overwrite or pruning.|Read-only. Preserve both histories pending owner review.
+Predict how a full clone changes the uid while retaining a source creation time.
+Which field distinguishes these guests?~exact:uid~The guest number was reused.
+Which field describes cluster registration?~exact:rtime~Registration time can change during a restore.
+Which fields still group backups for retention?~Guest type|VMID::uid|rtime~Backup pruning still uses type and numeric ID.
+
+35 #vzdump_restore Restore to an unused guest ID
+An application owner requests proof that a VM archive can boot without affecting its source.
+A restore reconstructs disks and configuration. A restored copy may duplicate IP addresses or credentials. A new VMID alone cannot isolate a guest.
+Backup archive → new VM 950 → disconnected NIC
+Guest and storage inventory => 910 source running · 950 unused · 24 GiB disk · test store 40 GiB free
+Archive settings => static IP 10.77.9.10 · net0 vmbr0 · start after restore off
+Identify an unused restore target and required disk space.|Simulate Restore with VMID 950 on test storage and automatic startup disabled.|Disconnect every NIC before first boot. Check mounts and synthetic application data through the console.
+Compare the recovered checksum and boot log without a network connection.|Shut down the test clone. Verify its identity before removing only the clone.
+Design a later connection test using a separate bridge and a fresh IP.
+Which ID is available?~950~The source occupies 910.
+What can conflict despite a fresh ID?~Static IP::Archive size|Host CPU model~The OS retains its saved network configuration.
+Order the safe restore steps.~>Restore stopped|Disconnect adapters|Boot through console~Isolate the copy before it starts.
+
+36 #chapter_vzdump Measure recovery objectives
+Operations needs a 15-minute recovery point objective and a 45-minute recovery time objective.
+The recovery point objective limits acceptable data loss in time. The recovery time objective limits service interruption. A running VM is only one recovery milestone.
+Last copy → outage → guest boot → service test
+Backup record => last consistent copy 12:40 · outage 13:00
+Recovery record => VM boot 13:20 · application verified 13:38
+Calculate the data loss window and outage duration.|Subtract the last consistent point from the failure time. Measure downtime through the successful service test.|Compare both results with the objectives. Recommend a shorter backup interval and retest.
+Record which target failed and the amount by which it failed.|Simulation only. Preserve the tested recovery record.
+Repeat the calculation for a 12:52 backup and a 13:51 service recovery.
+How many minutes of writes are at risk?~20~The last copy predates failure by twenty minutes.
+How many minutes did service recovery take?~38~Use the application test at 13:38.
+Which target failed?~RPO|Recovery point objective~The data loss window exceeded fifteen minutes.
+
+56 #chapter_vzdump Restore a private reporting service
+CHG-PVE-001 · Recover the report server on a private segment. Preserve the original VM and block guest administration.
+A consistent recovery needs matching files and database metadata. Validate a disconnected copy first. Apply the access policy to the isolated test path before connecting the clone.
+Backup pair → clone 950 → vmbr9 VLAN 30 → test firewall → Trusted 20
+Recovery manifest => 08:00 files and DB valid · 08:15 DB failed · source 910 · spare 950
+Access matrix => Trusted VLAN 20 HTTPS only · Guest VLAN 50 no access · management excluded
+Select a complete recovery point and unused ID.|Use the drill to restore the copy offline. Match the database records and files. Select the private bridge.|Test Trusted HTTPS and denied Guest SSH. Prepare a change record with the rollback owner.
+Record matching data, HTTP 200 and a Guest deny log.|Disconnect the clone. Retain the source and previous firewall export.
+Plan a second recovery when the newest file set is intact but its database dump is missing.
+What is the latest consistent time?~08:00|8:00~The later database backup failed.
+Which ID must stay untouched?~910~The original server owns 910.
+Which VMID is reserved for the clone?~950~The spare is outside the source assignment.
+Which bridge carries the lab segment?~exact:vmbr9~The topology isolates the clone on vmbr9.
+Which VLAN contains the clone?~30~The server belongs to VLAN 30.
+Which transport port should Trusted reach?~443~HTTPS is the only approved service here.
+Which evidence supports closure?~HTTP 200 from Trusted|Guest SSH denied::Guest SSH accepted|Successful boot alone~Both permitted and blocked paths require evidence.
+Which action starts rollback?~Disconnect the clone::Overwrite the source|Delete the last backup~Isolation protects the original service.
+
+37 #sysadmin_package_repositories Audit VE 9 repositories
+An update check shows an unexpected Debian suite on a 9.2 node.
+Proxmox VE 9 uses Debian 13 Trixie. Debian and Proxmox repositories supply different packages. Modern deb822 entries use .sources files. The enterprise repository requires a valid subscription.
+APT → Debian suite and Proxmox suite → package candidates
+cat /etc/os-release => VERSION_CODENAME=trixie
+Repository view => Debian trixie · PVE bookworm · enterprise subscription active
+Find the suite mismatch.|Review Datacenter and node repository status. Compare the suite with /etc/apt/sources.list.d/*.sources in the fixture.|Draft a corrected entry for owner review. Preserve the signed repository trust configuration.
+Verify both repository families target the intended release before any refresh.|Read-only audit. Discard the draft if entitlement or suite remains unclear.
+Identify why a 401 error on the enterprise source needs a subscription check.
+Which suite matches VE 9?~trixie~Debian 13 uses this codename.
+Which suite is unexpected?~bookworm~It belongs to the preceding Debian release.
+What must remain enabled?~Signature checks::Unverified sources|Mixed suites~Package trust requires verified sources.
+
+38 #sysadmin_package_repositories Rehearse a 9.2 to 9.3 update
+The M70q runs critical home services. A minor release update includes a kernel change.
+A minor update stays within the VE 9 package family. Repository candidates depend on the selected channel. APT simulation reads cached metadata. It cannot certify upgrade safety or activate a new kernel.
+Package review → restore test → change window → verification
+apt-cache policy pve-manager => installed 9.2.4 · candidate 9.3.1
+apt-get -s dist-upgrade => new kernel · remove proxmox-ve · approval pending
+Identify the proposed removal and stop the change.|In the fixture compare candidate versions and planned removals. The -s flag simulates the transaction.|Require healthy repositories, a tested guest restore, host configuration backup, local console access and downtime approval. After a simulated clean update compare pveversion -v and uname -r.
+Reject this plan. Require a clean simulation and guest service tests before closure.|No live upgrade. On failure use a tested recovery plan. Never assume a package downgrade is safe.
+Prepare an outage notice for pfSense users if discovery confirms it routes household traffic.
+Which manager release is offered in the sample?~9.3.1~The candidate line shows the proposed package.
+Which planned removal requires review?~proxmox-ve~Removing the meta-package can leave the platform incomplete.
+Which option simulates the change?~command:-s|--simulate~Simulation reports the plan without installing it.
+
+39 #chapter_gui Correlate task logs and journals
+A backup task reports failure. The operator needs evidence before retrying.
+Proxmox tracks asynchronous work with a unique task identifier or UPID. The task log describes the job. The system journal supplies surrounding service events. Normalize time zones first.
+Task history → UPID → journal timeline
+Node task view => 02:14 UTC backup VM 910 failed · target unavailable
+journalctl -u pvedaemon --since 02:10 => 02:13 UTC storage offline · 02:15 task ended
+Identify the first event.|Open the failed task log and record its identifier. Compare the time range with the pvedaemon journal.|Check target availability before proposing another backup. Redact account and host details.
+Build a UTC timeline that separates the storage event from the task failure.|Read-only. Leave retry approval with the backup owner.
+Add a 10:16 Manila observation and normalize it to UTC.
+What identifies the background task?~UPID~It identifies one worker task.
+At what UTC time did storage go offline?~02:13|2:13~The journal precedes the task failure.
+What should be verified before retrying?~Storage availability::Guest wallpaper|VM name length~The task needs a reachable destination.
+
+40 #chapter_notifications Route operational alerts
+The on-call team misses failed backup messages but receives test email.
+A notification event contains metadata. A matcher selects events and forwards them to a target. A target test checks delivery separately from the matching logic.
+Backup event → matcher → email target
+Event sample => type vzdump · severity error · VM 910
+Matcher review => accepts info only · target mail-ops test successful
+Identify the rejected event field.|Inspect the simulated Datacenter → Notifications rules. Compare the severity and type against the event.|Model routing backup errors to mail-ops. Replay an error and an unrelated information event without sending mail.
+Verify the error matches once and the unrelated event does not match.|Discard the draft matcher. Keep external delivery and n8n manual.
+Design separate routing for a replication failure and successful backup.
+Which severity needs delivery?~error~The sample failed backup has error severity.
+Which component selects events?~Matcher::Target|Guest agent~Matchers evaluate event metadata.
+Does the target test prove rule matching?~No::Yes~The delivery test bypasses event selection.
+
+41 #chapter_system_administration Separate CPU and I/O pressure
+A reporting VM becomes slow during a backup. Host load rises despite low user CPU.
+Load includes runnable tasks and tasks in uninterruptible sleep. I/O wait and disk latency can indicate storage pressure. Compare several intervals against a baseline.
+Report VM and backup → SSD queue → latency
+vmstat 1 => interval samples r=1 b=6 us=8 sy=4 wa=62
+iostat -xz 1 => SSD await 90 ms · baseline 4 ms · backup active
+Identify the leading bottleneck.|Use the interval samples after the first report. Compare blocked tasks and average request latency with baseline.|Model moving the backup outside peak reporting hours. Compare the same workload in both windows.
+Verify reduced latency and successful backup completion before accepting a scheduling change.|Restore the original simulated schedule if recovery targets would be missed.
+Explain what high runnable counts and low I/O wait would suggest.
+Which vmstat field counts blocked processes?~exact:b~The blocked column reflects tasks waiting for I/O.
+What is the sample disk latency in milliseconds?~90~The await field reports average request time.
+Which resource should you investigate first?~Storage::DNS|Authentication~The latency increase and blocked tasks support a storage investigation.
+
+42 #chapter_virtual_machines Check time after resume
+A resumed test VM rejects time-sensitive authentication requests.
+Guest clocks can lag during a pause. The 9.3 guide documents sync-time-on-resume through the QEMU Guest Agent. Check installed support on 9.2. Ongoing synchronization still needs a reliable time source.
+Host clock → guest agent → guest clock → login
+Host UTC => 12:10:00 · synchronized
+Guest UTC after resume => 12:02:00 · agent running · accepted skew 300 seconds
+Calculate the clock difference.|Compare timedatectl status on both sample systems. Confirm the host time source before trusting it.|Simulate correcting the guest time and retrying a synthetic login. Check agent option support before proposing changes.
+Show the corrected skew remains inside policy after another pause.|Simulation only. Retain the previous time configuration. Never step a live database clock for practice.
+Design a drift alert for a guest with no agent installed.
+How many seconds does the guest lag?~480~Eight minutes equals 480 seconds.
+Which option covers this event in the guide?~exact:sync-time-on-resume~The agent can set guest time on resume.
+Which clock must be trustworthy first?~Host clock::Browser clock|Backup filename time~The host supplies the proposed correction.
+
+43 #chapter_pvecm Model cluster membership
+Allsafe proposes joining a populated standalone host to another cluster.
+Joining replaces local cluster configuration. Guest IDs can conflict. VE 9.3 introduces a random cluster ID. A shared display name does not prove a shared identity. Never join this M70q for practice.
+Standalone node → proposed join → existing cluster
+Node records => local VM 910 · cluster VM 910 · both display names lab
+Identity review => cluster ID suffix 5rt2 · standalone inventory belongs to a different installation
+Identify the guest ID collision.|Use the supplied node records. Compare guest inventories, addressing, time synchronization and configuration backups.|Propose an empty test node and a separately tested migration plan. Do not run a join command.
+Reject the populated-node join and record the conflicting guest ID.|Simulation only. Discard the proposed membership change.
+Explain how a second cluster with the same name could confuse automation.
+Which guest number conflicts?~910~It appears in both inventories.
+Which VE release adds the random cluster ID?~9.3|VE 9.3~The cluster ID helps distinguish installations.
+Which node is the safer candidate after prechecks?~Empty test node::Active M70q|Only backup host~An empty test node avoids the existing guest collision.
+
+44 #chapter_pvecm Calculate quorum during a partition
+A three-node cluster loses communication with one node. Determine which side can change configuration.
+Corosync tracks membership. With one vote per node and no special voting device, quorum needs a majority. pmxcfs protects configuration by becoming read-only without quorum.
+Node A ↔ node B → interrupted link → node C
+pvecm status on A => expected votes 3 · total votes 2 · quorate yes
+Node C view => reachable votes 1 · no QDevice
+Calculate the majority for the sample cluster.|Use the simulation to count visible votes on each side. Compare with half the expected total plus the majority margin.|Restore the modeled link. Check that all three nodes agree before proposing changes.
+Confirm the two-vote side has quorum and the isolated node cannot write cluster configuration.|Restore simulated connectivity. Never override expected votes on a live cluster.
+Repeat with five equal votes and a two-versus-three partition.
+How many votes form a majority of three?~2~Two exceeds half of three.
+Which node lacks quorum?~C|Node C~It sees only its own vote.
+How does pmxcfs protect the minority side?~Read-only configuration::Deletes all guests|Adds votes~It prevents conflicting configuration writes.
+
+45 #chapter_pvesr Measure replication lag
+A simulated node fails before the latest storage replication job completes.
+Proxmox storage replication copies changes between supported local ZFS stores. Replication is asynchronous. A schedule does not guarantee a recent successful copy. Replication can also propagate unwanted changes.
+Node A ZFS → scheduled copy → node B ZFS
+pvesr status => last success 09:00 · interval 15 min · 09:15 failed
+Incident clock => source lost 09:24 · target online · objective 15 min
+Calculate the unreplicated interval.|Compare the last successful job with the failure time. Ignore failed copies when choosing a recovery point.|Review target capacity and job errors. Plan a verified independent backup alongside replication.
+Report how far the observed lag exceeds the objective.|Simulation only. Keep the source isolated until the recovery owner approves reconciliation.
+Recalculate exposure if the 09:15 job had succeeded.
+How many minutes of changes are at risk?~24~The last complete copy is from 09:00.
+Which local backend supports this example?~ZFS|zfspool~The replication framework supports local ZFS.
+How many minutes beyond the target occurred?~9~Twenty-four minus fifteen equals nine.
+
+46 #chapter_ha_manager Plan safe HA failover
+A simulated cluster loses a node while its guest disk remains accessible.
+High availability restarts a protected resource after failure. Fencing prevents the old owner from continuing to write. Quorum alone cannot prove the failed owner stopped. One physical host cannot provide node redundancy.
+Failed owner → fencing confirmation → HA manager → spare node
+HA status => owner A unknown · nodes B and C quorate · fencing pending
+Resource check => B free 8 GiB · guest requires 4 GiB · shared disk visible
+Identify the condition blocking restart.|Check the simulated owner, quorum, fencing state and storage access. Compare available RAM with guest demand.|Wait for confirmed fencing before modeling a single restart on B.
+Verify only one active writer and a successful application request.|Stop the simulated duplicate start. Preserve the previous ownership evidence.
+Design an escalation if fencing cannot be confirmed.
+Which control prevents two active writers?~Fencing~It isolates the previous owner.
+Which node has documented spare capacity?~B|Node B~B has eight GiB available.
+When is restart eligible here?~After fencing confirmation::As soon as ping fails|Before quorum returns~The original owner must be safely excluded.
+
+47 #chapter_virtual_machines Check live migration compatibility
+A guest runs on node A but cannot move to node B during maintenance.
+Live migration transfers memory and execution state. The destination must support the guest CPU features. Local devices and missing bridges can prevent equivalent operation.
+Source A → migration channel → destination B
+Source review => CPU host with AVX2 · vmbr9 · no passthrough
+Destination review => no AVX2 · vmbr9 present · disk accessible
+Identify the incompatible feature.|Compare CPU flags, bridge names and disk access. Confirm whether a host-specific device exists.|Propose a compatible CPU baseline for a stopped test copy. Validate the application before any migration.
+Record the CPU blocker and the two matching dependencies.|Simulation only. Keep the original guest on node A.
+Explain why a locally attached USB device could block migration even with matching CPUs.
+Which CPU feature is missing?~AVX2~The destination lacks this source capability.
+Which two dependencies match?~Bridge|Disk access::CPU flags|Local USB requirement~The bridge exists and storage is reachable.
+Which CPU setting exposes host-specific features?~host~The guest inherits the source model.
+
+48 #chapter_pveceph Model Ceph failure domains
+A proposal places three storage replicas on three VMs inside one M70q.
+Ceph object storage daemons store data. Monitors maintain cluster maps. CRUSH placement rules distribute replicas across failure domains. Virtual nodes on one chassis still share power and hardware.
+One chassis → three virtual nodes → three replicas
+Placement model => replica count 3 · virtual hosts 3 · physical hosts 1
+Failure event => chassis power lost · all virtual nodes down
+Count independent physical failure domains.|Draw a shared power boundary around the three VMs. Remove the chassis from the diagram.|Compare three separately powered hosts with one virtual test environment. Include a separate backup.
+Show why the proposed single-host design cannot survive chassis loss.|Simulation only. Do not initialize disks or install Ceph.
+Model one failed host with three independent hosts and one replica per host.
+How many physical hosts protect the original model?~1~All replicas use one chassis.
+How many replicas remain online after its power loss?~0~All virtual nodes stop together.
+What selects replica placement?~CRUSH::QEMU Guest Agent|Cloud-init~CRUSH uses placement rules and failure domains.
+
+49 pvesh Inspect the Proxmox API
+A monitoring inventory lists the same VMID twice across two sites. Determine whether the records describe one guest.
+The REST API exposes node and guest resources. Local pvesh requires root. Reading the cluster ID through the API requires Sys.Audit on /. A read-only GET retrieves state. In VE 9.3, combine cluster ID and guest uid to distinguish logical identities across sites.
+Inventory client → cluster status → VM resources
+pvesh get /nodes => node lab-a online · node lab-b online
+Sanitized API inventory => site A cluster-id aa1 VMID 910 uid x12 · site B cluster-id bb2 VMID 910 uid x12
+Count online nodes and compare the abbreviated identifiers.|Read the synthetic GET results. Match the cluster-id from /cluster/status with each guest uid.|Build two inventory keys. Keep older records without a uid in a manual reconciliation queue.
+Show why the shared guest number alone cannot merge the records.|Read-only simulation. Store no credentials or real identifiers.
+Prepare an inventory for a 9.2 node that does not expose cluster-id.
+Which HTTP method retrieves state?~GET~GET requests retrieve the selected resource.
+Which two fields distinguish the logical identities across sites?~cluster-id|uid::Node uptime|Memory utilization~The guest uid is scoped to its cluster.
+Which local account can invoke pvesh?~root~Local API shell access requires root.
+
+50 #chapter_user_management Review API token permissions
+A monitoring client can authenticate but cannot read node statistics.
+A privilege-separated API token receives the intersection of user and token permissions. The 9.3 guide describes optional token expiry policies. Verify support on every node before adopting a new policy.
+Collector → token ACL → user ACL → node status
+User ACL => Sys.Audit on /nodes/lab-a
+Token ACL => no grant · separated privileges · GET returns 403
+Identify the missing grant.|Compare the two simulated scopes. Model adding only the required audit privilege on the same path.|Set a review date and expiry for the synthetic token. Retest read access and a denied write in the simulation.
+Record a successful read and denied modification. Exclude token values from logs.|Revoke the simulated grant and discard the mock token.
+Plan token rotation for a collector with a fixed maintenance window.
+Which permission is missing from the token?~exact:Sys.Audit~The user grant alone cannot authorize a separated token.
+Which HTTP status shows refusal?~403~The authenticated identity lacks permission.
+Which operation should remain denied?~Configuration write::Approved status read|Reading the assigned node summary~A collector only needs observations.
+
+51 #qm_cloud_init Standardize template deployments
+Two clones report different DNS settings despite sharing the same base image.
+A template controls the starting disk. Cloud-init supplies per-instance configuration. A manifest records expected settings. Compare the rendered values with guest state after first boot.
+Versioned manifest → cloud-init drive → clone resolver
+Manifest v4 => DNS 10.77.9.2 · address 10.77.9.12/24
+Clone 912 => rendered DNS 10.77.9.9 · first boot complete
+Find the changed resolver.|Compare the intended manifest with the generated network data and guest resolvectl status.|Simulate a new disconnected clone from the corrected template. Do not assume first-boot steps rerun automatically.
+Verify the intended resolver and an internal lookup after isolated attachment.|Discard the replacement clone and retain the prior template version.
+Define a template acceptance test that detects reused IP addresses and stale hostnames.
+Which DNS address is expected?~ip:10.77.9.2~The approved manifest defines the resolver.
+Which version defines the baseline?~4|v4~The comparison uses manifest v4.
+What verifies effective DNS behavior?~Internal lookup::Template filename|VMID alone~A query tests the guest resolver.
+
+52 #chapter_ha_manager Plan resource affinity and spare capacity
+Two replicas share a host. The service owner wants independent placement after maintenance.
+Negative resource affinity keeps resources apart. Placement also depends on eligible nodes, memory and storage. A rule cannot create spare capacity. VE 9.3 uses affinity rules for placement.
+Replica A on node 1 → placement rule → replica B needs another node
+Placement view => node 1 runs A · node 2 free 2 GiB · node 3 free 6 GiB
+Requirements => B needs 4 GiB · all nodes eligible · disks visible
+Determine the valid placement for B.|Exclude the host running A. Compare the remaining memory budgets with B's demand.|Simulate node 3 entering maintenance. Record the capacity gap before approving the change.
+Confirm the initial placement and explain why the maintenance plan must wait.|Cancel simulated maintenance. Leave active rules unchanged.
+Calculate the extra memory needed on node 2 to fit B before overhead.
+Which node initially fits B?~3|node 3~Node 3 has six GiB free and does not run A.
+How many GiB short is node 2?~2~Four required minus two available leaves two missing.
+Which rule separates replicas?~Negative resource affinity::Positive resource affinity|Backup retention~Negative affinity prevents shared placement.
+
+53 #chapter_system_administration Automate a read-only health report
+The night shift needs a report that distinguishes stale data from healthy guests.
+A health report needs timestamps, a resource identity and an explicit error state. A failed collection does not prove a guest stopped. A stale successful sample can hide a current outage.
+Scheduled read → validation → incident queue
+Collection log => 09:00 VM 910 running · 09:05 API timeout · 09:10 timeout
+Policy => stale after 6 min · alert after two failed polls · now 09:10
+Calculate the sample age.|Trace each poll in the simulation. Mark timeout results unknown and retain the last successful timestamp.|Draft a rule that opens one collection incident after two failures. Suppress duplicates until recovery.
+Report the stale sample, affected collector and next diagnostic owner.|Disable the simulated rule. Keep notifications and remediation under human control.
+Add a recovery event at 09:15 and define when to close the incident.
+How old is the last good sample in minutes?~10~The last success occurred at 09:00.
+What is the current guest state from this evidence?~Unknown::Stopped|Confirmed running~Both recent polls failed.
+How many distinct incidents should open?~1~Group consecutive failures for the same collector.
+
+54 #chapter_vzdump Rehearse complete node recovery
+A simulated M70q system disk fails. Recover priority services without overwriting the only backup.
+Guest backups do not replace node network, storage and access records. A recovery runbook lists dependencies, available copies, decision owners and acceptance tests. Prefer a clean isolated recovery environment.
+Replacement node → storage → isolated network → guest restore → service validation
+Recovery register => node configuration verified · private DNS 920 · reports 910 depends on DNS
+Recovery checks => DNS query passes · application HTTP 503 · previous archive verified
+Order the restore by dependency.|Reconstruct the sample storage and isolated network inventory. Recover the DNS service first.|Test the dependent application. Hold cutover on HTTP 503 and inspect its logs before selecting another archive.
+Record a successful lookup and the unresolved application fault. Escalate with the recovery timeline.|Keep the outage page. Preserve the backup and disconnect any failed recovery guest.
+Write a handover for a second shift that must prove application recovery.
+Which guest supplies DNS?~920~The register identifies the resolver.
+Which response blocks cutover?~503|HTTP 503~The application still reports unavailable.
+Order the recovery milestones.~>Prepare storage|Restore DNS|Test reports~The application relies on storage and name resolution.
+
+57 #guest_identity Recover after a simulated VE 9.3 change
+PRJ-PVE-001 · A report service fails after a simulated update. Recover the correct workload and decide whether to reopen access.
+A reused VMID can point to a different service. Check identity, recovery time, data loss, workload health and isolation. Record correlation with an update separately from proven cause.
+Backup vault → isolated clone 960 → private DNS → reports → monitoring
+Inventory => reports uid ending r91 · current VM 910 media uid ending m20 · spare 960 · last valid reports copy 09:50
+Timeline => outage 10:00 · service verified 10:32 · RTO 40 min · RPO 15 min · original cause unknown
+Match the correct archive and choose a safe target.|Use the drill to isolate the restore. Verify the private DNS answer, file checksum and HTTP response before cutover.|Calculate both recovery windows. Prepare an RCA, a change record, a rollback decision and an owner handover.
+Require HTTP 200, denied guest management, fresh monitoring and both recovery objectives before release.|Withdraw the test route and disconnect the clone if verification fails. Retain the media VM and all source archives.
+Write a follow-up plan to distinguish an update defect from application configuration drift.
+Which uid suffix identifies the required workload?~exact:r91~The inventory maps reports to r91.
+Which ID is free for restoration?~960~VM 910 now holds media.
+What is the data loss window in minutes?~10~The archive is ten minutes older than the outage.
+How many minutes elapsed until service verification?~32~Verification completed at 10:32.
+Which objectives did the observed timings meet?~RPO|RTO::Neither target~Ten and thirty-two minutes fit both limits.
+What is the current root cause?~Unknown::Confirmed kernel failure|Confirmed SSD failure~Timing alone cannot prove a cause.
+Which two tests check user service and isolation?~HTTP 200|Guest management denied::VM boot only|Identical VMID~The allowed and forbidden paths both matter.
+Which action protects the existing media service?~Restore to a separate guest::Overwrite 910|Reuse its IP on the LAN~A separate isolated target preserves the current guest.

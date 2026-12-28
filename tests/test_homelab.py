@@ -1,4 +1,4 @@
-"""Exercise the fourth pathway and the shared dashboard."""
+"""Exercise the homelab pathway and the shared dashboard."""
 
 import os
 import tempfile
@@ -122,7 +122,7 @@ class Homelab(unittest.TestCase):
             errors = []
             p.on("pageerror", lambda err: errors.append(str(err)))
             p.set_default_timeout(5000)
-            expect(p.locator(".path-card")).to_have_count(4)
+            expect(p.locator(".path-card")).to_have_count(5)
             p.locator("#collapse").click()
             p.locator("#theme-switch").click()
             expect(p.locator("html")).to_have_attribute("data-theme", "light")
