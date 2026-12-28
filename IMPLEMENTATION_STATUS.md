@@ -120,3 +120,17 @@ The [acceptance checks](docs/ACCEPTANCE_TESTS.md#homelab-inventory-and-night-shi
 2. Add a guided upgrade checklist. Include compatibility, tested backups, console access, recovery steps and post-update checks.
 3. Extend the inventory model to cover redundant providers and automatic failover.
 4. Add a monitoring dashboard for changes in simulated service health over time.
+
+## Artificial Intelligence and workspace spacing
+
+- [x] Inspect the existing layouts, reproduce the missing gap below the filters and review first-party course material.
+- [x] Separate the Infrastructure Lab filters and cards. Align the buttons. Correct gaps in the workspace and lesson panels.
+- [x] Protect terminal connections while the Service Desk refreshes the assignment.
+- [x] Add the sixth card, learning path, Skill map, article search, practice tickets, Workboard actions and statistics.
+- [x] Author 60 topics in 12 modules. Add one foundation project, four specialization projects and one enterprise capstone.
+- [x] Add 228 graded questions. Enforce all prerequisites on the server. Preserve the previous unit IDs and learner progress.
+- [x] Add browser training, retrieval, simulated release checks and 66 Python and Jupyter downloads.
+- [x] Check all unit exports, unlocked branches, server grading, retries, reload, mobile layout and the existing pathways.
+- [x] Publish the [research and inventory](docs/AI_INVENTORY.md), [learner guide](docs/USER_GUIDE.md#start-artificial-intelligence) and [deployment instructions](docs/DEPLOYMENT.md#artificial-intelligence-update).
+
+See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#artificial-intelligence-and-workspace-spacing). The existing VirtualBox release check still requires an enrolled test template. The AI pathway has no hardware dependency. Optional cloud runtimes and local GPU performance need separate checks.

@@ -293,3 +293,35 @@ blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: va
   p, td, th, .muted, .meta { color: #26333c; }
   .panel, .card, .metric { break-inside: avoid; }
 }
+
+/* Separate adjacent blocks in normal flow. Grid and flex siblings already have gaps. */
+#app > :is(.panel, form, label) + :is(.panel, label, #articles),
+#app > .form-grid + .card-grid {
+  margin-block-start: 1.2rem;
+}
+#catalog .panel {
+  display: flex;
+  flex-direction: column;
+}
+#catalog .panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+#catalog .panel-body > .btn {
+  margin-block-start: auto;
+}
+#catalog .panel-body > p { margin-bottom: 1rem; }
+#notes > label + label,
+.unit details > label:not(.answer-option),
+.practice h3 + p,
+.panel-body:not(.stack) > :is(p, progress, label, pre) + .actions,
+.card:not(.stack) > :is(h2, p, .inline, progress) + :is(div, progress) {
+  margin-block-start: .8rem;
+}
+.panel-body:not(.stack) > p + a {
+  display: inline-block;
+  margin-block-start: .8rem;
+}
+.unit #hint + #ready { margin: .5rem 0 0 .4rem; }

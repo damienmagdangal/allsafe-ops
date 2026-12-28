@@ -1,0 +1,83 @@
+61 ai INC-AI-001 · Triage the overnight queue
+Service Desk wants fewer manual reviews. A missed incident costs four points. A false alarm costs one. Recommend a threshold.
+A threshold converts a score into a review decision. In the supplied batch, one means a real incident. Review scores at or above the threshold. Record both types of error. Treat the lowest observed cost as a candidate for validation on a separate shift.
+Review threshold|penalty points|Check every threshold and retain the six labels. Verify that the highest priority cases still reach a person.
+Deliver a confusion matrix, cost table and handover. Compare the chosen rule with reviewing every ticket. Recheck when the missed incident cost falls to one.
+Which threshold minimizes cost from one to five?~2~Two removes a false alert while keeping all positives.
+How many actual incidents are present?~3~Three entries in actual are one.
+How many false alarms remain at threshold two?~2~The negative cases at three and five pass.
+Which score first causes a miss when the cutoff rises from two to three?~2~The last example has score two and a positive label.
+Which metric prioritizes coverage?~Recall|Queue length|Average score~Recall counts detected incidents among all actual incidents.
+What should validate the new threshold?~A separate shift|The same six tickets again|The queue name~Fresh labeled data tests transfer.
+Who approves the new policy?~Service owner|The model itself|A random analyst~The owner accepts the operational tradeoff.
+What restores the old behavior?~Reinstate the previous threshold|Erase incident labels|Change all scores~Roll back the policy independently of the training data.
+
+62 metrics EXP-AI-002 · Reproduce the latency study
+Engineering claims a forecast beats the baseline on every batch. Review six paired predictions before accepting the claim.
+A paired comparison measures each model against the same outcome. Positive savings mean lower total absolute error for the candidate. Inspect individual residuals and the effect of sample size. Freeze the inputs, metrics and code revision before reporting.
+Pairs included|absolute error saved|Compare the first three pairs with the first four. Find the batch that cuts the gain most.
+Submit a reproducible notebook, a paired error table and a short methods report. Remove the largest candidate miss as a sensitivity check. Retain it in the primary analysis.
+Which pair has the largest candidate miss?~4~The fourth forecast is 28 for a target of 20.
+What is that absolute miss?~8~The absolute difference is eight.
+What is the first baseline error magnitude?~1~Four differs from five by one.
+Does the candidate win every pair?~No|Yes|The outputs are identical~The fourth candidate prediction is worse.
+What would bias the main report?~Silently dropping pair four|Showing both models|Reporting sample size~Selective removal masks a failure.
+Which method preserves pairing?~Subtract errors for matching rows|Shuffle predictions alone|Change only one test window~Each comparison must use a common target.
+Which extra dataset tests generalization?~Later unseen requests|Duplicated first rows|Reordered training data~A future window evaluates newer conditions.
+What does a positive output mean?~Lower candidate error|More candidate errors|No difference~The formula subtracts candidate error from baseline error.
+
+63 optim EXP-AI-003 · Select a sensor checkpoint
+Facilities needs an anomaly prototype. Training loss falls steadily but validation results vary. Select a checkpoint.
+The single-weight model predicts input times weight. Training on (1,3) moves the weight toward three. Validation uses (2,5). Keep the lowest validation loss. Reserve another dataset for the final report. This tiny sample demonstrates selection and cannot establish readiness.
+Epochs|squared validation error|Trace the first five checkpoints. Compare the best with the last. Record weights and validation predictions.
+Submit an epoch table, a checkpoint choice and a rollback test. Repeat with half the learning rate. Report why more representative sensors are necessary.
+Which input belongs to validation?~2~The validation prediction is twice the weight.
+What is the validation target?~5~The loss subtracts five before squaring.
+Which weight fits training exactly?~3~The training gradient vanishes at three.
+Which epoch minimizes validation loss among the first five?~3~Epoch three predicts 5.25 and has loss 0.0625.
+What is the first updated weight?~1.5~Subtracting a quarter of minus six adds 1.5.
+Which measurement selects a checkpoint?~Validation loss|Test loss every step|Epoch number alone~Validation controls model selection.
+Why retain previous weights?~Reproduce rollback|Increase sample size|Prove fairness~A prior artifact allows deterministic restoration.
+What prevents a deployment claim?~Insufficient independent evidence|A short variable name|Use of Python~One validation example cannot represent a fleet.
+
+64 agents PRJ-AI-004 · Build a grounded support assistant
+A help desk bot must draft a reply from a live status record and an approved procedure. A third record is restricted.
+Use a permission filter before building context. The two approved records cost two and three units. A complete answer needs both. Abstain if either is absent. A successful draft must cite both sources and request human review before any change.
+Context units|approved records selected|Print the selected IDs in a copy of the function. Check that private never appears. Test small budgets and complete evidence.
+Deliver a retrieval trace, an answer with source IDs and an abstention test. Add a restricted instruction to the synthetic data. Verify that it never enters the draft.
+What is the smallest complete budget?~5~Both approved records together cost five.
+Which record is always excluded?~private~Its permission flag is false.
+What remains after selecting live at budget four?~2~The first item consumes two units.
+What happens at budget four?~Abstain|Invent missing steps|Read the private record~The guide cannot fit.
+Where must permissions first apply?~Before context assembly|After publication|Only in model text~The model must not receive restricted data.
+What validates an answer beyond ID checks?~Compare claims with passages|Count characters|Increase randomness~Claims need supporting evidence.
+What should a proposed restart produce?~An approval request|An immediate restart|A hidden action~Generated text cannot authorize remediation.
+What is a safe fallback?~Manual runbook lookup|Read every record|Disable access controls~A person can use the authorized material.
+
+65 llama CHG-AI-005 · Plan an isolated inference service
+Operations requests a private Ubuntu inference guest on Proxmox. The sample host has 18 GiB free after reservations. Each worker needs four GiB.
+Keep the existing management path and VM 100 unchanged. The base service handles five requests per minute. Workers add three each. Compare queue growth with available memory. Never allocate more than the free budget. Avoid a public listener.
+Additional workers|requests queued per minute|Find the least worker count that meets demand. Test its memory requirement before making a recommendation.
+Submit a resource plan, synthetic benchmark and rollback procedure. Compare throttling with a separate approved node. Keep tests local and use no live credentials.
+How many extra workers initially meet demand?~5~Fifteen additional requests require five workers.
+How many fit in 18 GiB?~4~Four use sixteen while five use twenty.
+What is the shortfall with four workers?~3~Five plus twelve leaves three requests.
+Does the five-worker plan fit?~No|Yes|Memory is irrelevant~It needs twenty GiB.
+Which response respects the reservation?~Limit admission and escalate|Take management memory|Stop VM 100~Reduce demand until approved capacity exists.
+Where should the first test listen?~Loopback|Public WAN|Management bridge~Keep the prototype private.
+What should a benchmark record?~Prompt length and decode rate|Only host color|Only the guest ID~Workload and throughput make the run comparable.
+What should rollback remove?~Only disposable test resources|The active bridge|The home router~Protect unrelated services.
+
+66 mlflow PRJ-AI-006 · Release the Allsafe incident copilot
+The incident manager needs a private assistant that ranks tickets and cites a runbook. Review six builds. An earlier rollout caused latency spikes.
+Accept recall of at least 90 percent, p95 latency of at most 100 ms and zero unapproved actions. The 95th percentile describes the upper tail. A release must satisfy all three gates. Keep the current version available. Use a canary and a named rollback owner.
+Builds reviewed|eligible builds|Review each tuple. Reject a fast build that violates permissions. Reconcile the chosen build with the incident report.
+Submit a system diagram, dataset card, reproducible baseline, paired evaluations, citation tests and capacity plan. Simulate a latency regression. Record rollback, verification, incident cause, monitoring thresholds and shift handover in KMS.
+Which build passes all gates?~4~Build four has 92 percent recall, 95 ms latency and no unauthorized actions.
+Which metric disqualifies build two?~Latency|Recall|Unauthorized actions~Its 140 ms exceeds the limit.
+How many builds have unapproved actions?~2~Builds three and five each record one.
+How many milliseconds of headroom does build four have?~5~Subtract 95 from 100.
+What blocks build one?~Low recall|Slow response|Missing permissions~Eighty-five percent is below ninety.
+Which deployment reduces initial exposure?~A limited canary|An immediate global switch|Removing the prior version~A small cohort limits the first release.
+What follows a sustained latency breach?~Restore the previous release and verify|Increase traffic|Delete the baseline~Recovery must include an end-to-end check.
+What belongs in the handover?~Evidence and the next owner|Private access tokens|A claim of guaranteed safety~The incoming shift needs verified facts and responsibility.

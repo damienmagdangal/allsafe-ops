@@ -1,4 +1,5 @@
 export const pathways = {
+  ai: { title: "Artificial Intelligence", label: "AI", category: "AI" },
   proxmox: {
     title: "Proxmox VE Administration",
     label: "Proxmox VE",
@@ -25,6 +26,12 @@ export const pathways = {
     category: "Homelab",
   },
 };
+
+// More than one branch can be open. Resume started work before a new topic.
+export function currentUnit(units) {
+  const open = units.filter((t) => t.unlocked && !t.passed);
+  return open.find((t) => t.status !== "Available") || open[0];
+}
 
 export const duration = (minutes) =>
   Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";

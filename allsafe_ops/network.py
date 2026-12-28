@@ -4,12 +4,13 @@ import hashlib
 import ipaddress
 import json
 import re
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, StrictBool
 
-from . import homelab, linux, proxmox
+from . import ai, homelab, linux, proxmox
 from .db import audit, now, rows, transaction
 from .linux.sandbox import Entry, Schedule, preview, session
 from .pathway import COURSE, ORDER
@@ -80,6 +81,10 @@ def evaluate(q, raw):
             return int(s, 8)
         if kind == "command":
             return " ".join(s.split())
+        if kind == "decimal":
+            if not re.fullmatch(r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)", s):
+                raise ValueError
+            return Decimal(s)
         if kind == "number":
             if not re.fullmatch("[0-9]+", s):
                 raise ValueError
@@ -178,11 +183,12 @@ class Pathway:
         self.hints = hints
         self.tools = tools
         self.offset = offset
-        self.order = homelab.ORDER if track == "homelab" else ORDER
+        self.order = {"homelab": homelab.ORDER, "ai": ai.ORDER}.get(track, ORDER)
         self.material = {
             "sql": database,
             "homelab": homelab,
             "proxmox": proxmox,
+            "ai": ai,
             "linux": linux,
         }.get(track)
         sub = APIRouter(prefix="/api/" + track)
@@ -196,7 +202,27 @@ class Pathway:
         router.include_router(sub)
 
     def label(self, n):
-        return "Topic " + str(n) if n <= 54 else self.course[n]["ticket"]
+        return (
+            self.course[n]["ticket"]
+            if self.course[n]["challenge"]
+            else "Topic " + str(n)
+        )
+
+    def prerequisites(self, n):
+        if self.track == "ai":
+            return ai.BEFORE[n]
+        return self.order[: self.order.index(n)]
+
+    def requirement_label(self, n, i):
+        if self.track == "ai":
+            return ", ".join(self.label(p) for p in ai.REQUIRES[n]) or "No prerequisite"
+        if i:
+            return self.label(self.order[i - 1])
+        return (
+            "No prerequisite"
+            if self.track in ("sql", "homelab", "proxmox")
+            else "Basic Linux skills"
+        )
 
     def progress(self, db, uid):
         saved = {
@@ -210,8 +236,9 @@ class Pathway:
             )
         }
         units = []
-        unlocked = True
+        completed = {n for n, row in saved.items() if row.get("completed")}
         for i, n in enumerate(self.order):
+            unlocked = completed.issuperset(self.prerequisites(n))
             unit = self.course[n]
             row = saved.get(n, {})
             r = results(unit, row)
@@ -248,24 +275,17 @@ class Pathway:
                     status=status,
                     unlocked=unlocked,
                     type=self.tools[unit["tool"]],
-                    requires=self.label(self.order[i - 1])
-                    if i
-                    else (
-                        "No prerequisite"
-                        if self.track in ("sql", "homelab", "proxmox")
-                        else "Basic Linux skills"
-                    ),
+                    requires=self.requirement_label(n, i),
                     domains=unit.get("domains", []),
                     record=records.get(n, {}).get("status"),
                 )
             )
-            unlocked = unlocked and r["passed"]
         return units
 
     def load(self, db, uid, n, write=False):
         if n not in self.course:
             raise HTTPException(404, "Topic not found.")
-        before = self.order[: self.order.index(n)]
+        before = self.prerequisites(n)
         done = {
             r[0] - self.offset
             for r in db.execute(
@@ -321,6 +341,9 @@ class Pathway:
             for i, q in enumerate(unit["questions"], 1)
         ]
         index = self.order.index(topic)
+        following = self.order[index + 1] if index + 1 < len(self.order) else None
+        if self.track == "ai" and unit["challenge"] and following:
+            following = "path"
         return {
             **unit,
             **results(unit, row),
@@ -331,7 +354,7 @@ class Pathway:
             "record": dict(record or {}),
             "history": attempts,
             "revealed": [self.hints[topic][-h - 1] for h in hints if h < 0],
-            "next": self.order[index + 1] if index + 1 < len(self.order) else None,
+            "next": following,
         }
 
     def grade(self, topic: int, number: int, data: Answer, user: Learner):
@@ -498,6 +521,7 @@ systems = Pathway("linux", linux.COURSE, linux.HINTS, linux.TOOLS, 1000)
 sql_path = Pathway("sql", database.COURSE, database.HINTS, database.TOOLS, 2000)
 home_path = Pathway("homelab", homelab.COURSE, homelab.HINTS, homelab.TOOLS, 3000)
 pve_path = Pathway("proxmox", proxmox.COURSE, proxmox.HINTS, proxmox.TOOLS, 4000)
+ai_path = Pathway("ai", ai.COURSE, ai.HINTS, ai.TOOLS, 5000)
 progress = network.progress
 
 

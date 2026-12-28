@@ -341,8 +341,8 @@ class Browser(unittest.TestCase):
                     p.evaluate("document.documentElement.scrollWidth"), 320
                 )
             p.goto(url + "/#skills")
-            expect(p.locator(".skill-track")).to_have_count(5)
-            expect(p.locator(".skill-line")).to_have_count(15)
+            expect(p.locator(".skill-track")).to_have_count(6)
+            expect(p.locator(".skill-line")).to_have_count(21)
             expect(p.locator(".shift-awards .earned")).to_have_count(1)
             p.goto(url + "/#desk")
             p.locator("#practice-queue input").fill("LAB-PVE")

@@ -431,12 +431,12 @@ function labs() {
         .map((s) =>
           panel(
             s.title,
-            badge(s.mode) +
+            '<div class="inline">' + badge(s.mode) +
               ' <span class="muted">' +
               esc(s.difficulty) +
               " · " +
               s.estimated_minutes +
-              " min</span><p>" +
+              " min</span></div><p>" +
               esc(s.description) +
               "</p>" +
               link("scenario/" + s.id, "View lab", "btn"),
@@ -612,28 +612,42 @@ async function run(id, seq) {
           return;
         const reason =
           action === "Escalated" ? prompt("Escalation reason") || "" : "";
-        const out = await api("runs/" + id + "/actions", "POST", {
-          action,
-          reason,
-        });
-        if (out?.hint) $("#hint").textContent = out.hint;
-        else await route();
+        // A status change replaces the assignment. Do not attach a terminal
+        // to the previous panel while the new run state is loading.
+        const controls = [...app.querySelectorAll("#connect, button[id^=act]")].filter(b => !b.disabled);
+        controls.forEach(b => { b.disabled = true; });
+        try {
+          const out = await api("runs/" + id + "/actions", "POST", {
+            action,
+            reason,
+          });
+          if (generation !== seq) return;
+          if (out?.hint) $("#hint").textContent = out.hint;
+          else await route();
+        } finally {
+          controls.forEach(b => { b.disabled = false; });
+        }
       }),
     );
   bind("connect", async () => {
-    const { Terminal, FitAddon } = await import("./vendor/terminal.js");
+    const connect = $("#connect"), tty = $("#tty");
+    connect.disabled = true;
+    const { Terminal, FitAddon } = await import("./vendor/terminal.js").catch((error) => {
+      connect.disabled = false;
+      throw error;
+    });
+    if (generation !== seq) return;
     if (!document.querySelector('link[href="/assets/vendor/terminal.css"]')) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
       css.href = "/assets/vendor/terminal.css";
       document.head.append(css);
     }
-    $("#connect").disabled = true;
     const term = new Terminal({ cursorBlink: true, rows: 18 }),
       fit = new FitAddon();
     term.loadAddon(fit);
-    $("#tty").style.height = "340px";
-    term.open($("#tty"));
+    tty.style.height = "340px";
+    term.open(tty);
     fit.fit();
     const sock = new WebSocket(
       (location.protocol === "https:" ? "wss://" : "ws://") +
@@ -656,17 +670,15 @@ async function run(id, seq) {
       if (sock.readyState === 1) sock.send(new TextEncoder().encode(x));
     });
     const obs = new ResizeObserver(resize);
-    obs.observe($("#tty"));
+    obs.observe(tty);
     teardown = () => {
       obs.disconnect();
       sock.close();
       term.dispose();
     };
     sock.onclose = () => {
-      if ($("#connect")) {
-        $("#connect").disabled = false;
-        $("#tty").replaceChildren();
-      }
+      connect.disabled = false;
+      tty.replaceChildren();
       obs.disconnect();
       term.dispose();
     };
@@ -1265,13 +1277,14 @@ async function route(focusContent = false) {
       };
       const render = key === "sql"
         ? (await import("./adops/home.js")).sqlPage
+        : key === "ai" ? (await import("./ai.js")).aiPage
         : { linux: linuxPage, network: networkPage, homelab: homelabPage, proxmox: homelabPage }[key];
       const clean = await render(ui, id, mode, key);
       if (!ui.active()) {
         clean?.();
         return;
       }
-      if (key !== "homelab" && key !== "proxmox" && (!id || id === "overview" || /^\d+$/.test(id))) {
+      if (["linux", "network", "sql"].includes(key) && (!id || id === "overview" || /^\d+$/.test(id))) {
         addProjects(ui, key, id === "overview" ? null : id);
       }
       const exitStudy = study(ui, key, id, mode === "assessment");

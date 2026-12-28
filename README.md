@@ -1,6 +1,6 @@
 # Allsafe Ops
 
-Allsafe Ops is an unofficial training environment for Linux, networking, database support, Proxmox VE and homelab engineering. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
+Allsafe Ops is an unofficial training environment for Linux, networking, database support, Proxmox VE, homelab engineering and artificial intelligence. Learners work in the fictional Infrastructure Operations department at Allsafe Cybersecurity. It has no affiliation with a television production or real organization.
 
 Run a local Service Desk shift. Investigate an isolated Linux guest and validate its state. Publish the incident report. The control plane uses FastAPI and SQLite. Docker and VirtualBox run separately from the web service. AI, hosted accounts and n8n are optional.
 
@@ -11,6 +11,10 @@ Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.
 Open **Homelab Inventory** to map assets and rehearse a service outage. Use the editable M70q example or [import your own records](docs/USER_GUIDE.md#map-your-homelab). The app leaves your devices unchanged.
 
 Select **Open briefing** in Operations Center to [start Night Shift](docs/USER_GUIDE.md#start-night-shift). Investigate five connected cases and write a handover. Use **Skill map** to find your next lesson. See the [learning design](docs/LEARNING_DESIGN.md) for the sources and design decisions.
+
+## Learn Artificial Intelligence
+
+Open **Operations Center → Artificial Intelligence → Start Lesson**. The [AI pathway](docs/AI_INVENTORY.md) includes 60 topics and six projects. Train a small classifier in your browser. Download Python examples and notebooks for local or optional cloud practice. Follow the [learner guide](docs/USER_GUIDE.md#start-artificial-intelligence) to start without a GPU or API key.
 
 ## Learn Linux System Administration
 

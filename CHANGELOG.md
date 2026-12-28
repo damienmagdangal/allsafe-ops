@@ -9,3 +9,9 @@ Updated the Linux image builds with the published fixes identified by OS scans. 
 ## Homelab Inventory and Night Shift
 
 Added private inventories, CSV and JSON import, dependency maps and simulated recovery drills. Added five optional cases across the learning pathways. Learners can save recovery runbooks and handovers as KMS drafts. The skill map, lesson bookmarks and Service Desk filters help learners resume work. [Back up before upgrading to schema 7](docs/DEPLOYMENT.md#homelab-inventory-and-night-shift-update).
+
+## Artificial Intelligence and workspace spacing
+
+Added the [AI pathway](docs/AI_INVENTORY.md), six projects and 228 graded questions. Added browser labs for classifier training, simulated releases and evidence retrieval. Each unit includes a Python script and a Jupyter notebook.
+
+Separated adjacent forms, filters, notes, cards and actions. Aligned the Infrastructure Lab buttons. Prevented a ticket refresh from replacing a newly connected terminal. Follow the [upgrade guide](docs/DEPLOYMENT.md#artificial-intelligence-update).

@@ -1,8 +1,9 @@
 import { icon } from "./icons.js";
-import { duration, pathways } from "./network-records.js";
+import { currentUnit, duration, pathways } from "./network-records.js";
 import { remaining } from "./network.js";
 
 const tracks = {
+  ai: [pathways.ai.title, "Train models, build AI assistants and operate private inference services.", "cpu"],
   linux: [
     pathways.linux.title,
     "Manage servers, storage and services.",
@@ -30,6 +31,8 @@ const tracks = {
   ],
 };
 const art = {
+  ai: `<g stroke-width="1.4">${[-28,0,28].map(y=>[-36,-12,12,36].map(z=>`<path d="M-57 ${y} L0 ${z} L57 ${y}"/>`).join("")).join("")}
+  ${[[-57,[-28,0,28]],[0,[-36,-12,12,36]],[57,[-28,0,28]]].map(([x,ys])=>ys.map(y=>`<circle cx="${x}" cy="${y}" r="7" fill="url(#ai-fill)"/><circle cx="${x}" cy="${y}" r="2" fill="currentColor"/>`).join("")).join("")}</g>`,
   proxmox: `<path fill="url(#proxmox-fill)" d="M-52 6L0-19 52 6V22L0 47-52 22Z"/><path d="M-52 6L0 31 52 6M0 31v16M-45 15l20 10M10 33l6-3m4-2 6-3"/>${[-24, 24].map((x) => `<g transform="translate(${x} -15)"><path fill="url(#proxmox-fill)" d="M-21-9L0-19 21-9V13L0 23-21 13Z"/><path d="M-21-9L0 1 21-9M0 1v22m-16-21 10 5"/></g>`).join("")}`,
 
   linux: `<path d="M-48 20v-39l56-24 39 17v42l-55 26z" fill="url(#linux-fill)"/><path d="M-48-19l39 17 56-24M-9-2v44M-9 2l56-24M-48-14l39 17"/><g transform="matrix(1 -.43 0 1 -2 14)" stroke-width="2.5"><path d="M0 0l7 6-7 6M12 12h11"/></g><path d="M-42 1l26 11m-26-6 26 11m-26-6 26 11" opacity=".6"/><circle cx="38" cy="13" r="1.6" fill="currentColor"/>`,
@@ -67,7 +70,7 @@ export function learningCards(model, { esc: e, link }) {
   )
     .map(([id, [title, summary, symbol]]) => {
       const items = model[id],
-        current = items.find((t) => !t.passed),
+        current = currentUnit(items),
         topics = items.filter((t) => !t.challenge);
       const done = items.filter((t) => t.passed),
         percent = Math.floor((100 * done.length) / items.length);
@@ -75,7 +78,7 @@ export function learningCards(model, { esc: e, link }) {
  <a class="artwork" aria-hidden="true" tabindex="-1" href="#${id}">${illustration(id)}</a>
  <div class="path-body"><div class="path-meta">${icon(symbol, 16)} ${current?.difficulty || "Completed"}<span>${icon("clock", 14)} ${duration(remaining(items))} left</span></div>
  <h2>${link(id, title)}</h2><p>${summary}</p>
- <div class="path-stat">${done.filter((t) => !t.challenge).length}/${topics.length} topics · ${done.filter((t) => t.challenge).length}/3 challenges <strong>${percent}%</strong></div>
+ <div class="path-stat">${done.filter((t) => !t.challenge).length}/${topics.length} topics · ${done.filter((t) => t.challenge).length}/${items.length - topics.length} challenges <strong>${percent}%</strong></div>
  <progress aria-label="${title}" max="${items.length}" value="${done.length}"></progress>
  <div class="up-next" title="${e(current?.title || "Review your results")}"><small>${current ? (current.challenge ? current.ticket : "Topic " + current.id) : "Completed"}</small><div>${e(current?.title || "Review your results")}</div></div>
  <div class="path-actions">${link(id + "/" + (current?.id || "stats"), current ? "Continue Learning" : "View progress", "btn")}<a class="btn" href="#${id}/path" title="View Roadmap" aria-label="View Roadmap">${icon("roadmap", 16)}</a></div></div></section>`;

@@ -6,6 +6,7 @@ You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Ope
 
 Open **Operations Center**. Each card shows your current activity, progress and estimated remaining time.
 
+- **Artificial Intelligence** starts with ticket triage. Train a classifier or follow the four specialization branches.
 - **Linux System Administration** opens the Linux dashboard. Select **Analyst Development Program** to open the existing guest lab roadmap.
 - **Network Administration** opens the network dashboard. Select **Continue Learning** to open the next available unit. Select **View Roadmap** on the home card to see the complete path.
 - **SQL and Database Support** opens the AdOps dashboard. Select **Learning Path** to see the nine modules.
@@ -89,6 +90,49 @@ Select **Hide Night Shift** to remove the case from Operations Center and Servic
 - Select **Quiz** to go to the assessment. The counter tracks attempted questions. The section indicator only shows your reading position.
 - Open **Skill map** at `/#skills`. Expand a pathway to inspect module progress and stage challenges. Select an unlocked module to continue. **Suggested review** lists up to three units with missed answers or retries.
 - Use **Service Desk → Find practice tickets** to search by title, status or ticket ID. Limit results to one pathway if needed.
+
+## Start Artificial Intelligence
+
+Open **Operations Center → Artificial Intelligence → Start Lesson**. You can also open `/#ai/1` on your server. Use your existing account. The other pathways keep their progress.
+
+1. Read the mission. Decide which tickets need human review.
+2. Inspect the scores in **Worked example**. The Python function counts scores at or above the selected threshold.
+3. In **Guided experiment**, set the threshold to 2. Predict the number of tickets and select **Check prediction**.
+4. Select another input or move the slider. Use **Show output** to compare results. **Reset experiment** clears the chart.
+5. Complete the independent task. Use **Show next hint** if you need help. Mark your own lab checks.
+6. Choose **Attempt Assessment** to skip directly to the questions on any unlocked unit. Submit each answer with **Check Answer**.
+7. Pass with three correct answers per topic or at least seven of eight per project. Retry missed questions. Correct answers keep their credit.
+8. Review your private Knowledge Base draft. Add your findings and select **Next Topic**. After a project, choose the next assignment from the learning path.
+
+Use **Practice tickets** to save findings, escalate an issue or add a task to the Workboard. In **Knowledge Base**, search your articles by title or ticket ID. **Progress and Statistics** shows study time, results, hints and recommended review.
+
+### Train a model in the browser
+
+Open **Model training** at `/#ai/train`. This optional lab uses synthetic tickets. You can use it immediately.
+
+1. Keep 60 epochs and a learning rate of 0.5. Select **Train model**. Compare the first and last training losses.
+2. At the 40% threshold, check the validation table. The classifier should catch 27 of 28 urgent tickets.
+3. Change the threshold to 95%. Select **Test canary**. Low recall blocks the simulated release.
+4. Return to 40%. Select **Test canary**, then **Inject latency**. The simulated 95th percentile rises to 132 ms.
+5. Select **Roll back**. Check that the previous rule returns. Record the result in your lesson notes before leaving the lab.
+
+The browser trains a small logistic regression model. The release and latency events are simulations. Leaving this page clears the model. It never changes your assessment results.
+
+### Check the evidence for a reply
+
+Open **Lab setup**. In **Evidence lab**, search for `backup queue`. Inspect the status record and procedure in the draft. Change the context limit to one source. The assistant should abstain. Restore two sources and mark all status records as expired. Check that the assistant abstains again. Try `database report` with current records. This simulation ranks shared words and builds a reply from a fixed template.
+
+### Run a Python experiment
+
+The lesson chart uses precomputed outputs for inputs 1–5. To test other inputs, select **Download Python**. Review the file. In Ubuntu or WSL2, open the download directory and run `python3 allsafe-ai-1.py` for Topic 1. The first run prints `4`. Change the argument in the last line and run the file again. Use Python 3.10 or later. You need only the standard library.
+
+For optional cloud practice, select **Download notebook**. In Google Colab, choose **File → Upload notebook**. Use the CPU runtime. Run the cells in order. Free capacity varies. Keep all data synthetic and disconnect the runtime afterward. **Lab setup** also covers local hardware checks and optional paid comparisons.
+
+### Choose a specialization
+
+Pass Topics 1–20 and **INC-AI-001**. Choose machine learning and research, deep learning and perception, language model applications and agents, or AI infrastructure and MLOps. Each branch contains ten ordered topics and a project. You can switch branches. Complete all four projects to unlock **PRJ-AI-006**. This capstone asks you to evaluate an incident assistant and rehearse rollback.
+
+See the [AI course inventory](AI_INVENTORY.md) for references, estimates, assessment counts and project deliverables.
 
 ## Start Proxmox VE Administration
 

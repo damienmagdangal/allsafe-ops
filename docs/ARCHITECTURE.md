@@ -112,3 +112,13 @@ Migration 007 adds `inventories` and `campaigns`. Each table has one row per lea
 - `study.js` uses the existing lesson sections and assessment events. Focus mode hides other sections without removing controls or restarting exercises. The bookmark key includes the account, pathway and unit. The skill map uses the existing server results.
 
 No inventory or Night Shift action starts a guest, uses the live ticket quota or requires a provider. See [learning design](LEARNING_DESIGN.md) for the case sequence.
+
+## Artificial Intelligence
+
+`ai.py` reads the private lesson files at startup. It creates topic IDs 1–60 and project IDs 61–66. The shared `Pathway` class handles `/api/ai`. It adds 5000 to the public ID for progress, answer history and practice tickets. Schema 007 needs no migration.
+
+The dashboard and API both use the same prerequisite graph. The server checks every prerequisite before returning a lesson or accepting a write. Project 61 unlocks Topics 21, 31, 41 and 51. Projects 62–65 unlock Project 66 together. The other pathways retain their ordered prerequisites. The first AI pass creates a draft in the same transaction.
+
+`ai_experiments.py` defines one reviewed function per unit. The service computes five sample outputs and builds the exercise downloads from the same Python source. Code submitted by a learner never runs on the host. The client renders the chart and generates local Python and Jupyter downloads. The server checks decimal answers with exact decimal comparison.
+
+`ai-training.js` fits a two-feature logistic regression model in the browser. It uses separate, deterministic training and validation samples. `ai-retrieval.js` demonstrates source filtering and ranking with public synthetic records. Its permission labels are examples. No real authorization decision depends on client code. Neither lab uses external inference or private tickets.

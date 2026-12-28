@@ -196,7 +196,11 @@ export function bindLesson(ui, t, d, map, direct = false) {
       ? d.next
         ? link(
             track + "/" + d.next,
-            d.next > 54 ? "Practical challenge" : "Next Topic",
+            d.next === "path"
+              ? "Choose next assignment"
+              : ui.model[track].find((u) => u.id === d.next)?.challenge
+                ? "Practical challenge"
+                : "Next Topic",
             "btn primary",
           )
         : link(

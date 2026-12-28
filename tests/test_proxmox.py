@@ -165,7 +165,7 @@ class Proxmox(unittest.TestCase):
             errors = []
             p.on("pageerror", lambda exc: errors.append(str(exc)))
             p.set_default_timeout(10000)
-            expect(p.locator(".paths .path-card")).to_have_count(5)
+            expect(p.locator(".paths .path-card")).to_have_count(6)
             p.get_by_role("link", name="Proxmox VE Administration", exact=True).click()
             expect(p.locator("main")).to_contain_text("No upgrade required")
             p.get_by_text("View Roadmap", exact=True).click()

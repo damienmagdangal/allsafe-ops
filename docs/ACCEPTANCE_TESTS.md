@@ -235,3 +235,27 @@ node --test tests/*tools.mjs
 The first mobile interaction run found a second menu inside the collapsed Linux menu. The fix gives the lesson toolbar a single navigation element. The browser test waits for the correct lesson heading before checking each menu.
 
 These tests used synthetic records. They did not access a real homelab. Browser width checks do not establish screen-reader compatibility.
+
+## Artificial Intelligence and workspace spacing
+
+Run from the repository root with the test dependencies, Chromium and the disposable Docker image.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/*tools.mjs
+```
+
+The full Linux run discovered 74 tests. **73 passed and one skipped** in 317.254 seconds. The VirtualBox catalog needs an enrolled offline template. The nine Docker scenarios and the live browser shift passed. An earlier run timed out after connecting to the terminal. The assignment now disables new connections during a status change. A closing socket clears only its own panel.
+
+The final JavaScript run passed **17 of 17** tests. The four AI and spacing tests passed again after the retrieval and article search changes. Use `ALLSAFE_OPS_BROWSER_TESTS=1 .venv/bin/python -m unittest discover -s tests -p test_ai.py -v` to repeat those checks.
+
+| Check | Evidence |
+| --- | --- |
+| Spacing | Chromium checked the last filter and first lab card at 320 and 1366 pixels. It also checked the roadmap, Settings, article library and lesson notes. The filter still changes the results. |
+| Layout | An additional check inspected 37 routes at 360 and 1366 pixels. It found no touching pairs among the selected form and panel elements. All 66 AI units fit at 320 pixels. |
+| Curriculum | The tests check all 228 prompts, accepted keys and incorrect responses. They run the reviewed Python exports and compare the results with the examples and numeric predictions. |
+| Progress | The API test finishes the infrastructure branch first. It checks locked reads and writes, retries, hints, 7/8 project passes, 66 drafts and progress after sign-in. The previous five pathway records stay unchanged. |
+| Interactive labs | The browser checked downloads, predictions, chart reset, classifier training, failed release checks, simulated rollback and retrieval with expired evidence. JavaScript tests cover recall, cost, latency, permission filtering and missing sources. |
+| Integration | A separate Chromium run resumed Topic 51 from the dashboard and Skill map. It checked the Service Desk filter, ticket notes, Workboard task and editable Knowledge Base draft. |
+
+These checks used disposable data. They did not deploy a cloud runtime, use a physical GPU or change a learner VM.

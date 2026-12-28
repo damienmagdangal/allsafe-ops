@@ -186,6 +186,7 @@ def overview(user=Depends(authenticate), shift_history: bool = False):
             "sql": network.sql_path.progress(db, uid),
             "homelab": network.home_path.progress(db, uid),
             "proxmox": network.pve_path.progress(db, uid),
+            "ai": network.ai_path.progress(db, uid),
             "projects": network.homelab.PROJECTS,
             "activity": rows(
                 db,

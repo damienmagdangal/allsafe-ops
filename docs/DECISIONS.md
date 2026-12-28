@@ -30,3 +30,7 @@
 27. Separate physical links from required dependencies. Reject circular requirements. Simulate a failure only along recorded dependencies.
 28. Keep Night Shift optional. Use existing assessments for progression. Require the linked pass and a handover to close a case. Keep the decision log and KMS draft separate from guest assessment results.
 29. Use the [learning design](LEARNING_DESIGN.md) across all five pathways. Keep section bookmarks local to the browser. Store cases, grades and badges with the account.
+30. Keep Artificial Intelligence independent. Reserve IDs 5001–5066 in the shared tables. Keep the five existing Night Shift cases unchanged.
+31. Use one foundation and four parallel specializations. Require every branch project before the capstone. Share the prerequisite check between the API and dashboard.
+32. Use small synthetic datasets for CPU practice. Run classifier training and retrieval in the browser. Keep AI assessment keys on the server. Provide Python and notebook downloads for optional experiments.
+33. Use explicit gaps between adjacent panels, filters and results. Preserve the existing grid gaps. Test the final filter and first card together on mobile and desktop.

@@ -1,5 +1,5 @@
 import { icon } from "./icons.js";
-import { pathways } from "./network-records.js";
+import { currentUnit, pathways } from "./network-records.js";
 import { skyline } from "./skyline.js";
 
 const tracks = ["linux", "network", "sql", "proxmox", "homelab"];
@@ -177,17 +177,22 @@ export function nightShift({
 
 export function skillMap({ app, model, link, heading, panel, esc: e }) {
   const c = model.campaign;
-  const sections = tracks
+  const sections = [...tracks, "ai"]
     .map((k, i) => {
       const units = model[k],
         passed = units.filter((t) => t.passed),
-        current = units.find((t) => !t.passed);
+        current = currentUnit(units);
       const modules = [
         ...new Set(units.filter((t) => !t.challenge).map((t) => t.module)),
       ];
-      const stages = [1, 2, 3]
-        .map((stage) => {
-          const list = units.filter((t) => t.stage === stage);
+      const groupsByTrack =
+        k === "ai" ? [...new Set(units.map((t) => t.domains[0]))] : [1, 2, 3];
+      const stages = groupsByTrack
+        .map((groupName) => {
+          const list = units.filter((t) =>
+            k === "ai" ? t.domains[0] === groupName : t.stage === groupName,
+          );
+          const stage = list[0].stage;
           const groups = modules
             .map((name) =>
               list.filter((t) => !t.challenge && t.module === name),
@@ -219,7 +224,7 @@ export function skillMap({ app, model, link, heading, panel, esc: e }) {
         .filter((t) => t.retries || t.first < t.attempted)
         .sort((a, b) => b.retries - a.retries)
         .slice(0, 3);
-      return `<details class="panel skill-track" ${i === 0 ? "open" : ""}><summary>${icon(symbols[i])}${pathways[k].title}<span>${passed.length} / ${units.length}</span></summary>
+      return `<details class="panel skill-track" ${i === 0 ? "open" : ""}><summary>${icon(symbols[i] || "cpu")}${pathways[k].title}<span>${passed.length} / ${units.length}</span></summary>
     <div class="panel-body">${stages}<div class="actions">${link(k + "/" + (current?.id || "stats"), current ? "Continue pathway" : "Review progress", "btn primary")}${link(k + "/stats", "Statistics", "btn")}</div>
     ${missed.length ? `<p>Suggested review · ${missed.map((u) => link(k + "/" + u.id, u.title)).join(" · ")}</p>` : ""}</div></details>`;
     })

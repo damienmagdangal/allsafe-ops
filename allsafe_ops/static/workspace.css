@@ -177,7 +177,7 @@ button[type="submit"].primary:hover {
   margin-bottom: 1.25rem;
 }
 .paths {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .path-card {
   --tone: #a69aff;
@@ -190,6 +190,10 @@ button[type="submit"].primary:hover {
   background: var(--surface);
   border: 1px solid var(--border);
   overflow: hidden;
+}
+.path-card.ai { --tone: #54d6f1; }
+@media (min-width: 96rem) {
+  .paths { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
 .path-card.network {
   --tone: #5edbc3;

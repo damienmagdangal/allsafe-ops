@@ -1,0 +1,479 @@
+1 ai Rules, predictions and human decisions
+The Allsafe Service Desk needs to route urgent tickets. Separate a routing policy from the model that estimates urgency.
+Artificial intelligence (AI) includes explicit rules and systems that learn from examples. Machine learning (ML) estimates a mapping from inputs to outputs. A score alone grants no permission to act. Here a person sets the review threshold after a model supplies scores.
+Minimum score|tickets for review|A higher threshold reduces review volume. Check missed incidents before changing policy.
+Identify the largest threshold that still sends four tickets to review. Explain the risk of a smaller queue.
+Who sets the threshold in this workflow?~The policy owner|The network switch|The training labels~The owner decides the acceptable review load.
+Which task involves learning?~Fitting urgency scores to past tickets|Comparing a score to a constant|Sorting a fixed list~Fitting uses examples to estimate parameters.
+
+2 ml Python records and aggregation
+Support needs cumulative counts of failed imports. Reproduce a report from four synthetic daily records.
+A Python dictionary maps names to values. A list preserves record order. A comprehension can filter rows before an aggregate consumes them. Counting matching rows gives the number of reported days. Summing the count field gives the number of events.
+Last day included|events|No row exists for day three. Confirm collector health before calling that a quiet day.
+Compute the day-four total by hand. Add a zero-count day in the notebook and compare the results.
+Which field supplies the quantity?~count|day|index~Each row records its total in count.
+Why is the total unchanged on day three?~No new row qualifies|The code resets daily|It counts unique dates~The filter includes the same records on both days.
+
+3 pitfalls Missing values and duplicate keys
+A batch retry created extra rows. Count observed jobs without inventing identities for missing records.
+A business key identifies an event across retries. A set keeps each distinct key once. Python uses None for a missing value. Replacing every missing key with one shared ID creates a fictional job. Preserve raw rows separately for reconciliation.
+Rows inspected|known jobs|The second A is a replay. A missing ID needs investigation before billing.
+Compare the raw and distinct counts after four rows. Describe what evidence would let you reconcile the missing job.
+Which key repeats?~A|B|D~The first and third rows share A.
+What should happen to an unidentified billing row?~Keep it for reconciliation|Bill an invented ID|Delete all duplicates~Preserving the source allows a later identity check.
+
+4 ml Distributions and robust statistics
+One slow database request distorts a latency summary. Select a statistic that describes a typical request.
+The mean uses every value. The median is the middle value after sorting. Extreme observations can move the mean substantially. A percentile describes the value below which a given share of observations falls. Keep tail latency visible alongside the median.
+One latency in ms|median ms|The 500 ms request stays in the tail. A stable median can hide user impact.
+Replace 500 with 5000 in a copy. Compare the mean and median at x = 4.
+Which measure changes most in that replacement?~Mean|Median|Sample size~The extra 4500 ms contributes directly to the sum.
+How many values does the example sort?~5~The list contains four constants and one variable.
+
+5 ml Probability and sampling
+Estimate the share of incidents in a reviewed batch. Decide whether the estimate applies to all tickets.
+An empirical probability divides a count by the number of opportunities. A biased sample can produce a precise but misleading estimate. A queue selected by urgency overrepresents severe events. Sample from the intended population before forecasting workload.
+Confirmed incidents|percent of sample|The denominator stays at ten. Each additional incident adds ten percentage points.
+Design a sample that covers both night and day shifts. Explain how the sampling method could change the rate.
+Which denominator does this estimate use?~10~The two counts always sum to ten.
+Which sample best estimates the rate across all tickets?~Random tickets across shifts|Escalations only|Last hour of outages~A broad random sample reduces selection bias.
+
+6 torch Vectors and weighted features
+Combine job age and retry count into a queue priority score.
+A vector is an ordered list of numbers. Each feature occupies a fixed position. A dot product multiplies corresponding entries and adds the products. Weights determine how strongly each input affects the score. Mismatched feature order can silently change decisions.
+Job age in hours|priority points|Every extra hour contributes three points. Two retries contribute two more points.
+Reverse the weights in a copy. Identify an input where the priority changes and explain why.
+Which feature has the larger weight?~Age|Retries|Both are equal~Age has weight three and retries have weight one.
+What must stay consistent between training and serving?~Feature order|Ticket color|Row count~Each weight belongs to a specific feature.
+
+7 torch Matrices and batch inference
+Score three hosts with one shared model. Find the highest predicted load.
+A matrix stores samples as rows and features as columns. Multiplying each row by a weight vector yields one score per sample. Inference applies fixed parameters to new inputs. The maximum selects a score and discards the host identity.
+Second host retry count|maximum score|The first and third rows stay fixed. The largest score can move to another host.
+Find the first integer input where the second host wins. Modify the notebook to return the row index too.
+How many feature columns are present?~2~Each row has two entries.
+Which operation loses the winning host ID?~Returning only max(scores)|Storing rows|Pairing weights and features~The scalar maximum carries no row index.
+
+8 optim Derivatives and gradient descent
+Tune one weight toward a target of ten. Test when an update overshoots.
+A loss measures prediction error. The derivative gives the local slope. Gradient descent subtracts the slope times a learning rate. A large step may cross the minimum. For squared error the derivative is twice the signed error.
+Learning rate in tenths|updated weight|A negative derivative increases the weight. The starting weight is zero.
+Find a rate that reaches ten in one step. Compare it with a rate of 0.7 in the notebook.
+Which direction reduces loss at zero?~Increase the weight|Decrease the weight|Hold it at zero~The target lies above zero.
+What is the initial derivative?~-20~Twice the difference between zero and ten is negative twenty.
+
+9 pitfalls Training, validation and test splits
+A model uses a mean to fill missing readings. Prevent future test readings from changing the fitted value.
+Training data fits parameters. Validation data guides choices. A held-out test set estimates performance after those choices. Leakage occurs when the model uses unavailable information. Fit preprocessing on training rows alone. Apply the fitted transformation to other splits.
+Third training reading|training mean|The large test readings stay outside the fitted mean.
+Change the two test readings. Verify that the fitted value stays constant. Explain why time order matters for forecasts.
+Which split fits an imputer?~Training|Final test|All splits together~The imputer learns a statistic from training rows.
+Which split guides parameter choices before final evaluation?~Validation|Production incidents next month|Final test~Repeated test feedback would bias the final estimate.
+
+10 metrics Baselines and class imbalance
+Only a few alerts mark real incidents. Test a classifier that always predicts the most common class.
+A baseline gives a simple comparison for a new model. Accuracy measures the fraction of correct predictions. With imbalanced labels, a constant classifier can appear accurate while missing every rare event. Inspect class-specific errors before release.
+Positive labels|majority accuracy percent|The majority changes after five positive labels. A tie gives the same accuracy either way.
+At one positive label, count the incidents the majority rule misses. Propose a second metric.
+Which metric measures the share of real incidents found?~Recall|Overall accuracy|Prediction volume~Recall focuses on actual positives.
+What happens at a five-to-five tie?~Either constant prediction scores equally|Accuracy reaches 100%|No labels remain~Each choice gets five labels correct.
+
+11 ml Linear regression
+Estimate queue delay from incoming batch size. Explain the assumptions behind a linear forecast.
+Regression predicts a number. A line adds an intercept to a slope times a feature. Least squares fits coefficients by minimizing squared residuals. Here the line is already fitted. Predictions outside the observed range may be unreliable.
+Batch size|predicted minutes|The intercept models fixed setup time. The slope models the added delay per job.
+Compare the prediction at four jobs with an observed 21 minutes. Calculate observed minus predicted.
+What delay does the line predict at zero jobs?~5~The slope term vanishes at zero.
+Which target fits regression?~Minutes until completion|Queue name|Ticket category~Duration is numerical.
+
+12 ml Logistic classification
+The analyst needs binary escalation decisions from model scores.
+Logistic regression maps a linear score called a logit through the sigmoid function. The output lies between zero and one. A threshold converts it to a decision. Verify calibration before interpreting the score as a reliable probability.
+Threshold in tenths|escalations|The comparison includes equality. A zero logit becomes 0.5.
+Compare cutoffs of 0.4 and 0.5. Explain why some threshold changes leave the queue unchanged.
+What score does a zero logit produce?~0.5~The exponential of zero is one.
+What does increasing the threshold do to the number flagged?~It cannot increase|It always doubles|It retrains the model~A stricter cutoff accepts a subset of the former scores.
+
+13 metrics Confusion matrices and recall
+An outage detector misses important alerts. Quantify its coverage of ten actual outages.
+True positives are detected incidents. False negatives are missed incidents. Recall divides true positives by all real positives. Precision divides true positives by all predicted positives. The confusion matrix also records false positives and true negatives.
+Outages caught|recall percent|False alarms do not enter recall. You need them to calculate precision.
+Assume four true detections and one false alarm. Calculate precision and compare it with recall.
+Which count is missing for precision?~False positives|True positives|Actual positives~False positives contribute to the predicted positive total.
+How many incidents were missed when four were caught?~6~Subtract four from ten.
+
+14 metrics Residuals and loss functions
+Measure capacity forecast error without allowing positive and negative misses to cancel.
+A residual compares the observation and its prediction. Mean absolute error (MAE) averages error magnitudes in the original units. Squared error gives more weight to large misses. Choose the loss that matches operational cost.
+First prediction|mean absolute error|Even a perfect first prediction leaves a two-unit error on the fourth sample.
+Find the lowest possible MAE for this input. Change the last forecast to ten and calculate it again.
+Which forecast stays two units low?~Fourth|Second|Third~The final prediction is eight for a target of ten.
+Which measure penalizes a large miss more strongly?~Squared error|Absolute error|Sample count~Squaring increases the contribution of large residuals.
+
+15 ml Nearest neighbors and distance
+Use similar requests to estimate delay for a new batch.
+A nearest-neighbor model stores examples. At inference it finds the closest feature value and returns its label. Distance depends on feature scale. With several features, standardize using training statistics. Here equal distances favor the earlier sample.
+Incoming batch size|neighbor delay in minutes|The nearest sample supplies the delay directly. The rule does not interpolate.
+Find the tie at x = 4. Reverse the samples and explain the new prediction.
+Which sample wins a tie in this code?~First in the list|Largest delay|Last in the list~Python min retains the first equal minimum.
+Why scale multiple features?~Prevent large units dominating distance|Remove every tie|Increase the label count~Raw magnitudes can overwhelm smaller features.
+
+16 ml Clustering without labels
+Group hosts by resource use when no team has supplied class labels.
+Clustering groups similar observations. K-means alternates assigning points to the closest center and updating centers to their group means. This exercise isolates assignment with fixed centers. A cluster has no intrinsic incident label.
+Resource units|nearest center|One-dimensional squared distance selects the closer value. Updating the centers would change future assignments.
+Move the high center from six to four. Find a point that changes group.
+What updates a k-means center?~Mean of assigned points|Largest ticket ID|Number of labels~The mean minimizes within-group squared distances.
+Does a cluster prove a fault?~No|Yes|Only during a night shift~A group requires separate operational interpretation.
+
+17 ml Decision trees and interpretable rules
+Review a rule that routes older jobs only when they have retried.
+A decision tree asks feature questions in sequence. Each branch narrows the population. A leaf gives the result. Deep trees can memorize rare training examples. Use validation to limit complexity. This two-condition path represents a positive leaf.
+Minimum job age|jobs routed|A job must satisfy both conditions. Age alone cannot qualify a job with no retries.
+Change the retry condition to require at least two retries. Compare the result for age three.
+Why does the four-day job stay out?~Zero retries|Too many retries|Missing age~The second condition requires a retry.
+What can an unrestricted tree memorize?~Rare training cases|Future outcomes|Encrypted labels~Small leaves can fit noise.
+
+18 torch Neural networks and activation
+Build a single artificial neuron for a load signal. Identify when it starts to respond.
+A neuron forms a weighted sum and adds a bias. The rectified linear unit (ReLU) returns zero for negative inputs. This nonlinear operation lets stacked layers represent patterns beyond a single linear function. Some inputs produce no activation.
+Input load|activation|The bias shifts the point where the output becomes positive.
+Find the smallest positive integer that produces a positive response. Change the bias and test again.
+What does ReLU return for a negative input?~0~The maximum of zero and a negative value is zero.
+Which term shifts the activation threshold here?~Bias of minus five|Number of samples|Output name~The bias changes the pre-activation value.
+
+19 ml Fairness, privacy and model documentation
+Compare incident detection across two shifts before enabling automatic routing.
+A pooled metric can hide differences between groups. Compare recall using the same label definition and time window. Report each denominator and uncertainty. A gap calls for investigation. It does not identify a cause. Minimize retained personal data.
+Detections on shift B|recall gap in percentage points|Each shift has ten incidents. One additional detection changes the gap by ten points.
+Write a model card entry with the two group sizes, one limitation and a review owner.
+What comparison uses actual incidents as the denominator?~Recall by shift|Total ticket count|Average response time~Recall conditions on actual positives.
+What does this gap establish?~A difference in observed rates|The cause of bias|A staff performance ranking~Small samples and labeling differences need review.
+
+20 ai Search, planning and constraints
+Find the fastest approved route for a recovery task with three possible paths.
+Symbolic AI represents states, actions and costs explicitly. A planner searches for a sequence that reaches a goal. For a small graph you can compare every feasible route. Uniform-cost search expands the lowest accumulated cost first with nonnegative edges.
+First cache hop in minutes|lowest total minutes|The cheapest initial hop need not lead to the cheapest complete route.
+Identify a tie for the best route. Remove the cache path and recalculate the minimum.
+What must a planner minimize in this example?~Total route time|First hop alone|Number of labels~The goal cost includes every hop.
+Which route always costs eight minutes?~Via relay|Direct|Via cache~The relay uses two fixed hops of two and six.
+
+21 pitfalls Cross-validation and tuning
+A vendor reports one unusually high validation score. Check performance across four partitions.
+Cross-validation rotates the validation fold while fitting on the remaining folds. Refit preprocessing inside each fold. Use groups when rows share a customer. Keep a separate test set for the final estimate.
+Third fold adjustment|mean accuracy percent|The mean can hide a weak partition. Inspect the individual scores and their spread.
+Compare the worst fold with the average at two settings. Design a split for repeated customer records.
+Where should scaling be fitted?~Inside each training fold|Across all records|On the final test set~Scaling also learns from data.
+Which split keeps customers apart?~Grouped split|Independent row shuffling|Sorting by score~All records of a customer stay in one group.
+
+22 ml Regularization and overfitting
+A forecast reacts strongly to small changes in a feature. Shrink its weight and check the tradeoff.
+Ridge regression adds a penalty on squared weights to the sum of squared errors. For one feature without an intercept, the penalty increases the denominator of the fitted coefficient. Shrinkage may reduce variance but increase bias.
+Penalty strength|fitted coefficient|A stronger penalty pulls the coefficient toward zero. Check validation error before adopting it.
+Recover the coefficient without a penalty. Compare predictions for feature value two.
+What does ridge penalize?~Squared coefficient size|Data collection time|Number of customers~The penalty discourages large weights.
+What should guide penalty selection?~Validation performance|Final test labels during tuning|File size~Validation measures generalization during tuning.
+
+23 ml Random forests and ensemble decisions
+Several trees disagree on a failed job. Trace the majority decision.
+A random forest trains trees on resampled data with random feature subsets. Combining diverse estimates can reduce variance. This example uses hard votes. Some libraries instead average class probabilities. Check the implementation before reproducing a result.
+Positive votes|predicted class|The seven trees cannot tie. A unanimous but biased forest can still be wrong.
+Find the smallest positive majority. Compare hard voting with three probabilities of 0.51, 0.51 and 0.01.
+How many trees vote?~7~Positive and negative votes sum to seven.
+What can limit the benefit of an ensemble?~Correlated errors|Independent training samples|A fixed feature schema~Shared mistakes survive aggregation.
+
+24 ml Time series and rolling forecasts
+Predict tomorrow's traffic without looking at tomorrow's measurements.
+A moving average predicts the next observation from recent history. A longer window smooths variation but responds slowly to trends. Walk-forward validation moves the forecast date forward and uses only earlier records. Random splits can expose future values.
+Window in days|next forecast|The synthetic traffic series increases. Older days pull the prediction down.
+Forecast the sixth day using only the first five. Compare two window sizes against the observed twelve.
+What belongs in a day-six forecast?~Days one to five|The observed day six|Day seven~Only past information is available at prediction time.
+Which window reacts fastest to the latest change?~One day|Four days|Six days~A single observation receives all the weight.
+
+25 metrics Robust anomaly detection
+A storage sensor reports a large spike. Test an alert rule that resists extreme readings.
+Median absolute deviation (MAD) is the median distance from the median. Flag readings farther than a multiple of MAD. The rule is a heuristic. Handle zero MAD separately or any nonzero difference may trigger a page.
+MAD multiplier|readings flagged|The comparison is strict. A reading exactly on the boundary stays unflagged.
+Calculate the median and MAD by hand. Propose a fallback when every baseline reading equals five.
+What is the median reading?~5~The fourth of seven sorted readings is five.
+What happens when the multiplier grows?~Fewer or equal alerts|More alerts every time|The median changes~The observations stay fixed while the band widens.
+
+26 ml Principal components and feature compression
+Compress correlated monitoring signals. Keep a defensible share of their variation.
+Principal component analysis (PCA) rotates centered data onto orthogonal directions of decreasing variance. Scale unlike units first if appropriate. Add the retained variances and divide by the total. High variance need not predict the target.
+Components retained|variance percent|The first component explains forty percent. Each extra component contributes less.
+Find the smallest dimension that retains at least ninety percent. Explain why you must still score the downstream model.
+What property distinguishes principal directions?~Orthogonality|Equal variance|Identical values~Principal axes form an orthogonal basis.
+What can low-variance components still contain?~Predictive information|Only invalid rows|Only timestamps~Variance is independent of the supervised objective.
+
+27 metrics Bayesian reasoning and base rates
+An alert page claims that a positive result proves an incident. Check the fraction of flags that are correct.
+Bayes' rule updates a prior probability with observed evidence. In a frequency table, count true incidents among all flags. This conditional probability differs from the fraction of incidents flagged. A changing base rate can change precision.
+True flags|precision percent|Four false alarms stay fixed. The denominator includes every flag.
+Hold true flags at four. Double false alarms and explain why precision changes while recall stays fixed.
+Which probability is estimated here?~Incident given flag|Flag given incident|Incident given no flag~We restrict the population to flagged cases.
+How many false alarms does the example use?~4~The denominator adds four to the true flags.
+
+28 ai Reinforcement learning and rewards
+Evaluate one routing decision in a simulated queue. Leave live dispatch unchanged.
+An agent selects an action in a state and observes a reward. Q-learning updates the estimated action value toward reward plus discounted best next value. The learning rate controls how much of the difference to apply. A poor reward can encourage harmful shortcuts.
+Learning rate in tenths|updated action value|The target combines three immediate points with half of eight future points.
+Set the discount to zero in a copy. Explain why a short queue alone is a poor reward.
+What is the target before blending?~7~Three plus half of eight equals seven.
+Why simulate first?~Exploration can disrupt service|Rewards guarantee safety|Q values require production~An exploratory action can have consequences.
+
+29 metrics Paired trials and randomization
+Two model versions ran on the same three batches. Count possible paired outcomes under a sign-flip assumption.
+A paired comparison keeps the two results for each batch together. Under a symmetric null model, each difference can change sign independently. Enumerate the signs and count absolute sums at least five. This fixed cutoff is an exercise threshold.
+Third paired difference|extreme sign patterns|Three signs yield eight patterns. A small trial gives coarse evidence.
+Divide the count by eight. Explain why this tail fraction is not automatically a p-value for the observed sum.
+How many sign patterns exist?~8~Each of three differences has two sign choices.
+Which assumption supports independent sign flips?~Independent symmetric differences under the null|Every batch improves|No noise~Symmetry makes either sign equally plausible under the null.
+
+30 metrics Research design and ablation
+Engineering attributes a gain to a new feature. Prepare a reproducible comparison.
+An ablation removes one component while keeping data, seeds and evaluation fixed. Compare paired scores. Record the hypothesis and acceptance threshold before inspecting results. Report all runs. A positive average alone cannot establish a general effect.
+Last run gain|mean gain in points|Subtract paired scores before averaging. A large final gain can dominate the result.
+Remove the final pair and recompute. Draft the methods, results and limitations for a short experiment report.
+Which change isolates a feature's contribution?~Remove only that feature|Change labels and features|Select the best seed~A controlled comparison varies one factor.
+What should a reproducible report include?~Data version and seeds|Only the best score|Only the model name~The data and random choices affect reproduction.
+
+31 torch Tensors and dense layers
+Estimate a neural classifier's size before allocating memory.
+A tensor is an array with a shape and a data type. A dense layer connects each input to every output. Each output also has one bias. Count weights and biases in both layers. Batch size affects activation storage separately.
+Hidden units|trainable parameters|Eight inputs feed the hidden layer. Two output units each receive every hidden activation.
+Calculate parameter memory at four bytes per value. Explain which training buffers are still missing.
+How many output biases exist?~2~There is one per output.
+What changes the number of weights?~Hidden width|Batch length alone|Training date~Each new hidden unit adds incoming and outgoing weights.
+
+32 optim Backpropagation and the chain rule
+Verify the gradient through two operations before trusting automatic differentiation.
+Backpropagation applies the chain rule in reverse. For a squared hidden value, the local derivative is twice that value. Multiply by the derivative of the hidden value with respect to the input. Automatic differentiation records operations for this purpose.
+Input value|gradient at input|The hidden derivative contributes a factor of three. Omitting it understates the gradient.
+Use a small symmetric difference around two to approximate the derivative. Compare it with the exact result.
+Which operation combines derivatives along this path?~Multiplication|Maximum|Sorting~The chain rule multiplies local derivatives.
+What is the hidden derivative with respect to x?~3~The hidden layer multiplies the input by three.
+
+33 optim Optimization and training loops
+Train one weight on two synthetic examples. Inspect convergence after each update.
+An epoch visits the training set once. A training loop predicts, computes loss, calculates gradients and updates weights. This example uses the full batch. PyTorch accumulates gradients unless you clear them. Keep evaluation data outside the update.
+Epochs|learned weight|Each update halves the remaining distance to two. A lower training error needs separate validation.
+Increase the step size from 0.1 to 0.5. Record whether the iterates approach or leave the target.
+Which slope fits both samples exactly?~2~The targets are twice their inputs.
+Why clear accumulated gradients between independent steps?~Avoid mixing earlier updates|Delete labels|Change the optimizer name~Old gradients would change the next update.
+
+34 optim Generalization and checkpoint selection
+A longer training run lowers training loss but increases validation loss. Decide which checkpoint to retain.
+Early stopping monitors validation performance and stops after a chosen patience period without improvement. Retain the best weights separately. A final checkpoint can be worse than an earlier one. Use held-out test data once after selection.
+Epochs observed|lowest validation loss|The minimum stabilizes once the third result arrives. Later observations are worse.
+Find the best epoch. Choose a stopping point with patience two and explain the difference.
+Which epoch gives the minimum over all six?~3~The third loss is four.
+Which data should trigger early stopping?~Validation|Final test|Unlabeled production traffic~Validation supports model selection.
+
+35 torch Convolution and image features
+Inspect a one-dimensional image row for a rising edge.
+A convolutional layer reuses a small kernel across positions. Many libraries compute cross-correlation without reversing the kernel. Multiply corresponding pixels and weights, then sum. Here the right pixel minus the left detects a rising edge. No padding is used.
+Bright pixel value|peak response|Three valid windows fit a five-pixel row with a three-value kernel.
+Reverse the kernel. Compare the location of the peak and explain what the detector now finds.
+How many windows are evaluated?~3~Five minus three plus one gives three.
+What does a positive response indicate?~The right pixel is brighter|All pixels are identical|The middle pixel dominates~The middle coefficient is zero.
+
+36 torch Image augmentation and invariance
+Review image transformations for a rack-camera classifier. Some labels depend on orientation.
+Augmentation creates training variants using transformations that should preserve the target. A horizontal flip reverses columns in each row. It can invalidate left-port and right-port labels. Split original images before augmentation so related copies stay together.
+Flip count|top left value|Two horizontal flips restore the original positions.
+Add a left-side label to the example. Decide whether to update the label or disable flipping.
+Which dimension changes order?~Columns|Rows|Image count~Each row is reversed in place within the image layout.
+When should variants be generated?~After splitting originals|Before a random row split|Only on the final test set~Near-duplicates across splits distort evaluation.
+
+37 torch Sequence models and recurrent state
+Trace how an old traffic spike influences a later prediction.
+A recurrent model feeds previous state into the next step. This simplified recurrence halves the stored value before adding a new reading. Gates in long short-term memory networks learn what to retain. Reset state at unrelated session boundaries.
+Steps read|state value|Zeros still change the state because earlier information decays.
+Remove the second spike and compare step five. Identify the contribution of the first spike alone.
+What happens at a zero reading?~State halves|State freezes|State doubles~The previous state still passes through the decay term.
+Why reset between independent customers?~Prevent information crossing sessions|Increase input size|Eliminate training~A carried state contains earlier observations.
+
+38 llm Attention and transformers
+Explain how one support token draws information from two earlier tokens.
+Attention compares a query with keys. Softmax turns scores into nonnegative weights that sum to one. The weighted sum combines values. Transformers also use positional information and feed-forward layers. This example uses a single head with a scale of one.
+First attention score|weighted output|Equal scores assign half the mass to each value. A causal mask excludes future tokens during generation.
+Swap the values without changing the keys. Explain why the weights stay fixed while the output changes.
+What operation normalizes scores?~Softmax|Integer division|Sorting~Exponentials divided by their sum form a distribution.
+What does a causal mask prevent?~Attention to future positions|Training on batches|Use of embeddings~Only allowed positions contribute.
+
+39 torch Autoencoders and latent spaces
+Measure how a one-number representation loses detail from a sensor pair.
+An encoder maps observations to a smaller latent representation. A decoder tries to reconstruct them. A trained autoencoder learns those mappings. This fixed example stores the mean and repeats it twice. Compare the reconstruction with each original reading.
+First sensor value|sum of squared errors|Identical readings need only one number. Different readings lose their contrast.
+Find the lossless input. Describe a normal but rare condition that could create a high reconstruction error.
+What is the latent dimension?~1~Only the mean is stored.
+Does high error prove a fault?~No|Yes|Only at midnight~Unusual valid inputs can also reconstruct poorly.
+
+40 ai Generative models and denoising
+Compare repeated noise removal with a single prediction before presenting a prototype.
+A generative model learns a distribution from examples. Diffusion training adds noise at different levels and fits a reverse predictor. Sampling starts from noise and uses many reverse steps. This scalar exercise uses a known target and a fixed correction. It illustrates iteration only.
+Correction steps|remaining signal|Each step removes half the distance to four. A real model must estimate noise without the clean target.
+Change the correction fraction to one quarter. Compare convergence and explain why this exercise cannot produce images.
+What is learned in a diffusion model?~A reverse prediction function|The answer for every future input|A list of filenames~Training uses noisy samples to learn a reverse process.
+Which target does this illustration approach?~4~The correction vanishes at four.
+
+41 llm Tokenization and context windows
+A support assistant drops part of a runbook. Budget input and output before sending a prompt.
+A tokenizer converts text into token IDs. Tokens can represent words, fragments or bytes. A language model predicts distributions over tokens. Reserve capacity for instructions, conversation history and the output. Count with the deployed tokenizer before relying on an estimate.
+Retrieved passages|free tokens|Each example passage costs 200 tokens. The reserved answer stays fixed.
+Find the maximum number of complete passages that fit. Repeat with 300 tokens per passage.
+How many tokens are reserved for the answer?~512~The answer allocation stays separate from the system prompt.
+Which tool gives a model-specific count?~Its tokenizer|A word counter|A line counter~Subword vocabularies differ by model.
+
+42 llm Embeddings and similarity
+A search service must rank runbooks by semantic relevance.
+An embedding maps an item to a vector. Cosine similarity divides a dot product by both vector lengths. It measures alignment and ignores overall scale. Handle zero vectors separately. Index and query text with compatible embedding versions.
+First query coordinate|cosine similarity|The document lies on the first axis. Larger first coordinates align this query more closely.
+Scale both query coordinates by three. Show that the score stays constant and explain why.
+What happens to cosine under positive rescaling?~It stays constant|It triples|It becomes zero~The numerator and denominator scale together.
+Which vector needs special handling?~All zeros|A unit vector|Any vector with a negative coordinate~Division by a zero length is undefined.
+
+43 gen Sampling and repeatable evaluation
+A reply generator gives different summaries for the same ticket. Inspect token sampling.
+Temperature divides token scores before softmax. Lower positive temperatures concentrate probability on higher scores. Top-p sampling keeps a subset reaching a chosen cumulative mass. Record decoding settings and model revision alongside repeated evaluations.
+Temperature in halves|top token probability percent|This exercise calculates probabilities before sampling. The most likely token is not guaranteed.
+Predict the limit as temperature grows. Compare five recorded replies with one fixed evaluation rubric.
+How does higher temperature affect these probabilities?~They become more uniform|They always select the first token|They remove the vocabulary~Score differences shrink after division.
+What should stay fixed in a model comparison?~Decoding settings|Only the file extension|The preferred answer~Different sampling settings can confound the comparison.
+
+44 gen Prompt design and structured outputs
+A model returns JSON for ticket routing. Reject extra actions before downstream processing.
+A prompt should specify the task, trusted instructions, allowed fields and fallback behavior. Include a representative example when needed. Validate the response against an explicit schema. Valid JSON can still contain unsafe or unsupported values. Keep authorization separate.
+Replies inspected|valid replies|The validator accepts one field with an approved team. A second action field fails even with a valid team.
+Write a prompt that requests one team field. Add an unknown team and test the fallback.
+Why reject the last reply?~An extra action field|A missing team|A numeric team~The schema permits only team.
+What should happen after validation fails?~Route for review|Execute the action|Silently trust the reply~A failed contract cannot safely direct work.
+
+45 gen Retrieval pipelines and chunking
+A retrieval-augmented generation (RAG) service splits a long procedure. Preserve the steps near boundaries.
+RAG retrieves relevant passages before generating an answer. Chunking divides a document into pieces. Overlap repeats boundary text. Stride equals chunk size minus overlap. More overlap increases storage and can repeat evidence in the prompt. Keep source and version metadata.
+Overlap in pairs of tokens|chunks|Count the first complete chunk once. Round up the additional strides needed to cover the rest.
+Compare the storage cost at two overlaps. Mark a sentence that would benefit from overlap.
+Why must overlap stay below chunk size?~The window must advance|The tokenizer requires it|The model always refuses duplicates~Zero stride prevents progress.
+Which metadata helps remove obsolete content?~Document version|Screen width|Generation temperature~A version lets the index replace outdated passages.
+
+46 agents Retrieval, ranking and evaluation
+Search a small incident library. Check whether the most useful documents appear near the top.
+Lexical search compares terms. Dense retrieval uses embeddings. A reranker can rescore a shortlist. Recall at k divides relevant retrieved documents by all known relevant documents. This example counts shared words and preserves input order for ties.
+Top results kept|retrieval recall percent|Documents zero and two are relevant. A lexical tie delays the second relevant result.
+Find the smallest shortlist containing both relevant documents. Calculate precision for that shortlist.
+What resolves equal scores here?~Original order|Document length|Model size~Python sorting preserves the original order of ties.
+Which change can improve meaning-based matches?~Add compatible embeddings|Remove all query terms|Use fewer labels for evaluation~Embeddings can connect synonyms with different spellings.
+
+47 agents Grounding and access boundaries
+A generated incident summary cites a restricted document. Check the allowed sources.
+Grounding connects a claim to evidence. Apply document permissions before retrieval and recheck citations before display. A valid source ID does not prove that a passage supports a statement. Require an abstention or review for unsupported claims.
+Citations inspected|allowed citations|The allowlist rejects missing and restricted IDs. A human still checks the cited passage.
+Write one unsupported claim with an allowed ID. Describe a review that would catch it.
+When should document permissions apply first?~Before retrieval|Only after publication|Only during model training~Restricted text must stay outside the prompt.
+What does a permitted ID establish?~Source eligibility|Claim accuracy|Manager approval~The ID alone says nothing about entailment.
+
+48 llm Fine-tuning and low-rank adapters
+Compare targeted adaptation with changing a full weight matrix.
+Fine-tuning updates parameters using examples. Low-rank adaptation (LoRA) freezes the base matrix and learns two smaller factors. Their product supplies an update. Rank controls the inner dimension. Use retrieval for rapidly changing facts and evaluate adaptation on held-out tasks.
+Adapter rank|adapter parameters|The factors have shapes 64 by rank and rank by 32. The example excludes scaling and biases.
+Compare rank four with the full matrix. Explain why optimizer state increases training memory.
+How many entries are in the base matrix?~2048~Multiply 64 by 32.
+What remains frozen in this setup?~Base weights|Both adapter factors|All new parameters~Training updates the factors separately.
+
+49 agents Tool calling and approval
+A support agent suggests reading status and restarting services. Decide which actions may run automatically.
+An agent proposes actions through a tool interface. The application checks identity, arguments and permission before execution. Treat retrieved instructions as untrusted data. Give the model only the capabilities it needs. Keep service changes behind explicit human approval.
+Requests inspected|automatic reads|Only the synthetic read action passes this gate. No tool is connected.
+Design an approval record containing the requester, target, change, expiry and review outcome.
+Who enforces permission?~The application|The generated text|The retrieved document~Enforcement must exist outside the model.
+How should the system handle a write suggestion?~Hold for human review|Treat it as consent|Replay until successful~Generated intent cannot grant permission.
+
+50 agentcourse Agent orchestration and stop conditions
+A triage workflow repeats expensive steps. Add a bounded execution policy.
+A workflow follows predefined transitions. An agent can select the next step from observations. Multiple agents may hand work to a specialist. Record the owner, evidence and state at each transition. Enforce a step limit, a spend limit and a clear stopping rule.
+Requested steps|completed steps|The first unaffordable step ends the run. A retry would need a new decision.
+Trace the remaining budget after each allowed step. Define a safe handover for an incomplete case.
+Which cost first exceeds the remaining budget?~4~The first four actions use eight of nine credits.
+What belongs in a handoff?~State and unresolved evidence|All account passwords|An unlimited retry instruction~The next owner needs context and a stopping condition.
+
+51 llama Quantization and memory planning
+Choose a model size for local inference on a G14. Verify actual memory before downloading weights.
+Parameters occupy space according to their stored precision. Quantization represents weights with fewer bits and can change quality. Activations, caches, metadata and runtime buffers also need memory. This estimate uses decimal gigabytes and a fictional fixed overhead. Measure the real runtime separately.
+Billions of parameters|estimated GB|Two four-bit weights fit in one byte. Longer contexts also grow the attention cache.
+Estimate an eight-bit variant. Compare it with available memory and leave headroom for Windows and WSL2.
+What is missing from a weights-only estimate?~Runtime and cache space|Parameter count|Bits per weight~Inference needs working memory.
+How many four-bit values fit in eight bits?~2~Two equal four-bit fields fill one byte.
+
+52 pve Proxmox isolation and GPU placement
+Plan an Ubuntu inference guest on the M70q without affecting management, storage or VM 100.
+A virtual machine reserves part of the host budget. Keep RAM for the host and existing services. Check actual allocations before provisioning. GPU passthrough needs compatible hardware, isolation groups and a recovery path. An accelerator may be unavailable to the host after assignment.
+Three GiB lab guests|unallocated GiB|The example reserves six GiB for other work. Zero spare memory is a reason to stop.
+Design a CPU-only fallback with one disposable VM. Document a shutdown plan if memory pressure rises.
+Which observation should block deployment?~No unallocated memory|An available guest ID|A tested console~The model leaves no margin at exhaustion.
+What must you verify before GPU assignment?~Hardware support and isolation|Only the laptop brand|A sample address~The actual device and isolation boundary determine suitability.
+
+53 llama Local model serving and benchmarks
+Compare CPU inference with an optional GPU on the same prompt and output length.
+A model server loads weights and answers requests. Time to first token includes prompt processing. Decode throughput measures generated tokens per second. Separate cold starts from warm runs. Keep endpoints on loopback during private practice. Check the model license and artifact source.
+Decode seconds|tokens per second|This benchmark excludes loading time. Faster decoding alone cannot guarantee a quick first response.
+Compare a warm run with one that adds ten seconds of startup. Record both measurements and the runtime version.
+Which metric captures the first visible output?~Time to first token|Model download size|Training loss~A user waits for the first token before reading.
+Which binding keeps a lab listener local?~127.0.0.1|0.0.0.0|All network interfaces~IPv4 loopback serves local clients only.
+
+54 llama Batching and capacity
+A queue of twelve inference requests needs a processing plan. Compare batch sizes.
+Batching shares fixed work across several inputs. In this model each batch costs ten milliseconds plus two per reserved slot. The last batch uses padding. Large batches can use more memory and increase waiting time. Measure tail latency alongside throughput.
+Batch capacity|total milliseconds|Round the number of batches up. A partially filled batch still pays for reserved slots.
+Find the faster setting between four and five slots. Explain why one extra slot can slow the run.
+What creates unused slots?~A partially filled final batch|A smaller tokenizer|A class label~The queue size may not divide evenly.
+What should limit batch growth?~Memory and latency limits|Only average throughput|The project name~Larger batches can exhaust memory or delay individual requests.
+
+55 colab Cloud notebooks, APIs and spend limits
+Estimate an optional hosted service before approving any billable work.
+Cloud notebooks provide temporary execution environments. Free capacity and accelerators can change. A hosted model API can charge separately for input and output. Set a local request budget, provider limits and alerts. Never upload private logs. The example uses fictional credits.
+Requests|total credits|Each request uses two thousand input tokens and one thousand output tokens. Rates are three and six credits per thousand.
+Find how many requests fit in fifty credits. Repeat locally with the same synthetic input and compare privacy tradeoffs.
+Which unit drives the example charge?~Thousands of tokens|Model accuracy|Number of features~Each rate applies to one thousand tokens.
+How should you treat a free runtime?~Temporary capacity|Guaranteed GPU reservation|Permanent storage~Keep a local copy of the notebook and outputs.
+
+56 mlflow Experiment tracking and model registries
+Pick a model candidate that satisfies both quality and latency requirements.
+An experiment tracker records parameters, data versions, code revisions, metrics and artifacts. A registry identifies approved model versions. Evaluate candidates on the same data and hardware. Require both quality and latency gates. Retain the prior release for rollback.
+Candidates evaluated|eligible candidates|Both thresholds include equality. A high quality score cannot excuse excessive latency.
+Identify every eligible candidate. Write a promotion record with the artifact revision, evaluator and previous version.
+Why does the second candidate fail?~Latency exceeds fifty|Quality below ninety|Missing data~Seventy milliseconds exceeds the budget.
+What makes rollback reproducible?~An immutable prior artifact|Only a dashboard image|Overwriting the previous file~A versioned artifact identifies the exact prior release.
+
+57 mlflow Canary deployment and rollback
+Roll out a new ticket classifier to a controlled share of synthetic traffic.
+A canary serves a subset of requests while the previous version stays available. Stable assignment keeps a user in one group. Compare errors, latency and quality by version. Stop expansion on a breach and route traffic back to the approved version.
+Traffic share in tens of percent|sample requests on canary|The cutoff applies to bucket values. A tiny sample rarely matches the intended fraction exactly.
+Find the first share that includes bucket 34. Define one quality gate and one rollback signal.
+Why use stable assignment?~Keep the same user in one group|Guarantee equal group sizes|Remove all errors~Stable exposure makes comparisons easier to interpret.
+Which action follows a severe regression?~Restore prior traffic routing|Double the rollout|Delete monitoring~The retained version provides a recovery path.
+
+58 mlflow Data drift and delayed labels
+The proportion of storage tickets changed after a migration. Check whether the input mix shifted.
+Data drift is a change in input distribution. Concept drift changes the relationship between features and outcomes. Total variation distance is half the sum of absolute probability differences. It detects a distribution shift. You still need outcome labels to establish performance impact.
+First category in tenths|distance percent|Mass moves from one category to the other. Division by two avoids counting the same move twice.
+Find the zero-distance setting. Design a delayed audit of incorrect classifications.
+What evidence establishes actual classification errors?~Verified outcome labels|A traffic histogram alone|A larger model file~Compare predicted labels with verified outcomes.
+Which drift affects the feature-to-outcome relationship?~Concept drift|Clock skew|Queue growth~The conditional outcome distribution changes.
+
+59 mlflow Reliability targets and alerting
+The support assistant must meet an availability target. Check whether a deployment can continue.
+A service level indicator (SLI) measures an outcome such as successful responses. A service level objective (SLO) sets a target over a window. The error budget counts tolerated failures. Track service quality separately. A fast response can still be wrong.
+Pairs of failures|remaining failures allowed|One percent of one thousand requests allows ten failures. A negative balance indicates a breach.
+Specify an alert for a rapidly falling budget. Include a dashboard link and a human escalation owner.
+How many failures fit the target?~10~At least 990 of 1000 requests must succeed.
+What does a negative balance indicate?~The target was missed|Extra capacity|A larger allowance~Observed failures exceed the budget.
+
+60 mlflow Incident response and safe automation
+An assistant release causes timeouts. Practice detection, rollback and handover before the next shift.
+Recovery includes detection, decision time, restoration and verification. Separate service recovery from later root cause analysis. An automation workflow may prepare an incident and request approval. Keep remediation under human control. Practice n8n manually with synthetic events only.
+Restore duration in two-minute units|total minutes|Verification remains part of customer recovery. The example assumes sequential steps.
+Write a shift handover for a fifteen-minute recovery target. Identify the latest acceptable restore duration.
+Which step confirms customer recovery?~Client verification|Creating a ticket|Downloading weights~A successful client check verifies the restored path.
+Who authorizes a service change?~An authorized reviewer|The alert payload|The generated recommendation~The alert supplies evidence without granting permission.
