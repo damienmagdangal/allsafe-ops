@@ -261,6 +261,7 @@ export function bindLesson(ui, t, d, map, direct = false) {
     const fieldset = form.querySelector("fieldset"),
       response = form.querySelector(".response");
     function show(result) {
+      response.setAttribute("aria-live", "polite");
       if (!result) return;
       fieldset.disabled = result.correct;
       form.querySelector("button").hidden = result.correct;
@@ -315,6 +316,7 @@ export function bindLesson(ui, t, d, map, direct = false) {
           ui.displaySQL(response, evidence, q, r.result.correct);
         if (r.attempted >= d.attempted && r.score >= d.score) {
           score(r);
+          form.closest("article.unit")?.dispatchEvent(new CustomEvent("assessment-change", {detail: r}));
           Object.assign(d, { score: r.score, attempted: r.attempted });
         }
         $("#ready").hidden = true;

@@ -17,7 +17,7 @@ from pydantic import Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from websockets.asyncio.client import connect as wsconnect
 
-from . import events, knowledge, network, operations, sql
+from . import events, inventory, knowledge, network, night_shift, operations, sql
 from .db import ROOT, audit, digest, localday, now, rows, transaction
 from .knowledge import VISIBLE
 from .scenarios import Scenario, catalog, reviewable
@@ -34,6 +34,8 @@ app.add_middleware(
     ],
 )
 app.include_router(knowledge.router)
+app.include_router(inventory.router)
+app.include_router(night_shift.router)
 app.include_router(network.router)
 app.include_router(sql.router)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
@@ -131,7 +133,7 @@ def preferences(data: Prefs, user=Depends(authenticate)):
 
 
 @app.get("/api/overview")
-def overview(user=Depends(authenticate)):
+def overview(user=Depends(authenticate), shift_history: bool = False):
     uid = user["id"]
     with transaction() as db:
         cfg = db.execute("SELECT * FROM settings").fetchone()
@@ -161,6 +163,7 @@ def overview(user=Depends(authenticate)):
         )
         return {
             "day": localday(),
+            "campaign": night_shift.overview(db, uid, shift_history),
             "quota": db.execute(
                 "SELECT count(*) FROM tickets WHERE day=?", (localday(),)
             ).fetchone()[0],

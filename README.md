@@ -6,6 +6,12 @@ Run a local Service Desk shift. Investigate an isolated Linux guest and validate
 
 Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md) and [implementation status](IMPLEMENTATION_STATUS.md). See [upstream evaluation](docs/UPSTREAM_EVALUATION.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [backup and recovery](docs/BACKUP_RECOVERY.md) and the [n8n course](docs/N8N_INTEGRATION.md).
 
+## Run a simulated shift
+
+Open **Homelab Inventory** to map assets and rehearse a service outage. Use the editable M70q example or [import your own records](docs/USER_GUIDE.md#map-your-homelab). The app leaves your devices unchanged.
+
+Select **Open briefing** in Operations Center to [start Night Shift](docs/USER_GUIDE.md#start-night-shift). Investigate five connected cases and write a handover. Use **Skill map** to find your next lesson. See the [learning design](docs/LEARNING_DESIGN.md) for the sources and design decisions.
+
 ## Learn Linux System Administration
 
 Open **Operations Center → Linux System Administration → Start Lesson**. Choose **Attempt Assessment** to use the accelerated route. The [Linux pathway](docs/LINUX_INVENTORY.md) includes 54 topics, three challenges and ten learning tools. The [learner guide](docs/USER_GUIDE.md#start-linux-system-administration) explains the simulated terminal and practice tickets.

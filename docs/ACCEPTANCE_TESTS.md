@@ -207,3 +207,31 @@ node --test tests/*tools.mjs
 | References | All course guide anchors matched the Proxmox documentation source. The official download page returned HTTP 403. |
 
 These checks used synthetic Proxmox records. They do not establish hardware compatibility or verify a real upgrade. The live Docker checks used disposable Linux guests.
+
+## Homelab Inventory and Night Shift
+
+Run the following commands from the repository root. The full suite includes the workspace tests. The second command repeats only those tests.
+
+```bash
+ALLSAFE_OPS_BROWSER_TESTS=1 ALLSAFE_OPS_LIVE_DOCKER=1 ALLSAFE_OPS_LIVE_CATALOG=docker ALLSAFE_OPS_SHIFT_TEST=1 .venv/bin/python -m unittest discover -s tests -v
+ALLSAFE_OPS_BROWSER_TESTS=1 .venv/bin/python -m unittest discover -s tests -p test_workspace.py -v
+node --test tests/*tools.mjs
+```
+
+| Check | Observed result |
+| --- | --- |
+| Full Python suite | 68 passed in 268.105 seconds. One live VirtualBox catalog test skipped because no template was enrolled. All nine Docker scenarios and the live browser shift passed. |
+| Workspace suite | All five passed in 21.109 seconds. Four overlapped with the full run. The new encrypted restore test brought the total to 69 distinct passes. |
+| Account isolation | An upgrade from schema 6 retained Linux study time. A second account saw no assets or case history. The API rejected stale writes and an inventory save without a CSRF token. |
+| Inventory | Chromium loaded 12 example assets, added and edited a VLAN, reloaded, deleted the asset and imported CSV. A JSON export restored the saved records. The API rejected missing IDs, cycles and invalid fields. |
+| Outage and recovery | A host failure affected ten dependents. A physical link alone left the router available. The simulation blocked an early Immich check. Recovery succeeded in dependency order. The private runbook excluded the bridge address. |
+| Night Shift | Two rounds covered both routes in all five cases. The API blocked premature and duplicate handovers. The tests passed the linked assessments through the real grader. Ten draft handovers left the guest quota and runs unchanged. |
+| Recovery | The restored database required a fresh sign-in. Inventory, Linux study time and the active decision survived. The learner could finish the decision after signing in. |
+| Browser | Chromium tested an incorrect recommendation, retry, reload, lesson bookmark, focus mode, assessment, evidence review, handover, badge and case advance. It also checked the skill map, ticket search and story visibility. |
+| Reflow | A separate probe checked ten pages at 320, 390, 768, 1024, 1250, 1280, 1440 and 1600 pixels. It found no unexpected horizontal overflow. It checked the five first lessons, dashboard, current case, sample map, skill map and Service Desk. |
+| JavaScript | All 13 tool tests passed. The changed JavaScript modules passed syntax checks. |
+| Python | Ruff passed for the new inventory, Night Shift and workspace test modules. The API module retained its 21 existing findings. No new rule or message appeared. |
+
+The first mobile interaction run found a second menu inside the collapsed Linux menu. The fix gives the lesson toolbar a single navigation element. The browser test waits for the correct lesson heading before checking each menu.
+
+These tests used synthetic records. They did not access a real homelab. Browser width checks do not establish screen-reader compatibility.

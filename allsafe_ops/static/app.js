@@ -1,3 +1,5 @@
+import {study} from "./study.js";
+import {banner,nightShift,skillMap,shiftDesk,deskFilter} from "./night-shift.js";
 import { linuxPage } from "./linux.js";
 import { serviceQueue, pathways } from "./network-records.js";
 import { learningCards, workspace, customize, activity } from "./workspace.js";
@@ -14,8 +16,11 @@ let me,
 const pages = {
   dashboard: ["Operations Center", "dashboard"],
   desk: ["Service Desk", "ticket"],
+  inventory: ["Homelab Inventory", "network"],
   labs: ["Infrastructure Lab", "server"],
   assessment: ["Competency Assessment", "assessment"],
+  shift: ["Night Shift", "moon"],
+  skills: ["Skill map", "layers"],
   knowledge: ["Allsafe Knowledge Base", "book"],
   roadmap: ["Analyst Development Program", "roadmap"],
   board: ["Analyst Workboard", "board"],
@@ -216,7 +221,7 @@ async function bootstrap() {
     .join("");
   for(const a of document.querySelectorAll("#navigation a")) {
     a.title=a.textContent;
-    const group={"#dashboard":"Workspace","#knowledge":"Learning","#integration":"System","#settings":me.role==="Administrator"?null:"System"}[a.hash];
+    const group={"#dashboard":"Workspace","#shift":"Learning","#integration":"System","#settings":me.role==="Administrator"?null:"System"}[a.hash];
     if(group)a.insertAdjacentHTML("beforebegin",'<div class="nav-group">'+group+'</div>');
   }
   workspace(me, { api, notice, esc }, () => model);
@@ -298,7 +303,7 @@ function dashboard() {
       new Date(model.day).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}) + " · Asia/Manila",
       '<div class="actions"><button id="customize">'+icon("settings",16)+'Customize</button>'+link("labs", "Browse labs", "btn primary")+'</div>',
     ) +
-    learningCards(model, { esc, link }) + activity(model) +
+    banner(model,link) + learningCards(model, { esc, link }) + activity(model) +
     '<div class="metric-grid">' +
     metric(
       "Daily ticket quota",
@@ -1230,7 +1235,7 @@ async function route(focusContent = false) {
   setMenu(false);
   const [key = "dashboard", id, mode] = location.hash.slice(1).split("/");
   try {
-    const overview = await api("overview");
+    const overview = await api(key === "shift" ? "overview?shift_history=1" : "overview");
     if (seq !== generation) return;
     model = overview;
     const isPathway = Object.hasOwn(pathways, key);
@@ -1244,6 +1249,14 @@ async function route(focusContent = false) {
       else n.removeAttribute("aria-current");
     });
     if (!key || key === "dashboard") dashboard();
+    else if (key === "shift" || key === "skills") {
+      const view = key === "shift" ? nightShift : skillMap;
+      view({app, model, link, panel, api, notice, esc, heading, active: () => seq === generation});
+    }
+    else if (key === "inventory") {
+      const { inventory } = await import("./inventory.js");
+      await inventory({ app, api, esc, heading, notice, active: () => seq === generation });
+    }
     else if (isPathway) {
       $("#breadcrumb").textContent = pathways[key].title;
       const ui = {
@@ -1261,7 +1274,8 @@ async function route(focusContent = false) {
       if (key !== "homelab" && key !== "proxmox" && (!id || id === "overview" || /^\d+$/.test(id))) {
         addProjects(ui, key, id === "overview" ? null : id);
       }
-      teardown = clean;
+      const exitStudy = study(ui, key, id, mode === "assessment");
+      teardown = () => {exitStudy?.(); return clean?.();};
       window.scrollTo(0, 0);
     } else if (key === "labs") labs();
     else if (key === "scenario") scenario(id);
@@ -1269,18 +1283,23 @@ async function route(focusContent = false) {
     else if (key === "knowledge") await library(seq);
     else if (key === "article") await article(id, seq);
     else if (key === "board") await board(id);
-    else if (key === "desk")
+    else if (key === "desk") {
       app.innerHTML =
         heading(
           "Service Desk",
           "Ticket queue and lab session history",
           link("labs", "Browse labs", "btn primary"),
         ) +
+        shiftDesk(model, link) +
         panel("Tickets and sessions", queue(model.runs)) +
-        ["network", "linux", "sql", "homelab", "proxmox"]
-          .map(track => serviceQueue({ model, panel, link }, track)).join("") +
+        `<div id="practice-queue" class="stack"><div class="inline">
+          <label>Find practice tickets<input type="search" placeholder="Ticket ID, title or status"></label>
+          <label>Pathway<select><option value="">All pathways</option>${Object.entries(pathways).map(([key, p])=>`<option value="${key}">${p.label}</option>`).join("")}</select></label>
+          <output aria-live="polite"></output></div>` +
+        Object.keys(pathways).map(track => `<div data-team="${track}">${serviceQueue({ model, panel, link }, track)}</div>`).join("") + "</div>" +
         panel("AdOps incident queue", link("sql/tickets", "Investigate 20 database incidents", "btn"));
-    else if (key === "assessment")
+      deskFilter(app);
+    } else if (key === "assessment")
       app.innerHTML =
         heading(
           "Competency Assessment",

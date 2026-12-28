@@ -66,7 +66,8 @@ export async function linuxPage(ui, id = "overview", mode) {
     : links;
   if (unit?.unlocked) {
     const data = await api("linux/" + id);
-    if (ui.active()) return lesson(ui, unit, data, nav, mode === "assessment");
+    // The shared lesson toolbar handles the mobile menu on lesson pages.
+    if (ui.active()) return lesson(ui, unit, data, links, mode === "assessment");
     return;
   }
   const mins = remaining(units),

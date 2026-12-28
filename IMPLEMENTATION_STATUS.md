@@ -10,7 +10,7 @@ Work resumed at commit `647605c`. The status file said development was in progre
 | 2–3 — providers and catalog | Nine real Docker exercises pass. Nine VirtualBox exercises have reviewed manifests, private handlers and fixtures. VM execution, Windows host compatibility and the optional Rocky variant still need live verification. |
 | 4–5 — automation and assessment | Ticket creation, reservation, quota, escalation, recovery, scoring, notes, drafts and safe closure implemented. A real browser shift passes on Docker. Recovery failure and concurrent quotas have separate control-plane tests. |
 | 6 — knowledge base | Source and rich editors, search, templates, revisions, attachments, publication, local draft recovery and access controls implemented. Browser and API checks cover representative flows. |
-| 7–8 — learning and operations | Assessment prerequisites, self-reported activities, kanban, dashboard, recent knowledge, quota history and structured portfolio export implemented. All 12 module landing pages pass keyboard and reflow checks at 320 and 1280 pixels. Human screen-reader review remains open. |
+| 7–8 — learning and operations | Assessment prerequisites, self-reported activities, kanban, dashboard, recent knowledge, quota history and structured portfolio export implemented. The navigation checks cover the authenticated landing pages at 320 and 1280 pixels. Human screen-reader review remains open. |
 | 9–10 — notifications and mentoring | Durable outbox, bounded retry, optional signature, local receiver and manual course implemented. Progressive hints use the reviewed registry. No external AI is required. Telegram and Discord delivery are learner-run exercises. |
 | 11–12 — acceptance and release | Linux acceptance and encrypted backup tests run. The initial release gate remains open pending full-VM, Windows, accessibility and final dependency review. |
 
@@ -100,9 +100,23 @@ See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#homelab-engineering-and-works
 
 The [test runs](docs/ACCEPTANCE_TESTS.md#proxmox-ve-administration) passed 64 Python tests and 13 JavaScript tests. One VirtualBox test needs an enrolled template. No live Proxmox node was used.
 
+## Homelab Inventory and Night Shift
+
+- [x] Add SQLite migration 007. Keep all five pathway records and the previous guest results.
+- [x] Add a private inventory with manual editing, CSV and JSON preview, JSON export and an editable M70q example.
+- [x] Map physical links and required dependencies. Include a list view, outage simulation and recovery checks.
+- [x] Save completed drills as editable KMS runbooks. Exclude inventory addresses and notes.
+- [x] Review [learning designs](docs/LEARNING_DESIGN.md). Add five connected cases with two investigation routes each.
+- [x] Keep the story optional. Reuse existing assessments, draft handovers and record simulation badges.
+- [x] Add a skill map for 45 modules and 15 challenges. Add lesson navigation, focus mode and local bookmarks.
+- [x] Add search and pathway filters for practice tickets. Keep live tickets and provider limits separate.
+- [x] Document [inventory imports](docs/USER_GUIDE.md#map-your-homelab), [Night Shift](docs/USER_GUIDE.md#start-night-shift) and [upgrades](docs/DEPLOYMENT.md#homelab-inventory-and-night-shift-update).
+
+The [acceptance checks](docs/ACCEPTANCE_TESTS.md#homelab-inventory-and-night-shift) passed 69 distinct Python tests and 13 JavaScript tests across two Python runs and one JavaScript run. The inventory uses recorded dependencies. It makes no connection to the M70q or VM 100. The live VirtualBox catalog still needs an enrolled template.
+
 ### Suggested future work
 
-1. Map guests, physical NICs, bridges and service dependencies. Record VM 100's role only after discovery.
-2. Keep a history of restore drills. Compare actual recovery times and data loss with targets.
-3. Add a guided upgrade checklist. Include compatibility, tested backups, console access, recovery steps and post-update checks.
-4. Add a monitoring dashboard with simulated incidents. Show which services a storage or network failure affects.
+1. Compare measured recovery times and data loss with targets in a separate, authorized restore exercise.
+2. Add a guided upgrade checklist. Include compatibility, tested backups, console access, recovery steps and post-update checks.
+3. Extend the inventory model to cover redundant providers and automatic failover.
+4. Add a monitoring dashboard for changes in simulated service health over time.

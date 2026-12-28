@@ -99,3 +99,16 @@ The browser stores panel visibility and sidebar width per account. Theme prefere
 The authenticated `/api/proxmox` routes use the shared `Pathway` class. The order is 1–18, 55, 19–36, 56, 37–54, 57. SQLite stores each unit ID plus 4000. The same offset separates answer history, progress and ticket records. A first pass creates a draft runbook. No schema change is necessary.
 
 `homelab.js` renders both course layouts. `proxmox.js` supplies recorded output, alternative outcomes, calculators and three incident drills. The browser never sends a command to a hypervisor. Only fixed assessments unlock the next unit. The learner records optional hands-on checks separately.
+
+## Homelab Inventory and Night Shift
+
+Migration 007 adds `inventories` and `campaigns`. Each table has one row per learner. The existing pathway tables keep their IDs, assessment attempts and progress. The authenticated APIs use the existing CSRF checks. Each write compares the expected revision inside a SQLite write transaction. A stale revision returns HTTP 409.
+
+- `GET /api/inventory` returns assets, types and a revision. `POST /api/inventory/preview` parses CSV or JSON without saving. `PUT /api/inventory` validates the complete graph before replacing one learner's inventory.
+- `inventory.py` checks IDs, references and cycles. `inventory.js` draws required edges in dependency order. Physical links are undirected. A simulated outage follows all direct and indirect dependents. Recovery requires every affected prerequisite to pass first.
+- The drill runs in browser memory. Saving a recovery draft sends asset IDs, types, requirements and check counts through the existing KMS endpoint.
+- `GET /api/overview` includes the current case and completed case indexes. The Night Shift page requests `?shift_history=1` for the signed-in learner's handovers. `POST /api/night-shift` processes one decision or handover. The server selects the next available unit and checks the stored pass.
+- A successful handover creates a KMS draft and closes the case in one transaction. The app retains up to 50 case reviews. It discards the oldest group of five before the next round. Removing a KMS article leaves the case review available.
+- `study.js` uses the existing lesson sections and assessment events. Focus mode hides other sections without removing controls or restarting exercises. The bookmark key includes the account, pathway and unit. The skill map uses the existing server results.
+
+No inventory or Night Shift action starts a guest, uses the live ticket quota or requires a provider. See [learning design](LEARNING_DESIGN.md) for the case sequence.

@@ -75,7 +75,7 @@ class Navigation(unittest.TestCase):
             menu = page.get_by_role("button", name="Toggle navigation")
             expect(nav).to_be_visible()
             links = nav.get_by_role("link").all_text_contents()
-            self.assertEqual(len(links), 12)
+            self.assertEqual(len(links), 15)
             for width in (1280, 320):
                 page.set_viewport_size({"width": width, "height": 800})
                 for title in links[1:] + links[:1]:

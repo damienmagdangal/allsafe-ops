@@ -32,7 +32,7 @@ class Database(unittest.TestCase):
         with ThreadPoolExecutor(6) as pool:
             list(pool.map(lambda _: migrate(), range(12)))
         with transaction() as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 7)
 
     def test_unknown_database_preserved(self):
         with sqlite3.connect(

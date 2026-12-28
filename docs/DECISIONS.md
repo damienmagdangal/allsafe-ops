@@ -26,3 +26,7 @@
 23. Use the authenticated overview for the workspace search and charts. Keep layout preferences local to each browser and account.
 24. Keep Proxmox VE Administration separate from Homelab Engineering. Reuse the shared assessment order and schema 6. Reserve 4001–4057 for Proxmox.
 25. Teach Proxmox VE 9.3 with a 9.2 starting point. Simulate updates and multi-node operations. Require no credentials, hardware changes or upgrade.
+26. Keep the inventory private to each account. Accept manual entries and reviewed CSV or JSON imports. Never contact imported addresses.
+27. Separate physical links from required dependencies. Reject circular requirements. Simulate a failure only along recorded dependencies.
+28. Keep Night Shift optional. Use existing assessments for progression. Require the linked pass and a handover to close a case. Keep the decision log and KMS draft separate from guest assessment results.
+29. Use the [learning design](LEARNING_DESIGN.md) across all five pathways. Keep section bookmarks local to the browser. Store cases, grades and badges with the account.

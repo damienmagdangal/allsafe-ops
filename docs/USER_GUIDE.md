@@ -21,6 +21,75 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - Choose 7, 14 or 28 days in **Learning activity**. Focus or select a day to inspect your checked answers. A retry counts as another check. Repeating a correct answer adds no checks.
 - Your streak counts consecutive Manila dates with at least one pathway answer check. You have until midnight to continue yesterday's streak. The four achievements track your first pass, a three-day streak, a challenge pass and a pass in any four pathways.
 
+## Map your homelab
+
+Open **Homelab Inventory** in the sidebar or go to `/#inventory`. Your account owns the inventory. The app never probes an address. Keep passwords, tokens and sensitive records out of the inventory.
+
+1. Select **Load M70q example** to try 12 editable assets. You can also select **Add asset** or **Import**.
+2. Review the example before saving it. Verify each name, NIC, bridge and guest against your own records. The example leaves the role and bridge assignments of pfSense VM 100 unconfirmed.
+3. Select an asset on the map. **Inspect asset** finds a device or service by name and ID. Use **List view** on a small screen.
+4. Select **Edit**. Under **Requires**, select each asset that must work for this asset to work. Add a verification step in **Notes and recovery check**.
+5. Use **Physical connections** for cables. The app shows a dashed line in both directions. A solid arrow points from a required asset to its dependent.
+6. Select **Save asset**. To delete a required asset, first edit its dependents and remove the requirement.
+
+### Try a recovery drill
+
+In the example, select **M70q Gen 4 → Simulate outage**. The host goes offline. Ten other assets depend on it. The Huawei router stays available.
+
+Try **Restore Immich** first. The app names the missing Ubuntu VM. Restore the host, guest pool, Ethernet NIC and LAN bridge. Then restore Ubuntu and Immich. Follow the other dependencies until you see **Recovery complete**.
+
+Select **Save recovery draft** to keep the recovery order and blocked checks in the Knowledge Management System (KMS). Open **Review recovery draft** to edit it. The draft includes IDs and types. It excludes addresses and notes.
+
+**End simulation** returns to editing. Leaving the page ends the drill. The app keeps saved inventory records and KMS drafts. The simulation assumes every requirement is mandatory. It cannot verify real recovery or model automatic failover between alternative providers.
+
+### Import and export assets
+
+Select **JSON** to download a copy before importing or loading the example. The export is a plain-text file. Store it securely. A confirmed import replaces the complete inventory.
+
+Use a UTF-8 CSV file or a JSON array. The browser accepts up to 120 assets and 1.5 MB. This example uses fictional labels.
+
+```csv
+id,name,kind,address,notes,needs,links
+host,M70q,Host,lab.test,Check console access,,
+port,Lab Ethernet,NIC,eno1,Check the link,host,router
+router,Lab router,Router,example.test,Verify gateway,,
+vm,Ubuntu,VM,VM 210,Check guest health,host;port,
+app,Reports,Service,HTTPS,Verify report age,vm,
+```
+
+- Include `id`, `name` and `kind`. The other headers are optional. Keep all headers unique.
+- Start each ID with a letter or digit. Use up to 40 ASCII letters, digits, dots, underscores or hyphens.
+- Use one of these types with the same capitalization. `Host`, `Router`, `Switch`, `NIC`, `Bridge`, `VLAN`, `Storage`, `VM`, `Container`, `Service`, `Client` or `Other`.
+- In CSV, separate IDs in `needs` and `links` with semicolons. In JSON, use arrays of ID strings.
+- Include each referenced ID in the same file. Use up to 20 requirements per asset. Remove duplicate IDs, self references and circular requirements.
+- Select **Import → Review import**. Check the asset list. Select **Save inventory** or **Replace inventory** to confirm.
+- If another tab changed the inventory, reload before editing. This protects the latest saved version.
+
+## Start Night Shift
+
+Open **Operations Center → Open briefing** or go to `/#shift`. You can also open the current case from **Service Desk**.
+
+1. Select **Take case**. Read the report and select a lead. The lead determines the next evidence.
+2. Recommend an action. Read the feedback and retry if necessary. The clock counts simulated minutes. Take breaks whenever you need them.
+3. Open **Continue assignment**. Each case uses the next available unit in one pathway. The case and lesson have separate evidence.
+4. Pass the lesson assessment. Select **Prepare handover**. You can review the evidence and your decisions before you write.
+5. Record the result, your verification and the next owner. Use fictional details. Select **Submit handover**.
+6. Review your badge, decision log and KMS draft. The app saves a private draft. You review the quality of the handover yourself.
+7. Continue to the next case. After five cases, replay them with your next available lessons. A finished pathway uses its final challenge for review.
+
+Your account keeps the active case and submitted decisions. Submit the handover before leaving to save the text. **Shift history** retains up to ten rounds. Each case keeps the latest 12 decisions. KMS drafts remain available until you remove them.
+
+Select **Hide Night Shift** to remove the case from Operations Center and Service Desk. Select **Night Shift → Enable Night Shift** to resume. You can always open unlocked lessons directly. Simulations use no guest or daily ticket quota.
+
+### Use the lesson controls and skill map
+
+- Use the section selector or arrows to move between the briefing, evidence, exercises and assessment.
+- Select **Focus** to show one section. **Show all** restores the other sections. You can continue the same exercise.
+- Select the book icon to bookmark one section per lesson in this browser. Select **Saved** to return. Select the book icon again on that section to remove the bookmark.
+- Select **Quiz** to go to the assessment. The counter tracks attempted questions. The section indicator only shows your reading position.
+- Open **Skill map** at `/#skills`. Expand a pathway to inspect module progress and stage challenges. Select an unlocked module to continue. **Suggested review** lists up to three units with missed answers or retries.
+- Use **Service Desk → Find practice tickets** to search by title, status or ticket ID. Limit results to one pathway if needed.
+
 ## Start Proxmox VE Administration
 
 Open **Operations Center → Proxmox VE Administration → Start Lesson**. You can also [open Topic 1](http://127.0.0.1:8000/#proxmox/1). Replace the host and port with your server address for remote access. Use your existing learner account.

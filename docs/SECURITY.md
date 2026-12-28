@@ -48,3 +48,9 @@ The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 w
 - The worker limits each query to five seconds after startup. It limits results and disposable edits to 600 rows. Large intermediate results can still consume browser memory. Reset the database to discard saved edits.
 - The browser contains the drill solutions and generates result evidence. A modified client could submit matching evidence without solving the task. Pathway results cannot certify independent work.
 - Import the downloadable package only into a separate disposable database. Its reset script checks the account and database before replacing training tables.
+
+## Inventory and handover data
+
+Use synthetic labels and notes. An inventory can describe internal infrastructure. Protect JSON downloads and include the SQLite data directory in your backup plan. The app treats addresses as text. It never scans the network or starts a remote session from the inventory.
+
+Only the signed-in learner can retrieve their inventory and case history through the application. The KMS keeps new recovery and handover articles private until publication. Review each draft for sensitive details before publishing. A handover remains in shift history after you delete the KMS draft.
