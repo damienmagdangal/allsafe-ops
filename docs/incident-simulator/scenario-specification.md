@@ -2,6 +2,9 @@
 
 [Architecture](../architecture/incident-simulator.md) · [Isolation](lab-isolation.md) · [Assessment](assessment-rubric.md)
 
+The [local assistant](local-coaching.md) can select reviewed variations of the three [simulation templates](../../allsafe_ops/incidents/fixture.py).
+It cannot add fault types or supply configuration values. The server still approves and verifies each generated scenario.
+
 The current [catalog](../../allsafe_ops/catalog/scenarios.json) contains 18 exercises across six modes.
 Four are incident troubleshooting exercises. Only those four currently have substantive fault and symptom stages.
 The other modes include requests, changes, guided exercises, practical assessments and free practice.

@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(12):
+        for version in range(13):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 12
+                        conn.execute("PRAGMA user_version").fetchone()[0], 13
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,38 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_12_preserves_assessed_ticket_and_key(self):
+        from allsafe_ops.incidents import Start
+
+        self.original(12)
+        old = '{"mode":"mock","difficulty":"random","categories":[],"minutes":null}'
+        self.assertEqual(Start().model_dump_json(exclude={"use_ai"}), old)
+        with db.transaction() as conn:
+            conn.execute(
+                """INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,state,report,closed,review)
+                VALUES('case',1,'start-key-original',?,'2026-01-01','2026-01-01','beginner','ARCHIVED','{}','2026-01-02','{}')""",
+                (old,),
+            )
+            conn.execute("INSERT INTO incident_rubrics VALUES('case','{}')")
+            conn.execute(
+                "INSERT INTO incident_reports VALUES('case',1,'2026-01-01','{}',80,0)"
+            )
+            conn.execute(
+                "INSERT INTO incident_verdicts VALUES('case',1,'2026-01-01','{}')"
+            )
+            conn.execute(
+                """INSERT INTO incident_scores VALUES('case',1,'linux.services','{"score":87,"independent":true}')"""
+            )
+            prior = db.rows(conn, "SELECT * FROM reviewed_practice")
+        db.migrate()
+        db.migrate()
+        with db.transaction() as conn:
+            self.assertEqual(db.rows(conn, "SELECT * FROM reviewed_practice"), prior)
+            self.assertEqual(
+                conn.execute("SELECT request_body FROM incidents").fetchone()[0], old
+            )
+            self.assertEqual(db.rows(conn, "SELECT * FROM incident_inference"), [])
 
     def test_schema_11_preserves_active_rehearsal_and_legacy_scoring(self):
         from allsafe_ops.incidents import Action, Report, engine, fixture, lab, pve

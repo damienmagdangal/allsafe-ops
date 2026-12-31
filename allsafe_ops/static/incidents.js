@@ -61,6 +61,40 @@ const button = (action, text, primary = false) =>
   `<button type="button" class="btn ${primary ? "primary" : ""}" data-operation="${action}">${text}</button>`;
 const options = (items) => items.map((v) => `<option>${v}</option>`).join("");
 
+const sourceName = {ollama:"Local Ollama", mock:"Test adapter", offline:"Offline rules"};
+function preference(ai) {
+  if (!ai) return "";
+  return `<div class="incident-assistant">
+    <label>Scenario selection<select name="selection" aria-describedby="selection-note">
+      <option value="offline">Offline rules</option>
+      <option value="local" ${ai.remaining ? "" : "disabled"}>${sourceName[ai.provider]} · One request</option>
+    </select></label>
+    <small id="selection-note">${ai.remaining} requests available today · The optional assistant uses recent difficulty, hint use and independent results.
+      It selects a reviewed variation and hint style. Offline rules take over if it fails.</small>
+  </div>`;
+}
+
+function practice({panel,esc},item) {
+  const c=item.coaching, ai=item.assistant;
+  if (!c) return "";
+  const question=`<div><h3>Reflection</h3><p>${esc(c.question)}</p></div>`;
+  const exercise=`<div><h3>Next exercise</h3><p>${esc(c.exercise)}</p></div>`;
+  return panel("Practice feedback",`<div class="incident-row incident-feedback" tabindex="-1">
+      <strong>${esc(c.focus)}</strong>
+      <span class="muted">${sourceName[c.source]}${c.recurring ? " · Recurring gap" : ""}</span>
+    </div>
+    <div class="incident-grid">${c.practice_first ? exercise+question : question+exercise}</div>
+    <details><summary>Report checks</summary>
+      <ul>${c.findings.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>
+      <small>Checks cover the structured diagnosis and documentation references. Review the technical explanation yourself.</small>
+    </details>
+    ${c.requested && c.source==="offline" ? '<p>Local analysis was unavailable. Offline guidance is shown.</p>' : ""}
+    ${ai && !c.requested ? `<div class="incident-assistant">
+      <button type="button" id="coach-review" ${ai.remaining ? "" : "disabled"}>Prioritize with ${sourceName[ai.provider]}</button>
+      <small>One request · ${ai.remaining} available today. Only assessment indicators and gap counts go to the adapter.
+        Your report text stays private. Your score is final.</small></div>` : ""}`);
+}
+
 async function queue(ui) {
   const {app, api, panel, esc, heading, active, notice} = ui;
   const [page, settings] = await Promise.all([api("incidents"), api("incidents/options")]);
@@ -84,6 +118,7 @@ async function queue(ui) {
       <label>Active time limit<select name="minutes">
         <option value="">Untimed</option>${[15,30,45,60].map(n => `<option value="${n}">${n} minutes</option>`).join("")}
       </select></label></div>
+      ${preference(settings.assistant)}
       <div class="actions"><button class="btn primary">Start incident</button>
       <span class="muted">The clock starts when you accept. Pause before leaving a timed ticket.</span></div>
     </form>`;
@@ -128,15 +163,16 @@ async function queue(ui) {
     let key, previous;
     form.onsubmit = async (event) => {
       event.preventDefault();
-      const {difficulty,category,minutes,mode="mock"} = Object.fromEntries(new FormData(form));
+      const {difficulty,category,minutes,selection,mode="mock"} = Object.fromEntries(new FormData(form));
       const payload = { mode, difficulty, categories: category ? [category] : [], minutes: Number(minutes) || null };
+      if (selection==="local") payload.use_ai=true;
       if (previous !== JSON.stringify(payload)) {
         key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
         previous = JSON.stringify(payload);
       }
       const start = form.querySelector("button");
       start.disabled = true;
-      start.textContent = "Checking baseline and symptoms…";
+      start.textContent = payload.use_ai ? "Preparing a local variation…" : "Checking baseline and symptoms…";
       try {
         const result = await api("incidents", "POST", payload, {"Idempotency-Key":key});
         if (active()) location.hash = "incidents/" + result.id;
@@ -277,7 +313,7 @@ function results(ui,item) {
   const r=item.review;
   return (r ? panel("Incident debrief", `<h3>${esc(r.cause)}</h3><p>${esc(r.resolution)}</p>
     <p>Reference repair · ${r.reference.map(esc).join(" · ")}</p>
-    <p>Compare this with your original hypothesis. ${link(r.followup,"Review related material")}</p>`) : "") + attempts;
+    <p>Compare this with your original hypothesis. ${link(r.followup,"Review related material")}</p>`) : "") + practice(ui,item) + attempts;
 }
 
 export async function incidents(ui,id) {
@@ -320,6 +356,7 @@ export async function incidents(ui,id) {
         <small>${label(item.difficulty)} · ${item.hints} hints · <output id="mock-clock">${duration(item.elapsed)}</output>
         ${item.minutes ? " / " + item.minutes + " min" : " · Untimed"}
         ${item.target_minutes ? " · Resolution target " + item.target_minutes + " min" : ""}</small></div>
+        ${item.scenario_source ? `<small>Scenario · ${sourceName[item.scenario_source]}${item.scenario_source==="offline" ? " · Local selection unavailable" : ""}</small>` : ""}
         <div class="actions">${controls(item)}</div>
       </section>${leasePanel(ui,item)}${intro}
       <div class="incident-message" role="status">${esc(message)}</div>
@@ -327,6 +364,26 @@ export async function incidents(ui,id) {
       ${results(ui,item)}
       ${live ? `<div class="incident-grid">${workbench(ui,item)}${timeline}</div>` : timeline}
       ${draft}</div>`;
+    const coach=app.querySelector("#coach-review");
+    if (coach) coach.onclick=async()=>{
+      coach.disabled=true;
+      coach.textContent="Checking the reviewed evidence…";
+      try {
+        await api(url+"/coach","POST",{},{"If-Match":'"'+item.revision+'"'});
+        item=await api(url);
+        if (active()) {
+          render();
+          const feedback=app.querySelector(".incident-feedback");
+          feedback?.focus();
+        }
+      } catch (e) {
+        if (active()) {
+          notice(e.message);
+          coach.disabled=false;
+          coach.textContent="Retry local analysis";
+        }
+      }
+    };
     if (live) {
       const plan=app.querySelector("#plan-probe");
       if (plan) plan.onclick=()=>app.querySelector('#mock-report select[name="test"]').focus();
@@ -422,7 +479,8 @@ export async function incidents(ui,id) {
       if (op!=="save" && !item.closed) item=await write("/actions","POST",payload);
       if (!active()) return;
       const observation=item.state==="IN_PROGRESS" && ["probe","change","hint","restart"].includes(op);
-      render(op==="save" ? "Draft saved" : observation ? item.history.at(-1).event : "");
+      render(op==="save" ? "Draft saved" : observation && op==="hint" ? item.help.at(-1) :
+        observation ? item.history.at(-1).event : "");
       if (op==="save") {
         notice("Draft saved");
         app.querySelector('[data-operation="save"]')?.focus({preventScroll:true});

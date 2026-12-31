@@ -171,10 +171,18 @@ The default mock and existing Docker and VirtualBox providers retain their workf
 
 Live Proxmox transport, real network enforcement, guest agent deployment and SSH remain outside this build.
 Use the [commissioning plan](docs/incident-simulator/lab-isolation.md) before any authorized disposable guest trial.
+
 ## Incident assessment
 
 Phase 5 introduces [seven assessment dimensions](docs/incident-simulator/assessment-rubric.md) and schema 12.
 Each new incident keeps its scoring policy. Service validation remains independent of the report.
 The server verifies structured diagnoses and action references. Free-form technical reasoning still needs human review.
 The queue and competency history distinguish independent simulations from live proficiency.
-The next proposed milestone is Phase 6 AI integration. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).
+
+## Incident coaching
+
+Phase 6 adds [local coaching](docs/incident-simulator/local-coaching.md) and schema 13.
+All released scorecards include offline practice recommendations. An optional adapter selects a variation, hint style and follow-up exercise.
+The web service supports a test adapter and an isolated, pinned Ollama model. Both require explicit opt-in.
+Tests use a local HTTP double. Real model quality, latency and resource use remain unverified.
+The next proposed milestone is Phase 7 career and portfolio features. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).

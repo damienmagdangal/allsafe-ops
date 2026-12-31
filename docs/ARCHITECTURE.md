@@ -40,6 +40,12 @@ The [assessment service](../allsafe_ops/incidents/assessment.py) checks the froz
 It saves one immutable score per verdict. A separate view limits practice history to reviewed, archived tickets.
 The readiness service displays this evidence separately from proficiency. Older incidents retain their previous checks.
 
+Migration 013 adds a private [reservation ledger](../allsafe_ops/migrations/013_incident_coach.sql).
+The [inference adapter](../allsafe_ops/incidents/inference.py) runs outside database transactions.
+[Coaching rules](../allsafe_ops/incidents/coaching.py) limit provider choices and interpret released assessments.
+The server checks admission again before it prepares an incident. No model output enters a guest operation.
+See [local coaching](incident-simulator/local-coaching.md) for the API, privacy rules and limits.
+
 ## Competency evidence
 
 [Career readiness](learning/readiness-pilot.md) reads account-scoped evidence from SQLite.

@@ -11,7 +11,7 @@ Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.
 Open **Career readiness** to compare your evidence with the Linux Systems Administrator and Linux Application Support profiles.
 Select [Practical placements](docs/learning/practical-placements.md) to test permissions, services, capacity, backup recovery or SQL reconciliation.
 Each exercise works without a guest. Save a draft, return for a different variant and download a verified training handover.
-[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 12.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 13.
 
 ## Investigate a mock incident
 
@@ -19,6 +19,9 @@ Open **Incident Simulator → Start incident** to investigate a private ticket w
 The [mock guide](docs/incident-simulator/mock-pilot.md) covers probes, evidence, persistent changes, report submission and review.
 The [100-point assessment](docs/incident-simulator/assessment-rubric.md) checks your diagnosis against recorded observations.
 Open a completed review to inspect earned points and missing evidence. Simulation scores do not raise live skill levels.
+
+Open [Practice feedback](docs/incident-simulator/local-coaching.md) after review for a report check and a follow-up exercise.
+Local model assistance is off by default. All exercises still work offline.
 
 Enable the optional [Proxmox rehearsal](docs/incident-simulator/proxmox-rehearsal.md) to practice outages, recovery and cleanup.
 It simulates one disposable QEMU guest in SQLite. It never connects to your homelab.

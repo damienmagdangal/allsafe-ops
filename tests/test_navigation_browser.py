@@ -741,3 +741,54 @@ class Navigation(unittest.TestCase):
             ).to_be_visible()
             check_width()
             self.assertEqual(errors, [])
+
+    @patch.dict(os.environ, ALLSAFE_OPS_INCIDENT_AI="mock", ALLSAFE_OPS_AI_DAILY="2")
+    def test_incident_coach(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+
+            def click(name):
+                page.get_by_role("button", name=name, exact=True).click()
+
+            page.set_viewport_size({"width": 320, "height": 840})
+            page.goto(url + "/#incidents")
+            selection = page.locator("select[name=selection]")
+            expect(selection).to_have_value("offline")
+            selection.select_option("local")
+            page.locator("select[name=difficulty]").select_option("beginner")
+            click("Start incident")
+            click("Accept ticket")
+            expect(page.get_by_text("Scenario · Test adapter")).to_be_visible()
+            expect(page.locator(".incident-feedback")).to_have_count(0)
+            page.once("dialog", lambda d: d.accept())
+            click("Request hint 1 of 5")
+            expect(page.locator(".incident-message")).to_contain_text(
+                "Which user action"
+            )
+            page.locator("#mock-setting").select_option("service")
+            page.locator("#mock-value").select_option("running")
+            click("Apply change")
+            expect(page.locator(".incident-message")).to_contain_text("running")
+            for field in page.locator("#mock-report textarea").all():
+                field.fill("Synthetic private observation")
+            click("Submit report")
+            feedback = page.locator(".incident-feedback")
+            expect(feedback).to_contain_text("Offline rules")
+            grade = page.locator(".incident-grade").inner_text()
+            click("Prioritize with Test adapter")
+            expect(feedback).to_contain_text("Test adapter")
+            page.reload()
+            expect(feedback).to_contain_text("Test adapter")
+            expect(page.locator("#coach-review")).to_have_count(0)
+            self.assertEqual(page.locator(".incident-grade").inner_text(), grade)
+            for width in (320, 1280):
+                page.set_viewport_size({"width": width, "height": 840})
+                self.assertLessEqual(
+                    page.evaluate("document.documentElement.scrollWidth"), width
+                )
+            page.get_by_role("link", name="Incident queue").click()
+            expect(page.locator("#selection-note")).to_contain_text("0 requests")
+            self.assertEqual(errors, [])

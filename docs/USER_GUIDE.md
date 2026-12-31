@@ -27,6 +27,9 @@ Cite the change in **Resolution steps**. Cite the successful client test in **Ve
 After review, expand the [assessment rows](incident-simulator/assessment-rubric.md) to see earned points and missing evidence.
 Find your recent simulations under **Career readiness → Incident investigation and handover**.
 
+Open [Practice feedback](incident-simulator/local-coaching.md) after a scored review. Expand **Report checks** and try the next exercise.
+If available, select **Prioritize** to use one local request. Your score stays final.
+
 Read the [mock guide](incident-simulator/mock-pilot.md) for scoring, retries and disclosure rules.
 The simulator works without a VM. The Service Desk keeps your existing guest workflows.
 

@@ -59,7 +59,11 @@ No mock enters the delivery outbox, guest provider queue, knowledge base or port
 The server holds active configuration in a separate SQLite table. Protect database files and backups as private training material.
 The public response models omit unrequested hints, hidden changes and ground truth before disclosure.
 A submitted report cannot declare a pass. The observer checks the model using fresh synthetic requests.
-The model accepts only enumerated changes. No incident route can run shell commands, connect to Proxmox or call a model provider.
+The simulation accepts only enumerated changes. No incident route can run shell commands or connect to Proxmox.
+The optional [coaching adapter](incident-simulator/local-coaching.md) uses a fixed loopback address for Ollama.
+Operators must disable cloud access and restrict outbound traffic. The local model service has no built-in authentication.
+Only structured training indicators and approved choices enter the prompt. No report text or credentials reach the model.
+The server validates returned choices and renders reviewed text. Keep the private request ledger with the protected database.
 
 The assessment service reads server-recorded facts and the frozen report. The browser cannot set a score or self-award credit.
 Keep private probe facts, scoring records and backups outside static assets.

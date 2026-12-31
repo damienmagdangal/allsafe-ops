@@ -11,7 +11,7 @@ from pydantic import Field, model_validator
 
 from ..db import localday, now, transaction
 from ..security import Input, authenticate, admin
-from . import assessment, engine, fixture, lab, pve
+from . import assessment, coaching, engine, fixture, inference, lab, pve
 
 router = APIRouter(prefix="/api/incidents")
 User = Annotated[dict, Depends(authenticate)]
@@ -26,6 +26,7 @@ class Start(Input):
         default_factory=list, max_length=2
     )
     minutes: int | None = Field(None, strict=True, ge=5, le=120)
+    use_ai: bool = Field(False, strict=True)
 
 
 Note = Annotated[str, Field(max_length=1400)]
@@ -159,7 +160,16 @@ class Lease(Input):
     actions: list[LabAction]
 
 
+class Assistant(Input):
+    provider: Literal["mock", "ollama"]
+    remaining: int
+    limit: int
+
+
 class Detail(Summary):
+    assistant: Assistant | None
+    scenario_source: str | None
+    coaching: coaching.Guidance | None
     weights: dict[str, int] | None
     target_minutes: int | None
     diagnosis: assessment.Diagnosis | None
@@ -193,7 +203,13 @@ def show(db, r, stamp, response):
     )
     policy = assessment.policy_for(db, r["id"])
     report, diagnosis = engine.split_report(r["report"])
+    hints, source = coaching.hints(db, r)
     return Detail(
+        assistant=inference.usage(db, r["uid"], stamp)
+        if r["closed"] and r["review"]
+        else None,
+        scenario_source=source,
+        coaching=coaching.guidance(db, r, attempts),
         target_minutes=policy["target"] if policy else None,
         weights=dict(zip(assessment.DEFAULTS, policy["weights"], strict=True))
         if policy
@@ -215,7 +231,7 @@ def show(db, r, stamp, response):
                 (r["id"],),
             )
         ],
-        help=fixture.TEMPLATES[r["difficulty"]].hints[: r["hints"]],
+        help=hints,
         probes=fixture.PROBES if active else {},
         controls=fixture.CONTROLS if active else {},
     )
@@ -240,6 +256,7 @@ def options(user: User):
         return dict(
             mode="mock",
             rehearsal=pve.enabled(),
+            assistant=inference.usage(db, user["id"], now()),
             categories={k: v.category for k, v in fixture.TEMPLATES.items()},
             **capacity(db, user["id"], now()),
         )
@@ -277,43 +294,96 @@ def queue(user: User, before: str | None = None):
         )
 
 
+def admission(db, stamp, data, uid, key, body, response):
+    engine.reconcile(db, uid, stamp)
+    previous = db.execute(
+        "SELECT * FROM incidents WHERE uid=? AND request_key=?", (uid, key)
+    ).fetchone()
+    if previous:
+        if previous["request_body"] != body:
+            raise HTTPException(409, "Start request already used with other options.")
+        return show(db, previous, stamp, response)
+    limits = capacity(db, uid, stamp)
+    if limits["stopped"]:
+        raise HTTPException(503, "Emergency stop is active.")
+    if db.execute(
+        "SELECT 1 FROM incidents WHERE uid=? AND closed IS NULL", (uid,)
+    ).fetchone():
+        raise HTTPException(409, "Resume or close your open incident first.")
+    if not limits["remaining"]:
+        raise HTTPException(429, "Daily mock limit reached.")
+    eligible = [
+        k
+        for k, v in fixture.TEMPLATES.items()
+        if data.difficulty in ("random", k)
+        and (not data.categories or v.category in data.categories)
+    ]
+    if not eligible:
+        raise HTTPException(422, "No mock matches this combination.")
+    if data.mode == lab.MODE:
+        engine.sweep(db, stamp)
+        lab.admit(db)
+    return eligible
+
+
 @router.post("")
 def start(data: Start, user: User, key: Key, response: Response) -> Detail:
     uid = user["id"]
-    body = data.model_dump_json()
+    # Preserve the canonical request body of older start keys.
+    body = data.model_dump_json(exclude=set() if data.use_ai else {"use_ai"})
     with transaction() as db:
         stamp = now()
-        engine.reconcile(db, uid, stamp)
-        previous = db.execute(
-            "SELECT * FROM incidents WHERE uid=? AND request_key=?", (uid, key)
-        ).fetchone()
-        if previous:
-            if previous["request_body"] != body:
-                raise HTTPException(
-                    409, "Start request already used with other options."
-                )
-            return show(db, previous, stamp, response)
-        limits = capacity(db, uid, stamp)
-        if limits["stopped"]:
-            raise HTTPException(503, "Emergency stop is active.")
-        if db.execute(
-            "SELECT 1 FROM incidents WHERE uid=? AND closed IS NULL", (uid,)
-        ).fetchone():
-            raise HTTPException(409, "Resume or close your open incident first.")
-        if not limits["remaining"]:
-            raise HTTPException(429, "Daily mock limit reached.")
-        eligible = [
-            k
-            for k, v in fixture.TEMPLATES.items()
-            if data.difficulty in ("random", k)
-            and (not data.categories or v.category in data.categories)
-        ]
-        if not eligible:
-            raise HTTPException(422, "No mock matches this combination.")
-        if data.mode == lab.MODE:
-            engine.sweep(db, stamp)
-        r = engine.prepare(db, user, stamp, data, key, body, secrets.choice(eligible))
+        eligible = admission(db, stamp, data, uid, key, body, response)
+        if isinstance(eligible, Detail):
+            return eligible
+        if not data.use_ai:
+            if inference.previous(db, uid, "scenario", key):
+                raise HTTPException(409, "This request key has different options.")
+            r = engine.prepare(
+                db, user, stamp, data, key, body, secrets.choice(eligible)
+            )
+            return show(db, r, stamp, response)
+        proposal = coaching.scenario(db, uid, eligible)
+        job = inference.reserve(db, uid, key, body, stamp, proposal)
+    # No database write lock or simulated guest lease during inference.
+    inference.run(job)
+    with transaction() as db:
+        stamp = now()
+        eligible = admission(db, stamp, data, uid, key, body, response)
+        if isinstance(eligible, Detail):
+            return eligible
+        row = inference.previous(db, uid, "scenario", key)
+        if row and row["decision"] == "stopped":
+            raise HTTPException(
+                409, "Start cancelled by emergency stop. Start a new request."
+            )
+        choice = coaching.selected(row, proposal)
+        difficulty = choice["level"] if choice else secrets.choice(eligible)
+        seed = coaching.seed_for(choice) if choice else None
+        r = engine.prepare(db, user, stamp, data, key, body, difficulty, seed)
         return show(db, r, stamp, response)
+
+
+@router.post("/{id}/coach")
+def coach(
+    id: str, user: User, match: Match, data: Input | None = None
+) -> coaching.Guidance:
+    uid = user["id"]
+    with transaction() as db:
+        r = engine.owned(db, uid, id)
+        if match != f'"{r["revision"]}"':
+            raise HTTPException(412, "Reload this incident before requesting coaching.")
+        attempts = engine.verdicts(db, id)
+        guidance = coaching.guidance(db, r, attempts)
+        if not guidance:
+            raise HTTPException(409, "Coaching requires a released assessment.")
+        if guidance.requested:
+            return guidance
+        proposal = coaching.review_plan(db, r, attempts[-1])
+        job = inference.reserve(db, uid, id, match, now(), proposal)
+    inference.run(job)
+    with transaction() as db:
+        return coaching.guidance(db, r, attempts)
 
 
 @router.get("/{id}")
@@ -385,6 +455,9 @@ def action(
 
 
 def stop_all(db):
+    db.execute(
+        "UPDATE incident_inference SET decision='stopped' WHERE decision='pending'"
+    )
     for row in db.execute("SELECT * FROM incidents WHERE closed IS NULL").fetchall():
         if row["state"] != "RECOVERY_REQUIRED":
             engine.archive(db, dict(row), now(), "CANCELLED")

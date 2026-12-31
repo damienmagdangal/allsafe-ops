@@ -49,3 +49,10 @@ New mock and rehearsal tickets use a configurable [100-point rubric](docs/incide
 The server checks structured findings, original probes, safe repair, verification, handover references and timing.
 The scorecard separates assistance from technical performance. Career readiness shows simulation history separately.
 Earlier tickets retain their original checks. [Back up before upgrading to schema 12](docs/DEPLOYMENT.md#upgrade-an-existing-installation).
+
+## Incident coaching
+
+Added private report checks, recurring practice gaps and a recommended exercise after incident review.
+The optional [local assistant](docs/incident-simulator/local-coaching.md) selects approved scenario options and prioritizes practice.
+It uses a shared daily allowance. Offline rules remain the default. Scoring stays independent.
+[Back up before upgrading to schema 13](docs/DEPLOYMENT.md#upgrade-an-existing-installation).

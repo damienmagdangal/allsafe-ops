@@ -268,7 +268,7 @@ All live provider and shift flags were disabled. No Proxmox API or external mode
 | Area | Evidence |
 |---|---|
 | SQL grading | The Node suite passed all 17 tests in UTC, Asia/Manila and America/New_York. The generated files matched byte for byte. The SQL API journey passed in all three zones. |
-| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–11, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
+| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–12, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
 | Recovery | [Evidence tests](../tests/test_readiness.py) restore a backup of the evidence ledger, verify session invalidation and compare the profile and history after sign-in. |
 | Privacy and scoring | An administrator could not read another account's history through these routes. Injected providers earned no level. A synthetic pass across all 315 units earned no independent credit. |
 | Navigation | [Chromium tests](../tests/test_navigation_browser.py) check both roles, the matrix, filtering, history retry, keyboard navigation and the offline lesson suggestion. Widths include 320, 360, 768 and 1280 pixels. |
@@ -329,3 +329,12 @@ They check alternate repairs, unsupported claims, late observations, timing boun
 They cover policy validation, immutable results, cross-account privacy, backup restore and recovery after a failed cleanup.
 [Upgrade tests](../tests/test_progress_upgrade.py) preserve an active schema 11 rehearsal and its original restoration checks.
 [Browser tests](../tests/test_navigation_browser.py) exercise linked evidence, a saved test plan, score details and skill history.
+
+## Incident coaching
+
+[Contract tests](../tests/test_incident_coaching.py) use synthetic evidence, a test adapter and a loopback HTTP double.
+They check model identity, rejected choices, privacy, replay, limits, concurrent requests, interruption and emergency stop.
+The encrypted restore test checks saved practice decisions and usage with inference disabled and enabled again.
+The browser test selects a variation, requests help and checks private feedback after review.
+[Migration tests](../tests/test_progress_upgrade.py) cover repeat startup from schema 12.
+No external inference or guest is required. Real Ollama performance needs separate testing on an isolated training machine.

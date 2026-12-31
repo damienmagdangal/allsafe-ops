@@ -3,7 +3,8 @@
 ## Phase 5 simulation assessment
 
 Both the [standard mock](mock-pilot.md) and [Proxmox rehearsal](proxmox-rehearsal.md) use the same assessment.
-This applies to tickets created on schema 12. Earlier tickets retain restoration checks only.
+This applies to tickets created on schema 12 or later. Earlier tickets retain restoration checks only.
+[Practice feedback](local-coaching.md) uses the released score. It cannot change marks or grant proficiency.
 
 **A service result answers one question. Can a client use the service safely after a restart?**
 The scorecard also checks evidence of diagnosis, investigation, verification and handover.

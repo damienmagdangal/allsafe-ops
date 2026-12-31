@@ -78,7 +78,9 @@ Simulation results stay separate from live competency levels.
 
 [Migration 010](../../allsafe_ops/migrations/010_incidents.sql) preserves earlier progress and introduces five tables.
 The ticket stores the current draft. Other tables store the private model, timeline, frozen submissions and verdicts.
-Each lifecycle action occurs in one SQLite transaction. The model has no external side effects.
+Each simulation change occurs in one SQLite transaction.
+Optional [local coaching](local-coaching.md) reserves a request separately and releases the write lock before inference.
+The server checks admission again before preparing a ticket.
 A crash rolls back an incomplete operation. Reload the ticket to check the committed revision before retrying.
 Archiving removes the private instance and verifies removal. Only final completion or surrender stores a released debrief.
 

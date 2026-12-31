@@ -1,12 +1,14 @@
 # Incident simulator architecture proposal
 
+**Phase 6 update** — [Local coaching](../incident-simulator/local-coaching.md) documents the implemented API and limits.
+
 **Phase 5 update** — New simulation tickets use [evidence-based assessment](../incident-simulator/assessment-rubric.md).
 
 **Phase 4 update** — The optional [Proxmox rehearsal](../incident-simulator/proxmox-rehearsal.md) models one guest locally.
 
 **Phase 3 update** — The [mock pilot](../incident-simulator/mock-pilot.md) documents the implemented subset and HTTP contract.
 The design below predates implementation. The pilot performs bounded local actions synchronously.
-It does not implement a live provider, remote terminal, external model or full grading service.
+Live Proxmox, remote incident terminals and hosted models remain outside this implementation.
 
 [Phase 0 decision record](../roadmap/allsafe-ops-career-readiness.md) · [Scenario contract](../incident-simulator/scenario-specification.md) · [Lab isolation](../incident-simulator/lab-isolation.md) · [Scoring](../incident-simulator/assessment-rubric.md)
 
@@ -175,7 +177,8 @@ Do not change publication requirements on old tickets.
 ## AI options for Phase 6
 
 The current [AI course](../../allsafe_ops/ai.py) and [experiments](../../allsafe_ops/ai_experiments.py) teach models using deterministic functions.
-The [mentor](../../allsafe_ops/operations.py) uses reviewed hints. No external scenario inference client was identified.
+The [mentor](../../allsafe_ops/operations.py) uses reviewed hints. The [incident adapter](../../allsafe_ops/incidents/inference.py) supports a test double and optional local Ollama.
+The hosted option and pricing controls below remain proposals.
 
 | Option | Verified interface | Cost and conditions |
 |---|---|---|

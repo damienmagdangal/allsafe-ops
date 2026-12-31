@@ -63,3 +63,11 @@
 @media (max-width: 34rem) {
   .incident-grade summary strong { float: none; display: block; }
 }
+
+.incident-assistant {
+  margin-top: 1rem; padding: .9rem 1rem;
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: .7rem;
+}
+.incident-assistant select { max-width: 24rem; display: block; }
+.incident-feedback { padding-inline: 0; }
+.incident-feedback + .incident-grid { margin-bottom: 1rem; }

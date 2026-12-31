@@ -209,10 +209,10 @@ def sweep(db, stamp):
         reconcile(db, owner[0], stamp)
 
 
-def prepare(db, user, stamp, data, key, body, difficulty):
+def prepare(db, user, stamp, data, key, body, difficulty, seed=None):
     if data.mode == lab.MODE:
         lab.admit(db)
-    seed = secrets.token_hex(16)
+    seed = seed or secrets.token_hex(16)
     id = secrets.token_hex(16)
     db.execute(
         """INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,minutes,mode)
