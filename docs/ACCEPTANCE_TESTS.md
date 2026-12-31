@@ -268,10 +268,25 @@ All live provider and shift flags were disabled. No Proxmox API or external mode
 | Area | Evidence |
 |---|---|
 | SQL grading | The Node suite passed all 17 tests in UTC, Asia/Manila and America/New_York. The generated files matched byte for byte. The SQL API journey passed in all three zones. |
-| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–7, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
-| Recovery | [Evidence tests](../tests/test_readiness.py) restore a schema 8 backup, verify session invalidation and compare the profile and history after sign-in. |
+| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–8, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
+| Recovery | [Evidence tests](../tests/test_readiness.py) restore a backup of the evidence ledger, verify session invalidation and compare the profile and history after sign-in. |
 | Privacy and scoring | An administrator could not read another account's history through these routes. Injected providers earned no level. A synthetic pass across all 315 units earned no independent credit. |
 | Navigation | [Chromium tests](../tests/test_navigation_browser.py) check both roles, the matrix, filtering, history retry, keyboard navigation and the offline lesson suggestion. Widths include 320, 360, 768 and 1280 pixels. |
 
 The [pilot guide](learning/readiness-pilot.md) gives the reproduction commands and assessment limits.
 Live guest verification and human accessibility review remain open.
+
+## Practical placements
+
+Use the [pilot test commands](learning/readiness-pilot.md#release-checks) with live provider tests disabled.
+These checks use temporary data and synthetic accounts.
+
+| Area | Evidence |
+|---|---|
+| Grading | [Placement tests](../tests/test_placements.py) exercise two fault types for each of five tasks across 20 seeds each. They check equivalent solutions, unsafe intermediate changes, failed diagnosis and a second SQL dataset. |
+| Timing | A task opened early cannot earn level 4 by waiting. A failed independent attempt suspends credit. A fresh pass and delayed retest restore it. |
+| Ownership | Tests cover simultaneous starts, stale edits, CSRF, administrator isolation, hint limits, surrendered attempts, pagination and sanitized Markdown. |
+| Upgrade | [Migration tests](../tests/test_progress_upgrade.py) compare existing schema 8 observations before and after two startups. Encrypted backup and restore preserve an active draft and a closed result. |
+| Browser | [Chromium](../tests/test_navigation_browser.py) saves and reloads a query, previews it, submits it and checks the role view. It then starts a guided variant and surrenders. Reflow checks cover 320, 360 and 1280 pixels. |
+
+These checks do not validate a running service, a live database or a physical storage device.

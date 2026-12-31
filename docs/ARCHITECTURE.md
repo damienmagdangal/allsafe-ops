@@ -23,6 +23,14 @@ The server grader and worker append observations inside their existing transacti
 Migration 008 keeps earlier data intact. The registry maps stable course IDs and guest checks to shared skills.
 The browser requests history only when a learner expands a skill. The existing overview payload stays unchanged.
 
+[Practical placements](learning/practical-placements.md) use a separate table in migration 009.
+The web service generates an exercise and verifies the submitted change in memory.
+The worker, guest providers and browser SQL engine have no role in this path.
+The server stores the selected policy at the start. A transaction checks ownership and draft revision before each update.
+The final update closes the attempt and clears the draft. SQLite triggers protect closed rows.
+The readiness view groups placement evidence by skill, version, policy, assistance, outcome and level.
+A failed retry suspends previous credit for that source. The history keeps the earlier peak.
+
 ## Network Administration
 
 The home cards use the authenticated overview. The existing Linux roadmap stays at `#roadmap`. The network dashboard uses `#network`. Each network unit has a stable numeric ID. The number in `#network/55` identifies the first challenge. It follows Topic 18.

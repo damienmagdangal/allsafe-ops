@@ -9,8 +9,9 @@ Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.
 ## Check career readiness
 
 Open **Career readiness** to compare your evidence with the Linux Systems Administrator and Linux Application Support profiles.
-The [pilot guide](docs/learning/readiness-pilot.md) explains the current limits and skill levels.
-[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 8.
+Select [Practical placements](docs/learning/practical-placements.md) to test permissions, services, capacity, backup recovery or SQL reconciliation.
+Each exercise works without a guest. Save a draft, return for a different variant and download a verified training handover.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 9.
 
 ## Run a simulated shift
 

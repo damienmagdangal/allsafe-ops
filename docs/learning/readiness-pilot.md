@@ -25,10 +25,10 @@ Both profiles share the same observations. Switching profiles cannot create cred
 - **All skills** shows coverage across the registry. It has no role target.
 - One verified Linux shell quiz covers 1 of 17 administrator skills, rounded to 6%. It meets zero independent targets.
 
-**The current assessors stop at level 2. Both pilot roles will show 0% readiness.**
+**Course and fixed guest checks alone meet no independent targets.**
+Phase 2 adds [five practical placements](practical-placements.md). They can award levels 2, 3 and 4 for individual work samples.
 Use coverage, evidence history, current level and review dates to plan your next session.
-A later release needs independent placement tasks before it can award levels 3–5.
-The [framework](competency-framework.md) describes the proposed retests and reviewed design work.
+The [framework](competency-framework.md) describes the proposed level 5 design review.
 
 ### Gaps the pilot exposes
 
@@ -37,13 +37,12 @@ This limit describes assessment support. It does not guarantee that a provider i
 
 - Linux boot recovery has course checks and no mapped guest check.
 - Application Support lacks guest checks for proxy and TLS work, application deployment, SQL queries, database transactions and database incidents.
-- All mapped **Queries and reconciliation** units include browser proofs. This skill has practice only.
-  Application Support coverage therefore stops at 13 of 14 under the pilot policy.
+- All mapped **Queries and reconciliation** units include browser proofs. These count as practice.
+  The separate reconciliation placement can provide verified coverage for this skill.
 
 A synthetic full-course fixture produced 283 course observations and 32 browser observations.
 It covered 55 of 56 skills and earned no practical or independent levels.
-For the next pilot, add an independently checked query exercise with synthetic data.
-Keep browser SQL practice available without a database server.
+The synthetic course fixture excludes placements. The separate query checker needs no database server.
 
 ## Grading and history
 
@@ -71,10 +70,10 @@ Review knowledge after 7 days and practical work after 30 days. Evidence expires
 A failed reassessment suspends current credit for that source. A quiz cannot renew guest credit.
 An incompatible skill version requires reassessment. The peak level and original observations remain visible.
 Opening a suggested lesson does not reset a review date. Existing completed quizzes cannot produce fresh retest evidence.
-Review dates are reminders. Random variants and independent retests are outside this pilot.
+Review dates are reminders. Placements support independent retests with different faults.
 
 The practical rubric has weights of 35, 30, 15, 10 and 10 for execution, troubleshooting, knowledge, documentation and safety.
-The scoring helper returns no score for incomplete marks. The proposed threshold is 80.
+The scoring helper returns no score for incomplete marks. Placements require at least 80 and all mandatory checks.
 Current courses and fixed labs keep their existing grading rules. They do not supply all five marks.
 Change the policy version when changing weights or review intervals. An existing version cannot be redefined.
 Change a skill version when the meaning of a pass changes. Review both the lesson and guest mappings.
@@ -122,7 +121,7 @@ A lab link opens a brief. It does not reserve a guest.
 5. Confirm the second account cannot see the first account's results. Test navigation on a narrow screen.
 6. Review the [source mappings](../../allsafe_ops/skills.py) and role thresholds before adding independent exercises.
 
-The [upgrade tests](../../tests/test_progress_upgrade.py) exercise schema versions 0–7, interrupted migration and encrypted rollback.
+The [upgrade tests](../../tests/test_progress_upgrade.py) exercise schema versions 0–8, interrupted migration and encrypted rollback.
 The version 7 fixture retained two users, 12 unit rows, 12 question attempts and 12 practice tickets.
 It also retained the Network archive, Linux lab state, draft, SQL practice, inventory, campaign, run and guest attempt.
 Only the first account saw the six older completions and one historical guest attempt.

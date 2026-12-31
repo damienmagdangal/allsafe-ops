@@ -14,6 +14,7 @@ from . import network
 from .db import connect, now
 from .evidence import Policy, uses_browser_proof
 from .operations import completed
+from .placements.lessons import MODULES
 from .scenarios import originals
 from .security import authenticate
 from .skills import GUEST_CHECKS, GUEST_VERSION, LESSONS, LEVELS, ROLES, SKILLS, VERSION
@@ -55,6 +56,8 @@ class Summary(BaseModel):
     completed: int
     knowledge: int
     practical: int
+    placements: int
+    placement: str | None
     prerequisites: list[str]
     missing: list[str]
     activity: Activity | None
@@ -97,9 +100,19 @@ class PriorPass(BaseModel):
     track: str
 
 
+class PlacementResult(BaseModel):
+    id: str
+    finished: str
+    level: int
+    state: str
+    hints: int
+    score: float
+
+
 class History(BaseModel):
     items: list[Observation]
     previous: list[PriorPass]
+    placements: list[PlacementResult]
     cursor: int | None
 
 
@@ -113,6 +126,7 @@ class Measurement:
     due: str | None = None
     knowledge: int = 0
     practical: int = 0
+    placements: int = 0
 
 
 def measure(rows, version, clock):
@@ -139,24 +153,27 @@ def measure(rows, version, clock):
 
     state.covered = any(fresh(r) for r in matching)
     by_source = {}
+    failed = defaultdict(int)
     for r in matching:
+        if r["outcome"] == "failed":
+            failed[r["source"]] = max(failed[r["source"]], r["session"])
         if r["outcome"] == "passed":
             if r["source"] == "lesson":
                 state.knowledge += r["count"]
-            else:
+            elif r["source"] == "guest":
                 state.practical += r["count"]
+            else:
+                state.placements += r["count"]
         if (
             r["source"] not in by_source
             or r["session"] > by_source[r["source"]]["session"]
         ):
             by_source[r["source"]] = r
-    # A failed guest retry puts that evidence under review. Retain concept credit.
+    # A retry must re-earn the level. Keep the previous peak for history only.
     valid = [
         r
         for r in matching
-        if r["outcome"] == "passed"
-        and by_source[r["source"]]["outcome"] != "failed"
-        and fresh(r)
+        if r["outcome"] == "passed" and r["session"] > failed[r["source"]] and fresh(r)
     ]
     if valid:
         best = max(valid, key=lambda r: (r["level"], r["at"]))
@@ -236,6 +253,17 @@ def project(db, uid, role, clock):
         (uid,),
     ):
         grouped[row["skill"]].append(row)
+    for row in db.execute(
+        """SELECT t.skill,t.skill_version AS version,t.level,
+                  t.state AS outcome, CASE WHEN t.hints>0 THEN 'guided' ELSE 'placement' END AS source,
+                  p.definition,count(*) AS count,max(t.finished) AS at,max(t.id) AS session
+           FROM placements t JOIN assessment_policy p ON t.policy=p.version
+           WHERE t.uid=? AND t.state IN ('passed','failed')
+           GROUP BY t.skill,t.skill_version,t.level,t.state,source,t.policy""",
+        (uid,),
+    ):
+        grouped[row["skill"]].append(row)
+    placements = {module.skill: slug for slug, module in MODULES.items()}
     states = {k: measure(grouped[k], v.version, clock) for k, v in SKILLS.items()}
     done = {
         r[0]
@@ -257,7 +285,9 @@ def project(db, uid, role, clock):
                 title=skill.title,
                 version=skill.version,
                 target=target,
-                available_level=ceilings[key],
+                available_level=4 if key in placements else ceilings[key],
+                placements=state.placements,
+                placement=placements.get(key),
                 level=state.level,
                 current=state.current,
                 covered=state.covered,
@@ -407,8 +437,18 @@ def history_page(db, uid, key, cursor, limit):
                         ),
                     )
                 )
+    recent = []
+    if cursor is None:
+        for row in db.execute(
+            """SELECT public_id AS id,finished,level,state,hints,json_extract(result,'$.score') AS score
+               FROM placements WHERE uid=? AND skill=? AND state!='active'
+               ORDER BY placements.id DESC LIMIT 5""",
+            (uid, key),
+        ):
+            recent.append(PlacementResult(**dict(row)))
     return History(
         previous=previous,
+        placements=recent,
         items=[item for _, item in entries[:limit]],
         cursor=entries[limit - 1][0] if len(entries) > limit else None,
     )

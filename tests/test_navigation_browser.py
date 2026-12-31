@@ -531,3 +531,67 @@ class Navigation(unittest.TestCase):
             expect(
                 first.get_by_role("link", name="Build a log inventory")
             ).to_have_attribute("href", "#scenario/log-inventory")
+
+    def test_work_samples(self):
+        from playwright.sync_api import expect
+        from allsafe_ops import db, placements
+
+        with self.signed_in() as (page, url):
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.get_by_role("link", name="Competency Assessment", exact=True).click()
+            page.get_by_role("link", name="Practical placements", exact=True).click()
+            expect(page.locator(".placement-option")).to_have_count(5)
+
+            def reflow():
+                for width in (1280, 360, 320):
+                    page.set_viewport_size({"width": width, "height": 840})
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"), width
+                    )
+
+            reflow()
+            page.get_by_role(
+                "link", name=re.compile("Reconcile duplicate payments")
+            ).click()
+            page.get_by_text("Study the mechanism", exact=False).click()
+            reflow()
+            page.get_by_role("button", name="Start independently").click()
+            expect(page.locator("form.placement")).to_be_visible()
+            reflow()
+            with db.transaction() as conn:
+                case = placements.current(
+                    conn.execute("SELECT * FROM placements").fetchone()
+                )
+            self.assertNotIn(case.reference, page.locator("main").inner_text())
+            page.locator('[name="finding"]').fill(case.finding)
+            page.locator('[name="work"]').fill(case.reference)
+            page.get_by_role("button", name="Save draft").click()
+            expect(page.locator(".placement-status")).to_have_text("Draft saved")
+            page.reload()
+            expect(page.locator('[name="work"]')).to_have_value(case.reference)
+            page.get_by_role("button", name="Test change").click()
+            expect(page.locator("#sample-output")).to_contain_text("total (cents)")
+            measure = case.run(case.reference).measurement
+            page.locator('[name="verification"]').fill(measure)
+            page.locator('[name="rollback"]').fill(case.fallback)
+            page.locator('[name="handover"]').fill(
+                f"Verified {case.asset} with {measure} cents. Retain {case.fallback}."
+            )
+            page.get_by_role("button", name="Submit for assessment").click()
+            expect(page.get_by_role("heading", name="Passed · L3")).to_be_visible()
+            expect(page.get_by_role("link", name="Download handover")).to_be_visible()
+            reflow()
+            page.goto(url + "/#readiness/application-support")
+            row = page.locator(".evidence-row").filter(
+                has_text="Queries and reconciliation"
+            )
+            row.locator("summary").press("Enter")
+            expect(row.get_by_text("passed · L3", exact=False)).to_be_visible()
+            row.get_by_role("link", name="Open placement").click()
+            page.get_by_role("button", name="Start guided exercise").click()
+            expect(page.locator("#sample-help")).to_contain_text("Hint 1")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Surrender").click()
+            expect(page.get_by_role("heading", name="Surrendered")).to_be_visible()
+            self.assertEqual(errors, [])

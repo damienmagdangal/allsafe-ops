@@ -185,6 +185,7 @@ export async function linuxPage(ui, id = "overview", mode) {
 function lesson(ui, t, d, nav, direct) {
   const { app, esc: e, link, panel, heading } = ui,
     path = "linux/" + t.id;
+  const placement = { 10: "permissions", 14: "services", 23: "capacity", 24: "restore" }[t.id];
   const commands = code(d.command, e);
   const shortcuts = d.commands
     .map(
@@ -251,6 +252,7 @@ function lesson(ui, t, d, nav, direct) {
     panel(
       "I · Independent exercise",
       `<p>${e(d.independent)}</p><div id="hints"></div><button id="hint">Show next hint</button>
+ ${placement ? link("placements/" + placement, "Open practical placement", "btn") : ""}
  <button id="ready" ${d.attempted || d.ready ? "hidden" : ""}>Ready for assessment</button>`,
     ) +
     panel("J · Enterprise ticket", recordPanel(ui, t, d)) +

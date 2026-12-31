@@ -65,7 +65,8 @@ If the server is off, rehearse the case locally. Resume practical verification w
 
 ## Portfolio backlog
 
-These are proposed briefs for Phase 2 and Phase 7. They are separate from current scores.
+Start with the [Bayline Billing recovery assignment](practical-placements.md#client-assignment--bayline-billing) in Phase 2.
+The larger projects below remain proposals. They are separate from current scores.
 Each client is fictional. Use synthetic records and protect the management path. Include rollback and costs in the estimate.
 
 | Project and client | Hours | Proposed architecture and independent acceptance |

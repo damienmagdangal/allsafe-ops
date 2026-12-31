@@ -144,8 +144,14 @@ Use the [upgrade procedure](docs/DEPLOYMENT.md#upgrade-an-existing-installation)
 The skill matrix covers 56 skills across six existing tracks.
 The Linux Systems Administrator and Linux Application Support Engineer profiles require independent evidence.
 Current course and fixed guest assessments reach levels 1 and 2 respectively.
-No new live provider, AI client or independent placement task ships with this pilot.
 
-Review the mappings, migration results and learner view before Phase 2.
-Start with permissions, service diagnosis, filesystem pressure and a verified restore.
-Add an independently assessed query task to close the browser-only gap.
+## Practical placements
+
+Phase 2 adds [five practical placements](docs/learning/practical-placements.md) and schema 9.
+The exercises cover permissions, service diagnosis, storage pressure, verified restore and query reconciliation.
+Each has two fault types, guided practice, independent assessment, saved drafts, delayed retests and a private Markdown handover.
+The Bayline Billing assignment covers a staging restore and a client handover.
+The server checks synthetic work in memory. A pass supports only the assessed task. Live guest skills require separate evidence.
+This change adds no provider, external AI client or runtime dependency.
+
+The next proposed milestone is the Phase 3 mock incident workflow. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).

@@ -22,3 +22,9 @@ Added a [skill matrix and two role profiles](docs/learning/readiness-pilot.md).
 Migration 008 preserves previous results and records new evidence separately.
 Corrected SQL grading for wall-clock timestamps across time zones.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before updating.
+
+## Practical placements
+
+Added [five work samples](docs/learning/practical-placements.md) with server checks, private drafts, assisted and independent results and delayed retests.
+Successful learners can download a Markdown handover. Course progress and fixed guest checks keep their existing rules.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 9.

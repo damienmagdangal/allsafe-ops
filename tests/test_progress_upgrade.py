@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from allsafe_ops import db, recovery
+from allsafe_ops import db, evidence, recovery
 
 
 class Upgrade(unittest.TestCase):
@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(8):
+        for version in range(9):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 8
+                        conn.execute("PRAGMA user_version").fetchone()[0], 9
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,41 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_8_observations_survive_upgrade(self):
+        self.original(8)
+        tables = (
+            "network_attempts",
+            "assessment_policy",
+            "assessment_sessions",
+            "skill_evidence",
+        )
+
+        def snapshot(conn):
+            return [db.rows(conn, f"SELECT * FROM {name}") for name in tables]
+
+        with db.transaction() as conn:
+            conn.execute("INSERT INTO pathway(uid,unit) VALUES(1,1001)")
+            attempt = conn.execute(
+                """INSERT INTO network_attempts(uid,unit,question,answer,correct,at)
+                   VALUES(1,1001,1,'"fixture"',1,'2026-01-01T00:00:00+00:00')"""
+            ).lastrowid
+            evidence.record_lesson(
+                conn,
+                attempt,
+                "linux",
+                1,
+                [{"kind": "choice"}],
+                {"1": {"correct": True}},
+                0,
+            )
+            before = snapshot(conn)
+            self.assertTrue(all(before))
+        db.migrate()
+        db.migrate()
+        with closing(db.connect()) as conn:
+            self.assertEqual(snapshot(conn), before)
+            self.assertFalse(db.rows(conn, "SELECT * FROM placements"))
 
     def seed(self):
         self.original(7)

@@ -49,6 +49,20 @@ The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 w
 - The browser contains the drill solutions and generates result evidence. A modified client could submit matching evidence without solving the task. Pathway results cannot certify independent work.
 - Import the downloadable package only into a separate disposable database. Its reset script checks the account and database before replacing training tables.
 
+## Practical placements
+
+Use synthetic details in the workspace. The signed-in owner can save a draft, test a change or submit a result.
+The web service checks the session, CSRF token, owner and revision on updates. Administrators get no cross-account access through these routes.
+The [checkers](../allsafe_ops/placements/checks.py) evaluate bounded input in memory. They never run learner text as shell commands or SQL.
+The server creates the small archives itself. It reads archive data in memory and accepts no uploaded files.
+
+Keep the seed, grading logic and reference answers on the server. The active response includes only requested hints.
+Testing returns observations. A closed attempt includes the solution.
+The application clears the draft on closure. Earlier backups can contain draft text.
+The audit events identify the operation and attempt. They omit the submitted work and note.
+Markdown downloads contain verified synthetic facts. They exclude free text, account details and internal IDs.
+The grader cannot detect outside assistance or judge prose quality. Treat independent status as a record of in-app help.
+
 ## Inventory and handover data
 
 Use synthetic labels and notes. An inventory can describe internal infrastructure. Protect JSON downloads and include the SQLite data directory in your backup plan. The app treats addresses as text. It never scans the network or starts a remote session from the inventory.

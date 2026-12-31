@@ -6,7 +6,7 @@ const date = (stamp) =>
     month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
   });
 
-function watchHistory({ api, active, esc }, row, key) {
+function watchHistory({ api, active, esc, link }, row, key) {
   const list = row.querySelector("ol");
   const status = row.querySelector("[role=status]");
   const more = row.querySelector("button");
@@ -35,12 +35,17 @@ function watchHistory({ api, active, esc }, row, key) {
           ${event.score}% overall · ${event.hints} hint${event.hints === 1 ? "" : "s"}</small></div>`;
         list.append(li);
       }
+      if (page.placements.length) {
+        row.querySelector(".placement-recent").innerHTML = "<h3>Recent work samples</h3>" +
+          page.placements.map((p) => `<p>${link("placements/review/" + p.id,
+            date(p.finished) + " · " + p.state + " · L" + p.level + " · " + p.score + "/100")} · ${p.hints} hints</p>`).join("");
+      }
       if (page.previous.length) {
         row.querySelector(".prior-passes").innerHTML = "<h3>Earlier course passes</h3>" +
           page.previous.map((p) => `<p>${date(p.at)} · ${esc(p.title)} · ${esc(p.track)}</p>`).join("");
       }
       cursor = page.cursor;
-      status.textContent = list.children.length || page.previous.length
+      status.textContent = list.children.length || page.previous.length || row.querySelector(".placement-recent").textContent
         ? "" : "No recorded evidence yet. Earlier course passes remain in your learning track.";
       more.hidden = cursor === null;
       more.textContent = "Show older results";
@@ -128,19 +133,22 @@ export async function readiness(ui, role = "linux-admin") {
             ${s.target ? `<p>L${s.target} · ${esc(levels[s.target])}</p>` : ""}
             <p>${s.missing.length ? "Study first · " + esc(s.missing.join(", ")) :
               s.prerequisites.length ? "Prerequisites met" : "No prerequisites"}</p>
-            <small>${limits[s.available_level]}</small></div>
+            <small>${s.placement ? "An independent work sample can reach L3. A delayed variant can reach L4." : limits[s.available_level]}</small></div>
           <div><h3>${esc(actionText)}</h3>${action(s.activity)}
             ${s.alternative ? `<small>${s.alternative.kind === "Guest lab" ? "Guest brief" : esc(s.alternative.kind)} ·
             ${link(s.alternative.route, s.alternative.title)}</small>` : ""}</div>
         </div>
-        <h3>Evidence history</h3>
+        ${s.placement ? `<div class="actions">${link("placements/" + s.placement, "Open placement", "btn")}
+          <span>${passes(s.placements, "work sample")}</span></div>` : ""}
+        <h3>Evidence history</h3><div class="placement-recent"></div>
         <ol></ol><p class="muted" role="status"></p><button type="button" hidden>Show older results</button>
         <div class="prior-passes"></div>
       </div></details>`;
   };
   app.innerHTML = heading("Career readiness",
     "Track your progress toward independent work.",
-    link("skills", "Skill map", "btn")) +
+    '<div class="actions">' + link("skills", "Skill map", "btn") +
+    link("placements", "Practical placements", "btn primary") + "</div>") +
     `<div class="readiness">
       <nav aria-label="Readiness profile">${tabs}</nav>
       <select class="evidence-profile" aria-label="Readiness profile">${options}</select>
@@ -153,9 +161,9 @@ export async function readiness(ui, role = "linux-admin") {
         </div>
       </section>
       <details class="evidence-guide">
-        <summary>Roles require levels 3–4. Current assessments reach level 2.</summary>
+        <summary>Roles require levels 3–4. How does placement evidence count?</summary>
         <p>Coverage counts current assessments, including failed attempts. Each target has equal weight. Server-graded courses reach level 1. A verified guest pass reaches level 2.
-        All role targets require independent work. Independent assessments are planned.
+        Independent work samples reach level 3. A different variant after seven days can reach level 4. These results cover isolated tasks. Live guest operations need separate verification.
         These percentages measure evidence and do not predict employment.</p>
         <p>Past course completions stay in the unit counts. Historical guest results, browser SQL exercises and simulations earn no level.
         A guest pass requires all checks. The outlined segment marks your target.

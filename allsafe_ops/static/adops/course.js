@@ -135,7 +135,7 @@ export async function lesson(root, c, t, direct, join) {
     ) +
     panel(
       "H · Independent exercise",
-      `<p>${e(d.independent)}</p><div id="hints"></div><button id="hint">Show next hint</button>`,
+      `<p>${e(d.independent)}</p>${t.id === 24 ? link("placements/reconciliation", "Open practical placement", "btn") : ""}<div id="hints"></div><button id="hint">Show next hint</button>`,
     ) +
     panel(
       "I · Application support scenario",

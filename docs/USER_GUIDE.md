@@ -22,8 +22,19 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 
 Your original passes stay in the learning tracks. Opening a lesson and checking a box cannot raise your level.
 A new server-graded quiz can earn level 1. A full verified guest pass can earn level 2.
-Both roles require independent evidence at levels 3 and 4. The [pilot](learning/readiness-pilot.md) cannot award those levels yet.
-Expect zero role readiness while you build coverage. These measures do not predict employment.
+Both roles require independent evidence at levels 3 and 4. These measures do not predict employment.
+
+## Take a practical placement
+
+1. Open **Career readiness → Practical placements**. Choose a work sample. You can start before finishing its course.
+2. Select **Start independently** or **Start guided exercise**. Guided attempts can earn up to level 2.
+3. Use the evidence to identify the fault. Select **Test change** to measure the result. Select **Save draft** before leaving.
+4. Complete the verification, rollback and handover fields. Select **Submit for assessment** to close this variant.
+5. Review each check. After a pass, select **Download handover** to get a private Markdown receipt.
+
+A verified independent pass earns level 3. A new fault after a seven-day delay can earn level 4.
+These checks use synthetic records. Live operations require separate verification.
+See [practical placements](learning/practical-placements.md) for the client assignment, supported inputs, scores and retest rules.
 
 ## Set up the workspace
 

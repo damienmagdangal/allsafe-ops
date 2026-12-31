@@ -32,7 +32,7 @@ class Policy:
             raise ValueError("Invalid assessment policy")
 
     def score(self, marks: dict[str, int]) -> float | None:
-        """For future practical modules. Never impute an unreviewed dimension."""
+        """Never impute an unreviewed dimension."""
         if not set(marks) <= set(DIMENSIONS) or any(
             type(v) is not int or not 0 <= v <= 100 for v in marks.values()
         ):
@@ -44,6 +44,22 @@ class Policy:
 
 DIMENSIONS = ("execution", "troubleshooting", "knowledge", "documentation", "safety")
 POLICY = Policy()
+
+
+def ensure_policy(db):
+    definition = json.dumps(asdict(POLICY), sort_keys=True)
+    db.execute(
+        "INSERT INTO assessment_policy VALUES(?,?) ON CONFLICT(version) DO NOTHING",
+        (POLICY.version, definition),
+    )
+    if (
+        db.execute(
+            "SELECT definition FROM assessment_policy WHERE version=?",
+            (POLICY.version,),
+        ).fetchone()[0]
+        != definition
+    ):
+        raise ValueError("Policy changes require a new version")
 
 
 def _record(
@@ -60,19 +76,7 @@ def _record(
     score,
     observations,
 ):
-    definition = json.dumps(asdict(POLICY), sort_keys=True)
-    db.execute(
-        "INSERT INTO assessment_policy VALUES(?,?) ON CONFLICT(version) DO NOTHING",
-        (POLICY.version, definition),
-    )
-    if (
-        db.execute(
-            "SELECT definition FROM assessment_policy WHERE version=?",
-            (POLICY.version,),
-        ).fetchone()[0]
-        != definition
-    ):
-        raise ValueError("Policy changes require a new version")
+    ensure_policy(db)
     session = db.execute(
         """INSERT INTO assessment_sessions
            (uid,source,source_id,reference,source_version,assessor,environment,policy,at,hints,score)

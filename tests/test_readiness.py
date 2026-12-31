@@ -104,9 +104,11 @@ class Readiness(unittest.TestCase):
     def test_visible_assessment_limits_and_empty_role(self):
         profile = self.profile()
         limits = {s["key"]: s["available_level"] for s in profile["skills"]}
-        self.assertEqual({k for k, v in limits.items() if v == 0}, {"db.query"})
+        self.assertEqual({k for k, v in limits.items() if v == 0}, set())
+        self.assertEqual(limits["db.query"], 4)
         self.assertEqual(limits["linux.boot"], 1)
-        self.assertEqual(limits["linux.services"], 2)
+        self.assertEqual(limits["linux.services"], 4)
+        self.assertEqual(limits["linux.shell"], 2)
         with patch.dict(skills.ROLES, {"empty": skills.Role("Empty", {})}):
             empty = self.profile(role="empty")
             self.assertIsNone(empty["coverage_percent"])

@@ -2,7 +2,8 @@
 
 [Decision record](../roadmap/allsafe-ops-career-readiness.md) · [Module audit](module-inventory.md) · [Pathway catalog](pathway-catalog.md) · [Incident rubric](../incident-simulator/assessment-rubric.md)
 
-**Implementation update** — The [Phase 1 pilot](readiness-pilot.md) describes the shipped subset and its limits.
+**Implementation update** — See the [Phase 1 evidence rules](readiness-pilot.md) and [Phase 2 placements](practical-placements.md).
+The original proposal follows. Current placement checks cover five work samples. Level 5 remains a proposal.
 The remaining sections record the Phase 0 design.
 
 The first release should answer one question for each skill. What has this learner demonstrated, under what conditions, and when?
