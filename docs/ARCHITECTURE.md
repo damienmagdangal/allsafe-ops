@@ -46,6 +46,19 @@ The [inference adapter](../allsafe_ops/incidents/inference.py) runs outside data
 The server checks admission again before it prepares an incident. No model output enters a guest operation.
 See [local coaching](incident-simulator/local-coaching.md) for the API, privacy rules and limits.
 
+## Career and portfolio
+
+The [career projection](../allsafe_ops/career.py) reads the signed-in account in a single SQLite snapshot.
+It combines released simulation results, accepted ticket counts, placement history and project status.
+The browser combines these with the existing role projection. A practice service outage leaves the competency matrix available.
+Project and interview practice cannot write to the assessment ledger.
+
+[Migration 014](../allsafe_ops/migrations/014_portfolio.sql) adds one workbook per owner, brief and brief version.
+[Portfolio routes](../allsafe_ops/portfolio.py) commit the workbook and audit entry together.
+The web service checks the revision before saving. Existing drafts retain their original assessment policy.
+The browser renders a plain-text preview and downloads the same string after review.
+See the [API contract](learning/career-portfolio.md#data-contract).
+
 ## Competency evidence
 
 [Career readiness](learning/readiness-pilot.md) reads account-scoped evidence from SQLite.

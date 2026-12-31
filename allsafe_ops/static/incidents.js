@@ -313,7 +313,8 @@ function results(ui,item) {
   const r=item.review;
   return (r ? panel("Incident debrief", `<h3>${esc(r.cause)}</h3><p>${esc(r.resolution)}</p>
     <p>Reference repair · ${r.reference.map(esc).join(" · ")}</p>
-    <p>Compare this with your original hypothesis. ${link(r.followup,"Review related material")}</p>`) : "") + practice(ui,item) + attempts;
+    <p>Compare this with your original hypothesis. ${link(r.followup,"Review related material")}</p>
+    ${item.closed && item.attempts.at(-1)?.result ? link("projects/case/"+item.id,"Preview case study","btn") : ""}`) : "") + practice(ui,item) + attempts;
 }
 
 export async function incidents(ui,id) {

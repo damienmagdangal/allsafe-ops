@@ -682,8 +682,22 @@ class Navigation(unittest.TestCase):
             expect(row.locator(".mock-recent")).to_contain_text(
                 "Independent simulation"
             )
+            page.get_by_text("Incident performance", exact=False).click()
+            expect(page.locator(".career-sections")).to_contain_text("1 independent")
             row.locator(".mock-recent a").click()
             expect(page.locator(".incident-grade")).to_be_visible()
+            page.get_by_role("link", name="Preview case study").click()
+            expect(page.locator(".portfolio pre")).to_contain_text(
+                "Independent simulation"
+            )
+            expect(page.locator(".portfolio pre")).not_to_contain_text("Synthetic case")
+            page.locator("#review-export").check()
+            with page.expect_download() as output:
+                page.get_by_role("button", name="Download Markdown").click()
+            self.assertEqual(
+                output.value.path().read_text(),
+                page.locator(".portfolio pre").text_content(),
+            )
             self.assertEqual(errors, [])
 
     @patch.dict(os.environ, ALLSAFE_OPS_PVE_MOCK="1")
@@ -792,3 +806,139 @@ class Navigation(unittest.TestCase):
             page.get_by_role("link", name="Incident queue").click()
             expect(page.locator("#selection-note")).to_contain_text("0 requests")
             self.assertEqual(errors, [])
+
+    def test_portfolio_and_interview(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+
+            def layout():
+                for width in (1280, 768, 320):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"), width
+                    )
+
+            page.goto(url + "/#readiness/freelance-linux")
+            page.get_by_text("Interview practice", exact=False).press("Enter")
+            compare = page.get_by_role("button", name="Compare reasoning")
+            expect(compare).to_be_disabled()
+            page.locator("#rehearsal").fill("Synthetic interview response")
+            compare.click()
+            expect(page.locator("#interview-review")).to_contain_text("scope")
+            page.get_by_text("Incident performance", exact=False).click()
+            page.get_by_label("Filter evidence").select_option("limit")
+            self.assertTrue(page.locator(".evidence-row:visible").count())
+            layout()
+            page.get_by_role("link", name="Portfolio projects", exact=True).click()
+            cards = page.locator(".project-list article:visible")
+            expect(cards).to_have_count(15)
+            page.get_by_label("Search projects").fill("Isla Books")
+            expect(cards).to_have_count(1)
+            layout()
+            cards.get_by_role("link").click()
+            page.get_by_text("GitHub README template").press("Enter")
+            page.get_by_text("Zchown Labs episode outline").click()
+            marker = "Synthetic marker </textarea><script>invalid()</script>"
+            page.locator("[name=scope]").fill(marker)
+            page.get_by_role("button", name="Save draft").click()
+            expect(page.locator("#work-state")).to_contain_text("Draft")
+            page.reload()
+            expect(page.locator("[name=scope]")).to_have_value(marker)
+            page.get_by_role("button", name="Complete project").click()
+            expect(page.locator("#workbook [role=alert]")).to_contain_text("safety")
+            layout()
+            for field in page.locator(".project-mark textarea").all():
+                field.fill("Test evidence " + field.get_attribute("name"))
+            page.get_by_label("Actual hours").fill("6")
+            for mark in page.locator(".project-mark input").all():
+                mark.fill("100")
+            for check in page.locator("#workbook input[type=checkbox]").all():
+                check.check()
+            page.get_by_role("button", name="Complete project").click()
+            page.get_by_role("link", name="Preview Markdown").click()
+            expect(page.locator(".portfolio pre")).to_contain_text("Isla Books")
+            layout()
+            download = page.get_by_role("button", name="Download Markdown")
+            expect(download).to_be_disabled()
+            page.locator("#review-export").check()
+            with page.expect_download() as output:
+                download.click()
+            self.assertEqual(output.value.suggested_filename, "allsafe-server.md")
+            markdown = output.value.path().read_text()
+            self.assertNotIn("Synthetic marker", markdown)
+            self.assertEqual(markdown, page.locator(".portfolio pre").text_content())
+            page.goto(url + "/#readiness")
+            page.get_by_text("Recent evidence and portfolio", exact=False).click()
+            expect(page.locator(".career-sections")).to_contain_text("1 completed")
+            expect(page.locator(".evidence-overview")).to_contain_text(
+                "0 of 17 targets met"
+            )
+            self.assertFalse(errors)
+
+    def test_readiness_fallback_and_stale_portfolio_tab(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            page.set_viewport_size({"width": 320, "height": 780})
+            page.get_by_role("button", name="Switch to light theme").press("Enter")
+            expect(page.locator("html")).to_have_attribute("data-theme", "light")
+            page.route("**/api/career", lambda route: route.abort(), times=1)
+            page.goto(url + "/#readiness/cloud-operations")
+            expect(page.locator(".readiness [role=alert]")).to_contain_text(
+                "Practice history is unavailable"
+            )
+            expect(page.locator(".evidence-row")).to_have_count(13)
+            page.reload()
+            expect(page.locator(".career-plan")).to_be_visible()
+            expect(page.locator(".readiness [role=alert]")).to_have_count(0)
+            page.get_by_role("link", name="Portfolio projects").press("Enter")
+            page.get_by_role("link", name="Bash administration toolkit").press("Enter")
+            page.locator("[name=scope]").fill("First draft")
+            stale = page.context.browser.new_page(
+                storage_state=page.context.storage_state()
+            )
+            stale.goto(url + "/#projects/bash")
+            stale.locator("[name=scope]").fill("Second draft")
+            page.get_by_role("button", name="Save draft").press("Enter")
+            expect(page.locator("#work-state")).to_contain_text("Draft")
+            stale.get_by_role("button", name="Save draft").press("Enter")
+            expect(stale.locator("#workbook [role=alert]")).to_contain_text(
+                "This workbook changed"
+            )
+            expect(stale.locator("[name=scope]")).to_have_value("Second draft")
+            stale.reload()
+            expect(stale.locator("[name=scope]")).to_have_value("First draft")
+            stale.close()
+
+    def test_mobile_role_interviews_and_profile_limits(self):
+        from playwright.sync_api import expect
+        from allsafe_ops.skills import ROLES
+
+        with self.signed_in() as (page, url):
+            page.set_viewport_size({"width": 320, "height": 780})
+            page.goto(url + "/#readiness/all")
+            expect(page.locator(".evidence-row")).to_have_count(56)
+            profile = page.get_by_role("combobox", name="Readiness profile")
+            for key, role in ROLES.items():
+                with self.subTest(role=key):
+                    profile.select_option(key)
+                    label = page.get_by_text(
+                        "Interview practice · " + role.title, exact=True
+                    )
+                    label.press("Enter")
+                    expect(page.locator(".evidence-overview")).to_contain_text(
+                        f"0 of {len(role.targets)} targets met"
+                    )
+                    expect(page.locator("#rehearsal")).to_have_value("")
+                    page.locator("#rehearsal").fill("Synthetic practice note")
+                    page.get_by_role("button", name="Compare reasoning").press("Enter")
+                    expect(page.locator("#interview-review")).to_be_visible()
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"), 320
+                    )
+            profile.select_option("all")
+            expect(page.locator(".evidence-row")).to_have_count(56)
+            expect(page.locator("#rehearsal")).to_have_count(0)

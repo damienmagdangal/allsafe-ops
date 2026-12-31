@@ -50,7 +50,19 @@ If you see **Recovery required**, contact the training administrator. See the [r
 
 Your original passes stay in the learning tracks. Opening a lesson and checking a box cannot raise your level.
 A new server-graded quiz can earn level 1. A full verified guest pass can earn level 2.
-Both roles require independent evidence at levels 3 and 4. These measures do not predict employment.
+All eight roles require independent evidence at levels 3 and 4. These measures do not predict employment.
+Use **Beyond catalog** to find targets with no matching independent assessment.
+Open **Incident performance** for simulation statistics. Try **Interview practice** before you read the reasoning.
+
+## Build a portfolio
+
+1. Select **Career readiness → Portfolio projects**. Choose a client and record a scope, estimate and change window.
+2. Use synthetic fixtures in isolation. Save a draft before leaving. Complete the tests and rehearse recovery and handover.
+3. Review your evidence and safety. Select **Complete project** and **Preview Markdown**.
+4. To prepare a case study, open a released incident with a validated report. Select **Preview case study**.
+5. Review the exact file and confirm privacy before downloading. Nothing is published automatically.
+
+The [career guide](learning/career-portfolio.md) explains self-review, redaction and incident calculations.
 
 ## Take a practical placement
 

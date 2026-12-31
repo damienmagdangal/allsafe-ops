@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(13):
+        for version in range(14):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 13
+                        conn.execute("PRAGMA user_version").fetchone()[0], 14
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,35 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_13_collision_recovery_and_rollback(self):
+        self.original(13)
+        with db.transaction() as conn:
+            conn.execute("""INSERT INTO incident_inference(uid,purpose,reference,request,day,started,
+                provider,model,policy,decision) VALUES(1,'review','fixture','example','2026-01-01',
+                '2026-01-01','mock','test-double','local-v1','timeout')""")
+            prior = db.rows(conn, "SELECT * FROM incident_inference")
+        archive = self.root / "previous.bin"
+        recovery.backup(archive, "synthetic fixture")
+        with db.transaction() as conn:
+            conn.execute("CREATE TABLE portfolio_work(unexpected TEXT)")
+        with self.assertRaises(sqlite3.OperationalError):
+            db.migrate()
+        with db.transaction() as conn:
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 13)
+            self.assertEqual(db.rows(conn, "SELECT * FROM incident_inference"), prior)
+        with patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / "clean")):
+            recovery.restore(archive, "synthetic fixture")
+            with db.transaction() as conn:
+                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 13)
+            db.migrate()
+            db.migrate()
+            with db.transaction() as conn:
+                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 14)
+                self.assertEqual(
+                    db.rows(conn, "SELECT * FROM incident_inference"), prior
+                )
+                self.assertEqual(db.rows(conn, "SELECT * FROM portfolio_work"), [])
 
     def test_schema_12_preserves_assessed_ticket_and_key(self):
         from allsafe_ops.incidents import Start

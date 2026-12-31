@@ -56,3 +56,10 @@ Added private report checks, recurring practice gaps and a recommended exercise 
 The optional [local assistant](docs/incident-simulator/local-coaching.md) selects approved scenario options and prioritizes practice.
 It uses a shared daily allowance. Offline rules remain the default. Scoring stays independent.
 [Back up before upgrading to schema 13](docs/DEPLOYMENT.md#upgrade-an-existing-installation).
+
+## Career readiness, portfolio and release checks
+
+Added eight-role gap analysis, incident performance, interview rehearsals and project recommendations.
+The [portfolio guide](docs/learning/career-portfolio.md) covers 15 private client workbooks and reviewed Markdown downloads.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before migrating to schema 14.
+Added [release checks](docs/qa/career-release.md) for concurrent saves, interrupted upgrades, encrypted restore and large incident histories.

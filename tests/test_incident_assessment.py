@@ -97,6 +97,16 @@ class Assessment(IncidentClient):
                 list(assessment.DEFAULTS.values()),
             )
             self.assertTrue(all(not d["missing"] for d in card["dimensions"]))
+            preview = self.c.get(
+                "/api/portfolio/incidents/" + self.item["id"] + "/preview"
+            ).json()["markdown"]
+            self.assertIn("Independent simulation", preview)
+            self.assertNotIn("Private synthetic", preview)
+            self.assertNotIn("did not establish", preview)
+        metrics = self.c.get("/api/career").json()["practice"]
+        for field in ("attempted", "first", "assessed", "independent", "diagnosed"):
+            self.assertEqual(metrics[field], 3)
+        self.assertEqual(metrics["gaps"], [])
         self.assertEqual(self.c.get(ROOT).json()["independent"], 3)
         self.assertEqual(len(self.c.get(HISTORY).json()["incidents"]), 3)
         profile = self.c.get("/api/competencies").json()

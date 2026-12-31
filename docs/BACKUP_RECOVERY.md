@@ -8,6 +8,9 @@ An encrypted backup includes private models, saved drafts, submissions, hints an
 Schema 12 backups also include private observations, scoring policies and released or pending scorecards.
 Schema 13 adds private inference decisions and daily usage. Stop new requests and let pending work finish before backup.
 Restore with inference off. A backup can omit later usage. Check remaining allowances before enabling the adapter again.
+Schema 14 includes private project drafts, self-reviews, brief versions and assessment policy references.
+After restore, sign in again. Compare the draft revision, completed projects and Markdown previews.
+Interview rehearsal notes from the role page are temporary and stay outside the backup.
 Verify a reviewed ticket against its original score after restore.
 After restore, verify the queue and timeline with the original account. A paused standard mock requires an explicit resume.
 

@@ -3,6 +3,8 @@
 > **Implementation updates** — See the [Phase 1 readiness pilot](../learning/readiness-pilot.md), [Phase 2 placements](../learning/practical-placements.md), [Phase 3 mock incidents](../incident-simulator/mock-pilot.md) and the [Phase 4 Proxmox rehearsal](../incident-simulator/proxmox-rehearsal.md).
 > [Phase 5](../incident-simulator/assessment-rubric.md) adds incident scoring for simulations. Live commissioning remains separate.
 > [Phase 6](../incident-simulator/local-coaching.md) adds private report feedback and optional local inference.
+> [Phase 7](../learning/career-portfolio.md) adds eight role views, interview practice and private workbooks.
+> [Phase 8](../qa/career-release.md) covers offline release testing and remaining checks.
 > The audit below describes the original repository.
 
 **Phase 0 · 30 December 2026 UTC · work at a504d1659ea3a8098c0315025f36387e1d8656d2**

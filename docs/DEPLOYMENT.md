@@ -28,7 +28,7 @@ Back up with your previous release before running any new command. Use the [upgr
 [Incident coaching](incident-simulator/local-coaching.md) works offline. Optional local inference is off by default.
 Use the test adapter with Compose. A local Ollama model requires an isolated native deployment.
 
-Include migrations 010 through 013, the private `allsafe_ops/incidents` package and both `incidents.js` and `incidents.css`.
+Include migrations 010 through 014, the private `allsafe_ops/incidents` package and both `incidents.js` and `incidents.css`.
 Serve only static assets. The default mock workflow uses no provider or external service.
 Set `ALLSAFE_OPS_MOCK_DAILY` on the web service to change the 12-start default per account.
 Use zero to disable new starts. See [mock operator notes](incident-simulator/mock-pilot.md#operator-notes).
@@ -47,6 +47,9 @@ No Proxmox endpoint, credential, SSH key or VM is needed. Finish rehearsals befo
 Back up before starting **any** command from the new release. Even the backup command applies pending migrations.
 Use the previous version for the pre-upgrade backup. See [Upgrade an existing installation](#upgrade-an-existing-installation).
 Keep the server, worker, browser assets and SQL proof targets on the same revision.
+Include migration 014 and the private Python modules `career.py`, `briefs.py` and `portfolio.py`.
+Include `career.js`, `portfolio.js` and the updated readiness, incident and application assets.
+[Career and portfolio practice](learning/career-portfolio.md) requires no new dependency or account.
 Refresh all open tabs. Retry any affected SQL failures after the refresh.
 Keep the private `allsafe_ops/placements` package outside the static directory.
 Include migration 009, `placements.js` and `placements.css`.
@@ -56,7 +59,7 @@ The [placement guide](learning/practical-placements.md) describes the checks. No
 
 Use the [existing installation upgrade steps](#upgrade-an-existing-installation). On the `work` branch, follow the [backup and Git commands below](#homelab-inventory-and-night-shift-update). Keep the current service account, data directory and `ALLSAFE_OPS_HOSTS`. Use the same startup command after the update. You do not need a new account.
 
-Deploy the entire application together. Keep `ai.py`, `ai_experiments.py`, `ai.lesson` and `ai_projects.lesson` inside `allsafe_ops` outside the static directory. The service reads Python source for the downloads. Include the new browser files in `allsafe_ops/static`. The AI pathway uses the shared tables. The readiness pilot adds migration 008. Practical placements add migration 009. Mock incidents add migration 010. The rehearsal adds migration 011. Incident assessment adds migration 012. Local coaching adds migration 013.
+Deploy the entire application together. Keep `ai.py`, `ai_experiments.py`, `ai.lesson` and `ai_projects.lesson` inside `allsafe_ops` outside the static directory. The service reads Python source for the downloads. Include the new browser files in `allsafe_ops/static`. The AI pathway uses the shared tables. The readiness pilot adds migration 008. Practical placements add migration 009. Mock incidents add migration 010. The rehearsal adds migration 011. Incident assessment adds migration 012. Local coaching adds migration 013. Project workbooks add migration 014.
 
 Refresh the browser. Sign in and check **Operations Center** for six cards. Check an earlier score. Open `/#ai/1` and `/#ai/train`. In **Infrastructure Lab**, check the gap between **Competencies** and the first scenario. No provider setup, cloud credential, n8n installation or GPU configuration is necessary.
 
@@ -73,7 +76,7 @@ python -m allsafe_ops backup "$HOME/allsafe-before-workspace.bin" && git pull --
 
 Enter a new backup passphrase when prompted. Stop if the backup fails. Choose a new filename if the archive already exists. For a deployment without Git, replace the application files after the backup.
 
-Restart the web service with your existing host, port and `ALLSAFE_OPS_HOSTS` settings. Startup applies pending migrations through 013. Restart the worker if you use guest labs. Refresh open tabs. Sign in with your existing account.
+Restart the web service with your existing host, port and `ALLSAFE_OPS_HOSTS` settings. Startup applies pending migrations through 014. Restart the worker if you use guest labs. Refresh open tabs. Sign in with your existing account.
 
 1. Check a previous assessment in **Skill map** at `/#skills`.
 2. Open `/#inventory`. Check that **Add asset** opens the editor. Select **Cancel**.
@@ -124,9 +127,9 @@ The last command requires Docker and the PostgreSQL 17 image. It creates a tempo
 1. Finish any Proxmox rehearsals. Pause timed standard mock incidents. Finish or pause active Linux sessions. Stop the worker and web service. Follow [Backup and recovery](BACKUP_RECOVERY.md).
 2. Keep the existing data directory and ALLSAFE_OPS_DATA setting. Back up the database with the previous release before switching versions.
 3. Deploy the updated application files together. Start the new web service against the same database. Do not initialize another account.
-4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. Migration 006 adds private SQL practice records. Migration 007 adds private inventories and Night Shift records. Migration 008 adds assessment policies, sessions and skill evidence. Migration 009 adds practical placements. Migration 010 adds private mock incidents. Migration 011 adds the simulated guest, leases and action history. Migration 012 adds private incident assessments. Migration 013 adds local inference requests. Startup accepts schema versions 0 through 13.
-5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Open **Career readiness**. Verify earlier completions, assessment history and both role views. Open **Practical placements**. Confirm that five briefs appear. Open **Incident Simulator** and check the queue. Restart the matching worker if you use guest labs.
-6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. A release that supports only schema 12 cannot open schema 13. Keep the upgraded database separately. Reconcile any writes since the backup before switching back. Never lower the schema number manually.
+4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. Migration 006 adds private SQL practice records. Migration 007 adds private inventories and Night Shift records. Migration 008 adds assessment policies, sessions and skill evidence. Migration 009 adds practical placements. Migration 010 adds private mock incidents. Migration 011 adds the simulated guest, leases and action history. Migration 012 adds private incident assessments. Migration 013 adds local inference requests. Migration 014 adds portfolio workbooks. Startup accepts schema versions 0 through 14.
+5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Open **Career readiness**. Verify earlier completions, assessment history and all eight role views. Open **Portfolio projects** and check for 15 briefs. Open **Practical placements**. Confirm that five briefs appear. Open **Incident Simulator** and check the queue. Restart the matching worker if you use guest labs.
+6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. A release that supports only schema 13 cannot open schema 14. Keep the upgraded database separately. Reconcile any writes since the backup before switching back. Never lower the schema number manually.
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.
 

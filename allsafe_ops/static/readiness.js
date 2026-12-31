@@ -1,3 +1,4 @@
+import { plan, bindInterview } from "./career.js";
 import { icon } from "./icons.js";
 
 const passes = (n, kind) => n + " " + kind + (n === 1 ? " pass" : " passes");
@@ -73,7 +74,10 @@ function watchHistory({ api, active, esc, link }, row, key) {
 
 export async function readiness(ui, role = "linux-admin") {
   const { app, api, esc, heading, link, model, active } = ui;
-  const profile = await api(role === "all" ? "competencies" : "readiness/" + encodeURIComponent(role));
+  const [profile, data] = await Promise.all([
+    api(role === "all" ? "competencies" : "readiness/" + encodeURIComponent(role)),
+    api("career").catch(() => null),
+  ]);
   if (!active()) return;
   const { levels, roles, met, covered } = profile;
   // Use the existing overview snapshot. The server still checks each lab start.
@@ -155,6 +159,7 @@ export async function readiness(ui, role = "linux-admin") {
   app.innerHTML = heading("Career readiness",
     "Track your progress toward independent work.",
     '<div class="actions">' + link("skills", "Skill map", "btn") +
+    link("projects", "Portfolio projects", "btn") +
     link("placements", "Practical placements", "btn primary") + "</div>") +
     `<div class="readiness">
       <nav aria-label="Readiness profile">${tabs}</nav>
@@ -167,6 +172,7 @@ export async function readiness(ui, role = "linux-admin") {
           ${next ? action(next.activity) + "<small>" + esc(next.title) + "</small>" : "No open requirements."}
         </div>
       </section>
+      ${data ? plan(ui,data,skills,role,due,roles[role]) : '<p role="alert">Practice history is unavailable. Reload to try again.</p>'}
       <details class="evidence-guide">
         <summary>Roles require levels 3–4. How does placement evidence count?</summary>
         <p>Coverage counts current assessments, including failed attempts. Each target has equal weight. Server-graded courses reach level 1. A verified guest pass reaches level 2.
@@ -183,6 +189,7 @@ export async function readiness(ui, role = "linux-admin") {
             <input type="search" placeholder="Find a skill" aria-label="Find a skill">
             <select aria-label="Filter evidence">
               <option value="all">All evidence</option>
+              ${profile.role ? '<option value="gap">Unmet targets</option><option value="limit">Beyond catalog</option>' : ""}
               <option value="due">Needs review</option>
               <option value="missing">Unassessed</option>
               <option value="covered">Assessed</option>
@@ -196,6 +203,7 @@ export async function readiness(ui, role = "linux-admin") {
   app.querySelector(".evidence-profile").onchange = (event) => {
     location.hash = "readiness/" + event.target.value;
   };
+  bindInterview(app);
   const rows = Array.from(app.querySelectorAll(".evidence-row"));
   rows.forEach((row, i) => watchHistory(ui, row, skills[i].key));
   const input = app.querySelector(".evidence-matrix input");
@@ -204,7 +212,7 @@ export async function readiness(ui, role = "linux-admin") {
     const value = input.value.trim().toLowerCase();
     rows.forEach((row, i) => {
       const s = skills[i];
-      const matches = { all: true, due: due(s), missing: !s.covered, covered: s.covered };
+      const matches = { all: true, gap: !s.met, limit: !s.met && s.available_level<s.target, due: due(s), missing: !s.covered, covered: s.covered };
       row.hidden = !matches[select.value] || !s.title.toLowerCase().includes(value);
     });
     app.querySelector(".evidence-matrix .empty-state").hidden = rows.some((r) => !r.hidden);

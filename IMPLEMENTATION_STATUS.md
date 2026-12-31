@@ -185,4 +185,17 @@ Phase 6 adds [local coaching](docs/incident-simulator/local-coaching.md) and sch
 All released scorecards include offline practice recommendations. An optional adapter selects a variation, hint style and follow-up exercise.
 The web service supports a test adapter and an isolated, pinned Ollama model. Both require explicit opt-in.
 Tests use a local HTTP double. Real model quality, latency and resource use remain unverified.
-The next proposed milestone is Phase 7 career and portfolio features. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).
+
+## Career and portfolio
+
+Phase 7 adds six profiles to the original two. The [career guide](docs/learning/career-portfolio.md) describes the measures.
+The dashboard shows simulation outcomes, repeated gaps, assessment limits, role interview practice and suggested assignments.
+Schema 14 adds private workbooks for 15 fictional clients. Self-reviews cannot grant proficiency.
+Completed workbooks and released incident submissions have private Markdown previews. Publication remains manual.
+
+## Release quality
+
+Phase 8 adds offline recovery, privacy, concurrency, performance and browser acceptance checks.
+See the [release assessment](docs/qa/career-release.md) for evidence, exclusions and remaining human checks.
+The [original roadmap](docs/roadmap/allsafe-ops-career-readiness.md) includes further work outside the simulated release.
+Live Proxmox commissioning, real model evaluation and the rest of the incident catalog remain separate.

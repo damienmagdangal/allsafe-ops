@@ -54,7 +54,8 @@ The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 w
 The [mock API](../allsafe_ops/incidents/__init__.py) scopes every ticket, draft, submission and timeline to the authenticated owner.
 Administrators can stop all mocks. The incident API does not let administrators read another account's report.
 The generic audit records contain state names and opaque incident IDs. The private timeline also contains synthetic observations.
-No mock enters the delivery outbox, guest provider queue, knowledge base or portfolio export.
+No mock enters the delivery outbox, guest provider queue, knowledge base or legacy guest assessment export.
+An owner can request a separate [case study](learning/career-portfolio.md#export-safely) only after report validation, review and cleanup.
 
 The server holds active configuration in a separate SQLite table. Protect database files and backups as private training material.
 The public response models omit unrequested hints, hidden changes and ground truth before disclosure.
@@ -96,3 +97,12 @@ The grader cannot detect outside assistance or judge prose quality. Treat indepe
 Use synthetic labels and notes. An inventory can describe internal infrastructure. Protect JSON downloads and include the SQLite data directory in your backup plan. The app treats addresses as text. It never scans the network or starts a remote session from the inventory.
 
 Only the signed-in learner can retrieve their inventory and case history through the application. The KMS keeps new recovery and handover articles private until publication. Review each draft for sensitive details before publishing. A handover remains in shift history after you delete the KMS draft.
+
+## Portfolio privacy
+
+Only the authenticated owner can read and save workbooks. Writes require CSRF and the current revision.
+Treat workbook prose as private data. Use synthetic examples. Keep the database and backups outside public directories.
+The server builds Markdown from reviewed text, selected options and numeric results.
+It omits learner prose, raw events, account details, attachments and reference commands.
+Review the exact preview before download. There is no publishing endpoint.
+A learner can self-report a completed project. This cannot create verified evidence or alter a scorecard.

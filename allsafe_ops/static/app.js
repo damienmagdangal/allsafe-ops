@@ -1255,7 +1255,7 @@ async function route(focusContent = false) {
     model = overview;
     const isPathway = Object.hasOwn(pathways, key);
     const parent = isPathway ? "dashboard" :
-      { run: "desk", scenario: "labs", article: "knowledge", placements: "assessment" }[key] || key || "dashboard";
+      { run: "desk", scenario: "labs", article: "knowledge", placements: "assessment", projects: "readiness" }[key] || key || "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
     document.querySelectorAll(".nav-link").forEach((n) => {
       const current = n.hash === "#" + parent;
@@ -1279,6 +1279,11 @@ async function route(focusContent = false) {
       app.innerHTML = '<p role="status">Loading work samples…</p>';
       const { placements } = await import("./placements.js");
       await placements({ app, api, esc, heading, link, model, notice, active: () => seq === generation }, id, mode);
+    }
+    else if (key === "projects") {
+      app.innerHTML = '<p role="status">Loading private portfolio…</p>';
+      const { portfolio } = await import("./portfolio.js");
+      await portfolio({ app, api, esc, heading, link, panel, notice, active: () => seq === generation }, id, mode);
     }
     else if (key === "readiness") {
       app.innerHTML = '<p role="status">Loading your evidence…</p>';
@@ -1340,6 +1345,7 @@ async function route(focusContent = false) {
           "Review guest checks or take an independent work sample.",
           '<div class="actions">' + link("placements", "Practical placements", "btn primary") +
             link("readiness", "Career readiness", "btn") +
+            link("projects", "Portfolio projects", "btn") +
             '<a class="btn" href="/api/portfolio">Export portfolio</a></div>',
         ) +
         panel(

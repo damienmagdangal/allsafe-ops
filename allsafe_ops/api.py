@@ -18,6 +18,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from websockets.asyncio.client import connect as wsconnect
 
 from . import (
+    career,
     events,
     incidents,
     inventory,
@@ -26,6 +27,7 @@ from . import (
     night_shift,
     operations,
     placements,
+    portfolio as projects,
     readiness,
     sql,
 )
@@ -50,6 +52,8 @@ app.include_router(night_shift.router)
 app.include_router(network.router)
 app.include_router(sql.router)
 app.include_router(readiness.router)
+app.include_router(projects.router)
+app.include_router(career.router)
 app.include_router(placements.router)
 app.include_router(incidents.router)
 app.include_router(incidents.lab_router)

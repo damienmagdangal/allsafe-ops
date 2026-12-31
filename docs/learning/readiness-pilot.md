@@ -1,5 +1,7 @@
 # Career readiness pilot
 
+See the [eight current profiles and project guide](career-portfolio.md) for the Phase 7 extension.
+
 Phase 1 adds a read-only view of your own evidence. It works with the web service alone.
 See the [handbook](../USER_GUIDE.md#check-career-readiness) and the [upgrade procedure](../DEPLOYMENT.md#upgrade-an-existing-installation).
 
