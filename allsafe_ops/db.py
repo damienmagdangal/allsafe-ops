@@ -48,7 +48,7 @@ def migrate():
                 time.sleep(0.1)
         db.execute("BEGIN IMMEDIATE")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11) or (
+        if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) or (
             version
             and not db.execute(
                 "SELECT 1 FROM sqlite_master WHERE name='runs'"

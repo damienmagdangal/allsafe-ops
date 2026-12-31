@@ -35,6 +35,11 @@ A lease generation prevents stale operations. A model fingerprint checks continu
 Web requests and worker housekeeping share the same reconciliation logic. Unverified cleanup retains the reservation.
 The [live architecture proposal](architecture/incident-simulator.md) requires separate isolation and identity checks before any live integration.
 
+Migration 012 records a policy for each new incident and links typed observations to event revisions.
+The [assessment service](../allsafe_ops/incidents/assessment.py) checks the frozen draft and relevant observations against the validated fault.
+It saves one immutable score per verdict. A separate view limits practice history to reviewed, archived tickets.
+The readiness service displays this evidence separately from proficiency. Older incidents retain their previous checks.
+
 ## Competency evidence
 
 [Career readiness](learning/readiness-pilot.md) reads account-scoped evidence from SQLite.

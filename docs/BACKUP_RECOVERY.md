@@ -5,6 +5,8 @@ Restore the same application version into an empty directory. From Bash run `ALL
 
 Pause timed mock incidents before taking a backup. Active timers include downtime.
 An encrypted backup includes private models, saved drafts, submissions, hints and activity.
+Schema 12 backups also include private observations, scoring policies and released or pending scorecards.
+Verify a reviewed ticket against its original score after restore.
 After restore, verify the queue and timeline with the original account. A paused standard mock requires an explicit resume.
 
 An open [Proxmox rehearsal](incident-simulator/proxmox-rehearsal.md#recover-a-reservation) enters recovery in the backup copy.

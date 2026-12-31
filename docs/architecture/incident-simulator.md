@@ -1,5 +1,7 @@
 # Incident simulator architecture proposal
 
+**Phase 5 update** — New simulation tickets use [evidence-based assessment](../incident-simulator/assessment-rubric.md).
+
 **Phase 4 update** — The optional [Proxmox rehearsal](../incident-simulator/proxmox-rehearsal.md) models one guest locally.
 
 **Phase 3 update** — The [mock pilot](../incident-simulator/mock-pilot.md) documents the implemented subset and HTTP contract.

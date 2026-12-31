@@ -11,7 +11,7 @@ from pydantic import Field, model_validator
 
 from ..db import localday, now, transaction
 from ..security import Input, authenticate, admin
-from . import engine, fixture, lab, pve
+from . import assessment, engine, fixture, lab, pve
 
 router = APIRouter(prefix="/api/incidents")
 User = Annotated[dict, Depends(authenticate)]
@@ -44,6 +44,10 @@ class Report(Input):
     recovery: Note = ""
     prevention: Note = ""
     lessons: Note = ""
+
+
+class Draft(Report):
+    diagnosis: assessment.Diagnosis | None = None
 
 
 class Action(Input):
@@ -132,6 +136,8 @@ class Attempt(Input):
     hints: int
     report: Report
     result: Result | None
+    diagnosis: assessment.Diagnosis | None
+    assessment: assessment.Scorecard | None
 
 
 class Review(Input):
@@ -154,6 +160,9 @@ class Lease(Input):
 
 
 class Detail(Summary):
+    weights: dict[str, int] | None
+    target_minutes: int | None
+    diagnosis: assessment.Diagnosis | None
     offline_draft: bool
     lab: Lease | None
     report: Report
@@ -182,12 +191,19 @@ def show(db, r, stamp, response):
         and len(attempts) < 3
         and attempts[-1]["result"]["reason"] != "New operational risk"
     )
+    policy = assessment.policy_for(db, r["id"])
+    report, diagnosis = engine.split_report(r["report"])
     return Detail(
+        target_minutes=policy["target"] if policy else None,
+        weights=dict(zip(assessment.DEFAULTS, policy["weights"], strict=True))
+        if policy
+        else None,
+        diagnosis=diagnosis,
         **summary(r, stamp).model_dump(),
         offline_draft=r["state"] == "PAUSED_OFFLINE"
         and lab.current(db)["previous"] == "IN_PROGRESS",
         lab=lab.history(db, r["id"]) if r["mode"] == lab.MODE else None,
-        report=json.loads(r["report"]),
+        report=report,
         attempts=attempts,
         can_retry=retry,
         review=json.loads(r["review"]) if r["review"] else None,
@@ -249,7 +265,12 @@ def queue(user: User, before: str | None = None):
             count(*) FILTER(WHERE closed IS NULL) active FROM incidents WHERE uid=?""",
             (uid,),
         ).fetchone()
+        independent = db.execute(
+            "SELECT count(*) FROM reviewed_practice WHERE uid=? AND independent=1",
+            (uid,),
+        ).fetchone()[0]
         return dict(
+            independent=independent,
             items=[summary(row, stamp) for row in rows[:10]],
             cursor=rows[9]["id"] if len(rows) > 10 else None,
             **dict(stats),
@@ -331,8 +352,20 @@ def update(id, data, user, match, response):
                 )
                 if r["state"] != "IN_PROGRESS" and not offline_draft:
                     raise HTTPException(409, "The report is locked.")
-                r["report"] = data.model_dump_json()
+                previous = json.loads(r["report"])
+                r["report"] = data.model_dump_json(exclude_none=True)
                 engine.event(db, r, stamp, "Report draft saved")
+                if (
+                    data.diagnosis
+                    and data.diagnosis.test
+                    and data.hypotheses.strip()
+                    and (
+                        previous.get("hypotheses") != data.hypotheses
+                        or previous.get("diagnosis", {}).get("test")
+                        != data.diagnosis.test
+                    )
+                ):
+                    assessment.record(db, r, "hypothesis", data.diagnosis.test)
                 engine.persist(db, r)
             else:
                 engine.act(db, r, stamp, data)
@@ -340,7 +373,7 @@ def update(id, data, user, match, response):
 
 
 @router.put("/{id}/report")
-def save(id: str, data: Report, user: User, match: Match, response: Response) -> Detail:
+def save(id: str, data: Draft, user: User, match: Match, response: Response) -> Detail:
     return update(id, data, user, match, response)
 
 

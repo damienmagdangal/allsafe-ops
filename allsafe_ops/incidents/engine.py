@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from ..db import audit, identifier, localday
-from . import fixture, observer, lab, pve
+from . import assessment, fixture, observer, lab, pve
 
 FLOW = {
     "REQUESTED": {"PROVISIONING"},
@@ -229,6 +229,7 @@ def prepare(db, user, stamp, data, key, body, difficulty):
             data.mode,
         ),
     )
+    assessment.enroll(db, id, difficulty, data.minutes)
     r = owned(db, user["id"], id)
 
     def stage(state):
@@ -280,22 +281,37 @@ def prepare(db, user, stamp, data, key, body, difficulty):
 
 
 def verdicts(db, id):
-    return [
-        dict(
-            revision=x["revision"],
-            submitted=x["submitted"],
-            elapsed=x["elapsed"],
-            hints=x["hints"],
-            report=json.loads(x["report"]),
-            result=json.loads(x["result"]) if x["result"] else None,
-        )
-        for x in db.execute(
-            """SELECT s.*,v.result FROM incident_reports s
-              LEFT JOIN incident_verdicts v USING(incident,revision)
+    rows = db.execute(
+        """SELECT s.*,v.result,
+                     CASE WHEN i.closed IS NOT NULL AND i.review IS NOT NULL THEN c.card END AS released
+              FROM incident_reports s JOIN incidents i ON i.id=s.incident
+              LEFT JOIN incident_scores c ON c.incident=s.incident AND c.revision=s.revision
+              LEFT JOIN incident_verdicts v ON v.incident=s.incident AND v.revision=s.revision
               WHERE s.incident=? ORDER BY s.revision""",
-            (id,),
+        (id,),
+    )
+    attempts = []
+    for x in rows:
+        report, diagnosis = split_report(x["report"])
+        attempts.append(
+            dict(
+                revision=x["revision"],
+                submitted=x["submitted"],
+                elapsed=x["elapsed"],
+                hints=x["hints"],
+                report=report,
+                diagnosis=diagnosis,
+                assessment=json.loads(x["released"]) if x["released"] else None,
+                result=json.loads(x["result"]) if x["result"] else None,
+            )
         )
-    ]
+    return attempts
+
+
+def split_report(raw):
+    report = json.loads(raw)
+    diagnosis = report.pop("diagnosis", None)
+    return report, diagnosis
 
 
 def assess(db, r, stamp, env):
@@ -321,6 +337,7 @@ def assess(db, r, stamp, env):
         "INSERT INTO incident_verdicts VALUES(?,?,?,?)",
         (r["id"], revision, stamp, json.dumps(result)),
     )
+    assessment.assess(db, r, revision, result, env)
     r["outcome"] = result["outcome"]
     event(db, r, stamp, result["reason"], result["outcome"])
     if result["outcome"] == "RESOLVED":
@@ -393,10 +410,8 @@ def apply_action(db, r, stamp, data):
         archive(db, r, stamp, "SURRENDERED", env)
         return
     elif action == "submit":
-        if (
-            not all(value.strip() for value in json.loads(r["report"]).values())
-            or r["report"] == "{}"
-        ):
+        report, _ = split_report(r["report"])
+        if len(report) != 12 or not all(value.strip() for value in report.values()):
             raise HTTPException(
                 422, "Complete all twelve report fields before submission."
             )
@@ -409,8 +424,10 @@ def apply_action(db, r, stamp, data):
     elif action == "hint" and r["hints"] < 5:
         r["hints"] += 1
         event(db, r, stamp, f"Hint {r['hints']} requested")
+        assessment.record(db, r, "hint")
     elif action == "probe" and data.target in fixture.PROBES:
         event(db, r, stamp, fixture.probe(env, data.target))
+        assessment.probe(db, r, env, data.target)
     elif action in ("change", "restart"):
         if action == "restart":
             env["running"] = env["saved"].copy()
@@ -431,6 +448,14 @@ def apply_action(db, r, stamp, data):
             (json.dumps(env), r["id"]),
         )
         event(db, r, stamp, label)
+        live = env["running"]
+        assessment.record(
+            db,
+            r,
+            action,
+            data.target,
+            unsafe=live["access"] != "private" or live["monitor"] != "transaction",
+        )
     else:
         raise HTTPException(409, "Select an available action.")
     if not r["closed"]:

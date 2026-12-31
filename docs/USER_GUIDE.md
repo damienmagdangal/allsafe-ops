@@ -21,6 +21,12 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 4. Save your draft. Select **Pause** before leaving. Unpaused timers continue while the server is off.
 5. Test the repair. Submit the report and review the checks. Select **Incident queue** to return to history.
 
+For a new ticket, record a hypothesis and select a planned test before running the probe.
+Attach original probes to **Evidence collected**. Select a primary mechanism, HTTP effect and any contributor.
+Cite the change in **Resolution steps**. Cite the successful client test in **Verification performed**.
+After review, expand the [assessment rows](incident-simulator/assessment-rubric.md) to see earned points and missing evidence.
+Find your recent simulations under **Career readiness → Incident investigation and handover**.
+
 Read the [mock guide](incident-simulator/mock-pilot.md) for scoring, retries and disclosure rules.
 The simulator works without a VM. The Service Desk keeps your existing guest workflows.
 

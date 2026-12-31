@@ -61,6 +61,11 @@ The public response models omit unrequested hints, hidden changes and ground tru
 A submitted report cannot declare a pass. The observer checks the model using fresh synthetic requests.
 The model accepts only enumerated changes. No incident route can run shell commands, connect to Proxmox or call a model provider.
 
+The assessment service reads server-recorded facts and the frozen report. The browser cannot set a score or self-award credit.
+Keep private probe facts, scoring records and backups outside static assets.
+The learner receives score details only after review and cleanup. Failed attempts remain blind during retries.
+An incident score cannot grant live competency credit.
+
 The [Proxmox rehearsal](incident-simulator/proxmox-rehearsal.md) uses synthetic policy and agent replies.
 It cannot attest to real isolation, access rights or physical capacity.
 The browser cannot supply an endpoint, enrollment, shell input or token. Inventory records cannot enroll a guest.

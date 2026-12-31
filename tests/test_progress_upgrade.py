@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(11):
+        for version in range(12):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 11
+                        conn.execute("PRAGMA user_version").fetchone()[0], 12
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,55 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_11_preserves_active_rehearsal_and_legacy_scoring(self):
+        from allsafe_ops.incidents import Action, Report, engine, fixture, lab, pve
+
+        self.original(11)
+        stamp = "2026-01-01T00:00:00+00:00"
+        env = fixture.provision("synthetic")
+        fixture.apply(env, fixture.generate(env, "beginner", "synthetic"))
+        with db.transaction() as conn:
+            conn.execute(
+                """INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,state,report,mode,since)
+                VALUES('example',1,'synthetic-key','{}','2026-01-01',?,'beginner','IN_PROGRESS',?,'pve_mock',?)""",
+                (
+                    stamp,
+                    json.dumps({name: "Original note" for name in Report.model_fields}),
+                    stamp,
+                ),
+            )
+            conn.execute(
+                "INSERT INTO incident_private VALUES('example',?)", (json.dumps(env),)
+            )
+            conn.execute(
+                "INSERT INTO lab_device(slot,power,inventory) VALUES(1,'running',?)",
+                (json.dumps(pve.inventory()),),
+            )
+            conn.execute(
+                """INSERT INTO lab_leases(slot,incident,expires,state,seed,checkpoint)
+                VALUES(1,'example','2026-01-01T02:00:00+00:00','ACTIVE','synthetic',?)""",
+                (lab.fingerprint(env),),
+            )
+            original = dict(lab.current(conn))
+        db.migrate()
+        db.migrate()
+        with patch.dict(os.environ, ALLSAFE_OPS_PVE_MOCK="1"), db.transaction() as conn:
+            self.assertEqual(dict(lab.current(conn)), original)
+            row = engine.owned(conn, 1, "example")
+            engine.act(
+                conn,
+                row,
+                stamp,
+                Action(action="change", target="service", value="running"),
+            )
+            engine.act(conn, row, stamp, Action(action="submit"))
+            self.assertIsNone(lab.current(conn))
+            attempt = engine.verdicts(conn, "example")[0]
+            self.assertEqual(attempt["result"]["restoration"], 25)
+            self.assertEqual(attempt["report"]["summary"], "Original note")
+            self.assertIsNone(attempt["assessment"])
+            self.assertFalse(db.rows(conn, "SELECT * FROM reviewed_practice"))
 
     def test_schema_10_keeps_mock_reports_and_fixture(self):
         self.original(10)

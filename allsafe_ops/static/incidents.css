@@ -48,3 +48,18 @@
 }
 .incident .incident-attach:hover { text-decoration: underline; }
 .incident .incident-message:empty { display: none; }
+
+.incident-policy, .incident-grade {
+  border: 1px solid var(--border); border-radius: .7rem; padding: 1rem;
+  background: var(--surface-soft);
+}
+.incident-grade { margin-block: 1rem; }
+.incident-grade .incident-row { padding-inline: 0; font-size: 1.08rem; }
+.incident-grade small { margin-block: .8rem; }
+.incident-grade details { border-top: 1px solid var(--border); padding-block: .3rem; }
+.incident-grade summary strong { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.incident-grade ul { padding-left: 1.4rem; margin-block: .35rem .75rem; }
+.incident #mock-report h3 { margin-top: 1rem; }
+@media (max-width: 34rem) {
+  .incident-grade summary strong { float: none; display: block; }
+}

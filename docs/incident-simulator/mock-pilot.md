@@ -66,11 +66,13 @@ Before disclosure, you can retry a safe repair. The limit is three submissions p
 A critical safety failure ends retries. Select **Finish and review** to release the solution and close the case.
 Each submission retains its own report, elapsed time, hint count and validation result.
 
-Only the restoration component is scored. A durable repair earns 25 points.
+A durable repair earns 25 restoration points on the original scale.
 A temporary fix earns 12. Summary-only recovery earns 10. A failed repair earns zero.
-Inconclusive checks receive no score. The app does not grade free text or grant competency credit for mock incidents.
-The queue counts resolutions without in-app hints. It cannot detect external help.
-The [full assessment rubric](assessment-rubric.md) remains a later phase.
+New tickets use the [100-point assessment](assessment-rubric.md#phase-5-simulation-assessment).
+Select a planned diagnostic test and save your hypothesis before running it.
+Attach original observations to the evidence field. Cite the change and final client check in the handover.
+Open the full score after final review and cleanup. Older tickets retain their restoration checks.
+Simulation results stay separate from live competency levels.
 
 ## Operator notes
 
@@ -118,3 +120,20 @@ Preparation and validation run synchronously. Each successful write returns the 
 Use `accept`, `probe`, `change`, `restart`, `hint`, `pause`, `resume`, `submit`, `reassess`, `retry`, `finish`, `surrender` or `cancel`.
 No endpoint accepts a command, host, credential, verdict or scenario identifier.
 The [architecture proposal](../architecture/incident-simulator.md) describes future integrations separately.
+
+### Assessment fields
+
+New ticket details include `weights` and `target_minutes`. The untimed target is null.
+The draft PUT accepts the twelve text fields and an optional `diagnosis` object.
+It replaces the previous draft. Send the complete diagnosis with each edit.
+
+| Key | Accepted values |
+|---|---|
+| `test` | A probe key from the ticket or an empty string |
+| `primary`, `contributor` | `service`, `ports`, `paths`, `access`, `monitor` or an empty string |
+| `effect` | Initial POST status as a string. Use `201`, `403`, `404`, `502` or an empty string. |
+
+Read `diagnosis` alongside `report` on the ticket and each attempt.
+The attempt retains its original `result`. Its `assessment` is null until the reviewed ticket is archived.
+The released assessment includes seven dimensions, the score, band, assistance, independent result and unmet requirements.
+The queue returns an `independent` count. No write accepts points, gates or a verdict.

@@ -57,6 +57,8 @@ class Summary(BaseModel):
     knowledge: int
     practical: int
     placements: int
+    mock_attempts: int
+    mock_independent: int
     placement: str | None
     prerequisites: list[str]
     missing: list[str]
@@ -109,7 +111,17 @@ class PlacementResult(BaseModel):
     score: float
 
 
+class PracticeResult(BaseModel):
+    id: str
+    number: str
+    closed: str
+    score: int
+    independent: bool
+    hints: int
+
+
 class History(BaseModel):
+    incidents: list[PracticeResult]
     items: list[Observation]
     previous: list[PriorPass]
     placements: list[PlacementResult]
@@ -264,6 +276,19 @@ def project(db, uid, role, clock):
     ):
         grouped[row["skill"]].append(row)
     placements = {module.skill: slug for slug, module in MODULES.items()}
+    # Simulated outcomes have their own counts. Never feed these into measure().
+    practice = {
+        r["skill"]: (r["attempts"], r["passes"])
+        for r in db.execute(
+            """SELECT skill,count(*) attempts,sum(independent) passes
+           FROM reviewed_practice WHERE uid=? GROUP BY skill""",
+            (uid,),
+        )
+    }
+    practice["ops.incident"] = (
+        sum(v[0] for v in practice.values()),
+        sum(v[1] for v in practice.values()),
+    )
     states = {k: measure(grouped[k], v.version, clock) for k, v in SKILLS.items()}
     done = {
         r[0]
@@ -287,6 +312,8 @@ def project(db, uid, role, clock):
                 target=target,
                 available_level=4 if key in placements else ceilings[key],
                 placements=state.placements,
+                mock_attempts=practice.get(key, (0, 0))[0],
+                mock_independent=practice.get(key, (0, 0))[1],
                 placement=placements.get(key),
                 level=state.level,
                 current=state.current,
@@ -446,7 +473,19 @@ def history_page(db, uid, key, cursor, limit):
             (uid, key),
         ):
             recent.append(PlacementResult(**dict(row)))
+    incidents = []
+    if cursor is None:
+        incidents = [
+            PracticeResult(**dict(r))
+            for r in db.execute(
+                """SELECT id,number,closed,score,independent,hints FROM reviewed_practice
+               WHERE uid=? AND (skill=? OR ?='ops.incident')
+               ORDER BY closed DESC,id DESC LIMIT 5""",
+                (uid, key, key),
+            )
+        ]
     return History(
+        incidents=incidents,
         previous=previous,
         placements=recent,
         items=[item for _, item in entries[:limit]],

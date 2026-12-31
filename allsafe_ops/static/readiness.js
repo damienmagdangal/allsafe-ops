@@ -40,12 +40,17 @@ function watchHistory({ api, active, esc, link }, row, key) {
           page.placements.map((p) => `<p>${link("placements/review/" + p.id,
             date(p.finished) + " · " + p.state + " · L" + p.level + " · " + p.score + "/100")} · ${p.hints} hints</p>`).join("");
       }
+      if (page.incidents.length) {
+        row.querySelector(".mock-recent").innerHTML = "<h3>Recent incident practice</h3>" +
+          page.incidents.map((p) => `<p>${link("incidents/" + p.id, p.number)} · ${date(p.closed)} · ${p.score}/100 ·
+          ${p.independent ? "Independent simulation" : "Practice only"} · ${p.hints} hints</p>`).join("");
+      }
       if (page.previous.length) {
         row.querySelector(".prior-passes").innerHTML = "<h3>Earlier course passes</h3>" +
           page.previous.map((p) => `<p>${date(p.at)} · ${esc(p.title)} · ${esc(p.track)}</p>`).join("");
       }
       cursor = page.cursor;
-      status.textContent = list.children.length || page.previous.length || row.querySelector(".placement-recent").textContent
+      status.textContent = list.children.length || page.previous.length || row.querySelector(".placement-recent").textContent || row.querySelector(".mock-recent").textContent
         ? "" : "No recorded evidence yet. Earlier course passes remain in your learning track.";
       more.hidden = cursor === null;
       more.textContent = "Show older results";
@@ -140,7 +145,9 @@ export async function readiness(ui, role = "linux-admin") {
         </div>
         ${s.placement ? `<div class="actions">${link("placements/" + s.placement, "Open placement", "btn")}
           <span>${passes(s.placements, "work sample")}</span></div>` : ""}
-        <h3>Evidence history</h3><div class="placement-recent"></div>
+        ${s.mock_attempts ? `<p>Simulation practice · ${s.mock_independent} of ${s.mock_attempts} reviews met the independent standard.
+          These results do not raise your skill level.</p>` : ""}
+        <h3>Evidence history</h3><div class="placement-recent"></div><div class="mock-recent"></div>
         <ol></ol><p class="muted" role="status"></p><button type="button" hidden>Show older results</button>
         <div class="prior-passes"></div>
       </div></details>`;

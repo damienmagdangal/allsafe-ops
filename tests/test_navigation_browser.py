@@ -620,6 +620,13 @@ class Navigation(unittest.TestCase):
             expect(page.get_by_role("button", name="Accept ticket")).to_be_visible()
             layout()
             click("Accept ticket")
+            click("Record hypothesis and planned test")
+            page.get_by_label("Planned diagnostic test").select_option("status")
+            page.get_by_label("Hypotheses investigated").fill(
+                "Test whether a listener is available."
+            )
+            click("Test a client transaction")
+            click("Compare monitoring and control route")
             click("Inspect service and listener")
             expect(page.locator(".incident-message")).to_contain_text("stopped")
             page.locator("[data-attach]").first.click()
@@ -633,6 +640,7 @@ class Navigation(unittest.TestCase):
             expect(page.get_by_label("Incident summary")).to_have_value(
                 "Synthetic case <draft>"
             )
+            expect(page.get_by_label("Planned diagnostic test")).to_have_value("status")
             click("Pause")
             click("Resume investigation")
             layout()
@@ -640,16 +648,42 @@ class Navigation(unittest.TestCase):
             page.locator("#mock-value").select_option("running")
             click("Apply change")
             expect(page.locator(".incident-message")).to_contain_text("running")
+            page.locator("#attach-field").select_option("resolution")
+            page.locator("[data-attach]").first.click()
             click("Test a client transaction")
             expect(page.locator(".incident-message")).to_contain_text("201")
+            page.locator("#attach-field").select_option("verification")
+            page.locator("[data-attach]").first.click()
+            click("Test guest access")
+            click("Inspect startup configuration")
+            page.get_by_label("Primary mechanism").select_option("service")
+            page.get_by_label("Initial client POST status").select_option("502")
             for field in page.locator("#mock-report textarea").all():
-                field.fill("Synthetic observations for " + field.get_attribute("name"))
+                if not field.input_value():
+                    field.fill(
+                        "Synthetic observations for " + field.get_attribute("name")
+                    )
             click("Submit report")
             expect(page.get_by_role("heading", name="Incident debrief")).to_be_visible()
             expect(page.locator(".incident-status")).to_contain_text("Resolved")
+            grade = page.locator(".incident-grade")
+            expect(grade).to_contain_text("Independent simulation")
+            expect(grade.locator("details")).to_have_count(7)
+            grade.get_by_text("Root cause", exact=True).click()
+            expect(grade).to_contain_text("Cite pre-repair probes")
             layout()
             page.get_by_role("link", name="Incident queue").click()
             expect(page.locator("#closed-incidents")).to_contain_text("Resolved")
+            page.get_by_role("link", name="Career readiness", exact=True).click()
+            row = page.locator(".evidence-row").filter(
+                has_text="Incident investigation and handover"
+            )
+            row.locator("summary").click()
+            expect(row.locator(".mock-recent")).to_contain_text(
+                "Independent simulation"
+            )
+            row.locator(".mock-recent a").click()
+            expect(page.locator(".incident-grade")).to_be_visible()
             self.assertEqual(errors, [])
 
     @patch.dict(os.environ, ALLSAFE_OPS_PVE_MOCK="1")

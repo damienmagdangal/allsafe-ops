@@ -42,3 +42,10 @@ The rehearsal checks identity, isolation, capacity and fault symptoms. It retain
 Administrators can simulate an outage, reconnect and verify recovery.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 11.
 The [rehearsal guide](docs/incident-simulator/proxmox-rehearsal.md) explains the limits. Live Proxmox access remains unavailable.
+
+## Incident assessment
+
+New mock and rehearsal tickets use a configurable [100-point rubric](docs/incident-simulator/assessment-rubric.md).
+The server checks structured findings, original probes, safe repair, verification, handover references and timing.
+The scorecard separates assistance from technical performance. Career readiness shows simulation history separately.
+Earlier tickets retain their original checks. [Back up before upgrading to schema 12](docs/DEPLOYMENT.md#upgrade-an-existing-installation).

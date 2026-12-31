@@ -2,16 +2,16 @@ import { icon } from "./icons.js";
 
 const fields = {
   summary: ["Incident summary", "Service, window and current status"],
-  impact: ["User impact", "Who is blocked and how"],
-  timeline: ["Timeline", "Detection, action and verification times"],
+  impact: ["User impact", "Name the team, service and blocked operation"],
+  timeline: ["Timeline", "Cite the failed request and successful retest in order, e.g. #12 then #20"],
   observations: ["Initial observations", "Expected and observed behavior"],
   hypotheses: ["Hypotheses investigated", "Which test separated possible causes"],
   evidence: ["Evidence collected", "Reference timeline entries by number and explain the results"],
   cause: ["Root cause", "Explain the mechanism and contributing factors"],
-  resolution: ["Resolution steps", "What changed and why"],
-  verification: ["Verification performed", "Client behavior, access and persistence"],
+  resolution: ["Resolution steps", "Cite the change number and explain why"],
+  verification: ["Verification performed", "Cite the successful client test. Explain access and persistence"],
   recovery: ["Recovery considerations", "Rollback trigger and method"],
-  prevention: ["Preventive recommendations", "Follow-up action and owner"],
+  prevention: ["Preventive recommendations", "Cite a final monitoring or startup check. Name the action and owner"],
   lessons: ["Lessons learned", "What you will do differently"],
 };
 const fmt = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila",
@@ -89,6 +89,7 @@ async function queue(ui) {
     </form>`;
   const metrics = [
     [page.total, "Mock starts"], [page.resolved, "Resolved"], [page.unassisted, "Resolved without hints"],
+    [page.independent, "Independent simulations"],
     [settings.remaining + " / " + settings.limit, "Starts left today"],
   ];
   app.innerHTML = heading("Incident Simulator", "Private mock queue · Synthetic data · No guest connection") +
@@ -180,6 +181,7 @@ function workbench({esc,panel}, item) {
   const hints = item.help.map((h,i)=> `<p><strong>Hint ${i+1}</strong> · ${esc(h)}</p>`).join("");
   return panel("Investigation", `<div class="stack">
     <p>Test the reported symptom. Compare the result with a healthy control. Attach observations to your report before changing a setting.</p>
+    ${item.weights ? '<button type="button" id="plan-probe">Record hypothesis and planned test</button>' : ""}
     <div class="incident-probes">${Object.entries(item.probes).map(([k,v])=>
       `<button type="button" data-probe="${k}">${esc(v)}</button>`).join("")}</div>
     <h3>Mock configuration</h3>
@@ -201,6 +203,63 @@ function report(ui, report, edit) {
       `<div><strong>${title}</strong><p class="incident-report">${ui.esc(report[key] || "—")}</p></div>`).join("")}</div>`;
 }
 
+const mechanisms = {
+  service: "Application unavailable", ports: "Listener and upstream disagree",
+  paths: "Application and forwarded paths disagree", access: "Access policy",
+  monitor: "Monitoring policy",
+};
+const tests = {request:"Client transaction",status:"Service and listener",proxy:"Proxy trace",
+  local:"Local application",health:"Monitoring and control",visitor:"Guest access",boot:"Startup profile"};
+const findings = [
+  ["test","Planned diagnostic test",tests,"No test selected"],
+  ["primary","Primary mechanism",mechanisms,"Unconfirmed"],
+  ["effect","Initial client POST status",{"201":"201","403":"403","404":"404","502":"502"},"Unknown"],
+  ["contributor","Contributing fault",mechanisms,"None identified"],
+];
+
+function diagnosis(data, edit) {
+  return `<div class="incident-grid">${findings.map(([key,title,choices,empty]) =>
+    edit ? `<label>${title}<select name="${key}"><option value="">${empty}</option>
+       ${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${data?.[key]===k ? "selected" : ""}>${v}</option>`).join("")}
+       </select></label>` : `<div><strong>${title}</strong><p>${choices[data?.[key]] || empty}</p></div>`).join("")}</div>`;
+}
+
+function scorecard({esc}, a) {
+  const c = a.assessment;
+  const lines = (items, title) => items.length ? `<strong>${title}</strong><ul>${items.map(x =>
+    `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  return `<section class="incident-grade" aria-label="Simulation assessment">
+    <h3>${c.independent ? "Independent simulation" : "Independent credit withheld"}</h3>
+    ${lines(c.gates,"Requirements to revisit")}
+    <div class="incident-row"><strong>${c.score} / 100 · ${esc(c.band)}</strong>
+    <span>${c.non_time}% excluding time</span></div>
+    <p>${c.cause_supported ? "Diagnosis supported by observations" : "Diagnosis unverified"} ·
+      ${a.hints ? "Assisted · Highest hint " + a.hints + " · First help at " + duration(c.first_hint_seconds) : "No in-app hints"} ·
+      ${c.unassisted_submissions} unassisted submission${c.unassisted_submissions===1 ? "" : "s"}</p>
+    <small>Open each row for evidence. Numbers refer to the activity timeline.</small>
+    ${c.dimensions.map(d=>`<details><summary>
+        <span>${esc(d.title)}</span><strong>${d.earned} / ${d.possible}</strong></summary>
+        ${lines(d.evidence,"Recorded")}${lines(d.missing,"Missing or incomplete")}</details>`).join("")}
+    <small>${esc(c.version)} · Simulation only. Scores use unrounded values.
+      The checks cover structured findings and references. Review the written explanation separately.</small>
+  </section>`;
+}
+
+function rubric({esc}, weights) {
+  return `<details class="incident-policy"><summary>How the 100-point assessment works</summary>
+    <p>${Object.entries(weights).map(([k,v])=>esc(k)+" "+v).join(" · ")}</p>
+    <p>Reproduce the symptom. Compare a control. Write your hypothesis and select a planned test before running it.
+    Cite the probes that distinguish each fault before you change its settings.</p>
+    <p>Keep the change small. Preserve monitoring and access. Test the client and a negative or control case.
+    Inspect startup settings or repeat the transaction. Reference activity numbers such as #12 in your report.</p>
+    <p>Untimed practice earns all time points for safe restoration. Timed work earns full time points within the target
+    and 60% up to 125% of the target. The active time limit still closes the ticket.</p>
+    <p>Independent simulation requires a safe, durable repair without hints, a supported diagnosis,
+    investigation and verification evidence, a change and client test cited in resolution and verification,
+    and at least 80% excluding time. The full score stays private until final review.</p>
+  </details>`;
+}
+
 function results(ui,item) {
   const {panel,esc,link} = ui;
   const attempts = item.attempts.map((a,i) => {
@@ -208,9 +267,12 @@ function results(ui,item) {
     return panel("Submission " + (i+1), `<small>${date(a.submitted)} · ${duration(a.elapsed)} · ${a.hints} hints</small>
     ${result ? `<p><strong>${esc(result.reason)} · ${result.restoration} / 25 restoration points</strong></p>
       ${Object.entries(result.checks).map(([key,ok])=>`<p><span class="${ok ? "good-text" : "warn-text"}">${ok ? "Pass" : "Fail"}</span> · ${esc(key)}</p>`).join("")}
-      <p class="muted">Only service restoration is scored. Your diagnosis, writing and methodology need a separate review.</p>` :
+      ${a.assessment ? scorecard(ui,a) : `<p class="muted">${item.weights ?
+        (item.closed ? "This incident closed without a final review. No scorecard was released." :
+          "The full assessment is available only after final review and cleanup.") :
+        "This earlier ticket has restoration checks only."}</p>`}` :
       "<p>Validation inconclusive. No points awarded. Wait for a stable model before reassessing.</p>"}
-    <details><summary>Submitted report</summary>${report(ui,a.report,false)}</details>`);
+    <details><summary>Submitted report</summary>${a.diagnosis ? diagnosis(a.diagnosis,false) : ""}${report(ui,a.report,false)}</details>`);
   }).reverse().join("");
   const r=item.review;
   return (r ? panel("Incident debrief", `<h3>${esc(r.cause)}</h3><p>${esc(r.resolution)}</p>
@@ -233,7 +295,9 @@ export async function incidents(ui,id) {
       <div><h3>Expected behavior</h3><p>${esc(t.expected)}</p><p>At intake · ${esc(t.monitoring)}</p></div>
       </div><small>${esc(t.environment)} · ${esc(t.priority)} · ${esc(t.severity)} · Assigned to ${esc(t.engineer)} · ${date(item.created)} Manila</small>`)
       : panel("No ticket issued", item.closed ? "Preparation stopped. Return to the queue for a fresh start." : "Preparation stopped before a ticket could be issued.");
-    const timeline=panel("Activity and evidence", `<div class="incident-log" tabindex="0">
+    const timeline=panel("Activity and evidence", `${live && item.weights ? `<label>Attach to
+      <select id="attach-field">${["evidence","timeline","resolution","verification","prevention"].map(k=>
+        `<option value="${k}">${fields[k][0]}</option>`).join("")}</select></label>` : ""}<div class="incident-log" tabindex="0">
       ${[...item.history].reverse().map(event=>`<div class="incident-entry">${esc(event.event)}
       <small>#${event.revision} · ${date(event.at)} · ${duration(event.elapsed)} active</small>
       ${live && event.state==="IN_PROGRESS" ? `<button type="button" class="incident-attach" data-attach="${event.revision}">Attach #${event.revision} to report</button>` : ""}
@@ -242,22 +306,30 @@ export async function incidents(ui,id) {
       <p class="muted">Use synthetic information only. Enter a concise or detailed answer in each field.
       Save before leaving. Each action also saves your edits. Submission freezes this version.</p>
       <div class="actions">${button("save","Save draft")}<span id="draft-state" role="status">Saved on server</span></div>
+      ${item.weights ? `<h3>Diagnostic findings</h3>
+        <p>Record the planned test with your hypothesis before changing settings.
+        Complete the diagnosis after investigation. Cite original probe numbers in Evidence collected.</p>
+        ${diagnosis(item.diagnosis,true)}` : ""}
       ${report(ui,item.report,true)}<div class="actions">${live ? button("submit","Submit report",true) : ""}</div></form>`) :
       Object.values(item.report).some(Boolean) && JSON.stringify(item.report)!==JSON.stringify(item.attempts.at(-1)?.report) ?
-        panel("Saved report", report(ui,item.report,false)) : "";
+        panel("Saved report", (item.diagnosis ? diagnosis(item.diagnosis,false) : "") + report(ui,item.report,false)) : "";
     app.innerHTML=heading(t?.title || "Incident preparation", "Mock training · " + (item.number || "Unassigned"),
       link("incidents","Incident queue","btn")) + `<div class="incident stack">
       <section class="panel incident-card">
         <div><h2 class="incident-status">${status(item)}${item.closed ? " · Archived" : ""}</h2>
         <small>${label(item.difficulty)} · ${item.hints} hints · <output id="mock-clock">${duration(item.elapsed)}</output>
-        ${item.minutes ? " / " + item.minutes + " min" : " · Untimed"}</small></div>
+        ${item.minutes ? " / " + item.minutes + " min" : " · Untimed"}
+        ${item.target_minutes ? " · Resolution target " + item.target_minutes + " min" : ""}</small></div>
         <div class="actions">${controls(item)}</div>
       </section>${leasePanel(ui,item)}${intro}
       <div class="incident-message" role="status">${esc(message)}</div>
+      ${item.weights && !item.closed ? rubric(ui,item.weights) : ""}
       ${results(ui,item)}
       ${live ? `<div class="incident-grid">${workbench(ui,item)}${timeline}</div>` : timeline}
       ${draft}</div>`;
     if (live) {
+      const plan=app.querySelector("#plan-probe");
+      if (plan) plan.onclick=()=>app.querySelector('#mock-report select[name="test"]').focus();
       const setting=app.querySelector("#mock-setting");
       setting.onchange=()=>{
         const value=app.querySelector("#mock-value");
@@ -272,7 +344,7 @@ export async function incidents(ui,id) {
       form.onsubmit=(e)=>e.preventDefault();
       for (const b of app.querySelectorAll("[data-attach]")) b.onclick=()=>{
         const event=item.history.find(e=>e.revision===Number(b.dataset.attach));
-        const input=form.elements.evidence;
+        const input=form.elements[app.querySelector("#attach-field")?.value || "evidence"];
         const next=[input.value,`#${event.revision} · ${date(event.at)} Manila · ${event.event}`].filter(Boolean).join("\n");
         if (next.length>input.maxLength) return notice("Shorten your evidence before attaching another entry.");
         input.value=next;
@@ -318,6 +390,13 @@ export async function incidents(ui,id) {
       return notice("The edit limit has been reached. Keep a local copy of unsaved edits before closing this ticket.");
     const form=app.querySelector("#mock-report");
     const draft=form && Object.fromEntries(new FormData(form));
+    if (draft && item.weights) {
+      draft.diagnosis = {};
+      for (const [k] of findings) {
+        draft.diagnosis[k]=draft[k];
+        delete draft[k];
+      }
+    }
     if (op==="submit") {
       const missing=Object.keys(fields).find(key=>!draft[key].trim());
       if (missing) {
