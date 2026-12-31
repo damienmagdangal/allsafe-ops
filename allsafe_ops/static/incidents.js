@@ -19,7 +19,44 @@ const fmt = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila",
 const date = (stamp) => fmt.format(new Date(stamp));
 const duration = (seconds) => Math.floor(seconds/60) + "m " + String(seconds%60).padStart(2, "0") + "s";
 const label = (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase().replaceAll("_", " ");
-const status = (item) => label(item.outcome || item.state);
+const status = (item) => label(["RECOVERY_REQUIRED","PAUSED_OFFLINE"].includes(item.state)
+  ? item.state : item.outcome || item.state);
+
+function infrastructure(ui, lab) {
+  if (!lab) return "";
+  const operator = lab.operator;
+  let controls = "";
+  if (operator && lab.health !== "stopped") {
+    const action = operator.online ? "disconnect" : "reconnect";
+    controls = `<div class="actions">
+        <button type="button" data-lab="${action}">${operator.online ? "Simulate outage" : "Reconnect model"}</button>
+        ${operator.online && operator.state === "RECOVERY_REQUIRED" ?
+          '<button type="button" data-lab="recover">Verify and recover</button>' : ""}
+        <span class="muted">Administrator · Guest ${ui.esc(operator.power)} · ${label(operator.state)}</span>
+      </div>`;
+  }
+  return ui.panel("Proxmox rehearsal", `<div class="incident-row">
+    <strong>${label(lab.health)} · ${lab.reserved ? "Reserved" : "No active lease"}</strong>
+    <span class="muted">1 simulated guest · 2 vCPU · 2 GiB RAM · 16 GiB disk</span>
+    </div><p>All operations run on synthetic data. The ${lab.minutes}-minute lease includes pauses and outages.</p>
+    ${controls}`);
+}
+
+function leasePanel(ui, item) {
+  const lease = item.lab;
+  if (!lease) return "";
+  const note = {
+    ACTIVE: "The lease continues while you pause the ticket.",
+    OFFLINE: "Access suspended. The active clock is paused. Refresh after the model reconnects.",
+    RECOVERY_REQUIRED: "Access revoked. The slot stays reserved until an administrator verifies recovery.",
+    RELEASED: "Clean baseline verified. The simulated guest is off and its lease has ended.",
+  }[lease.state];
+  return ui.panel("Proxmox rehearsal", `<p>${note}</p>
+    <small>${label(lease.state)} · Lease deadline ${date(lease.expires)} Manila · No live connection</small>
+    <details><summary>Recent lab operations</summary>${lease.actions.map(a =>
+      `<div class="incident-entry">${ui.esc(label(a.operation))} · ${ui.esc(label(a.result))}<small>${date(a.at)}</small></div>`
+    ).join("")}</details>`);
+}
 const button = (action, text, primary = false) =>
   `<button type="button" class="btn ${primary ? "primary" : ""}" data-operation="${action}">${text}</button>`;
 const options = (items) => items.map((v) => `<option>${v}</option>`).join("");
@@ -27,6 +64,7 @@ const options = (items) => items.map((v) => `<option>${v}</option>`).join("");
 async function queue(ui) {
   const {app, api, panel, esc, heading, active, notice} = ui;
   const [page, settings] = await Promise.all([api("incidents"), api("incidents/options")]);
+  const lab = settings.rehearsal ? await api("lab/health") : null;
   if (!active()) return;
   const row = (item) => `<a class="incident-row" href="#incidents/${item.id}">
     <div><strong>${esc(item.number || "Preparation stopped")} · ${esc(item.ticket?.title || "No ticket issued")}</strong>
@@ -35,7 +73,10 @@ async function queue(ui) {
   const current = page.items.find((item) => !item.closed);
   const create = settings.stopped ? "Emergency stop is active. Starts are disabled." :
     !settings.remaining ? "Daily mock limit reached. The allowance resets at midnight in Manila." :
-    `<form id="new-incident"><div class="incident-inputs">
+    `<form id="new-incident">
+      ${lab ? `<label>Environment<select name="mode"><option value="mock">Standard mock</option>
+        <option value="pve_mock" ${lab.available ? "" : "disabled"}>Proxmox rehearsal</option></select></label>` : ""}
+      <div class="incident-inputs">
       <label>Difficulty<select name="difficulty">
       <option value="random">Random</option>${Object.keys(settings.categories).map(k =>
         `<option value="${k}">${label(k)}</option>`).join("")}</select></label>
@@ -53,10 +94,26 @@ async function queue(ui) {
   app.innerHTML = heading("Incident Simulator", "Private mock queue · Synthetic data · No guest connection") +
     `<div class="incident stack">
     <section class="panel incident-kpis">${metrics.map(([n, title]) => `<div><strong>${n}</strong><small>${title}</small></div>`).join("")}</section>
+    ${infrastructure(ui,lab)}
     ${current ? panel("Active incident", row(current)) : panel("New incident", create)}
     ${panel("Incident history", '<div id="closed-incidents"></div><button type="button" id="older-incidents" hidden>Older incidents</button>')}
     <p class="muted">Use diagnostic probes and bounded changes to investigate a mock service. Results measure the simulation only.
     They do not award a live competency level. Times use Manila time.</p></div>`;
+  for (const b of app.querySelectorAll("[data-lab]")) b.onclick = async () => {
+    const action = b.dataset.lab;
+    if (!confirm(action === "recover" ? "Restore the simulated guest and close its held incident?" :
+        "Change connectivity for the shared rehearsal, including any current learner?")) return;
+    b.disabled = true;
+    try {
+      const {generation,revision} = lab.operator;
+      const result = await api("admin/lab/actions","POST",{action,generation,revision});
+      if (active()) {
+        await queue(ui);
+        if (action === "recover") notice(result.reserved ? "Verification failed. Reservation retained." : "Rehearsal recovered.");
+      }
+    } catch (error) { if (active()) notice(error.message); }
+    finally { b.disabled = false; }
+  };
   const form = app.querySelector("#new-incident");
   if (form) {
     const fill = () => {
@@ -70,8 +127,8 @@ async function queue(ui) {
     let key, previous;
     form.onsubmit = async (event) => {
       event.preventDefault();
-      const {difficulty,category,minutes} = Object.fromEntries(new FormData(form));
-      const payload = { difficulty, categories: category ? [category] : [], minutes: Number(minutes) || null };
+      const {difficulty,category,minutes,mode="mock"} = Object.fromEntries(new FormData(form));
+      const payload = { mode, difficulty, categories: category ? [category] : [], minutes: Number(minutes) || null };
       if (previous !== JSON.stringify(payload)) {
         key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
         previous = JSON.stringify(payload);
@@ -107,6 +164,8 @@ async function queue(ui) {
 
 function controls(item) {
   const actions = {
+    PAUSED_OFFLINE: "",
+    RECOVERY_REQUIRED: "",
     READY: button("accept","Accept ticket",true),
     IN_PROGRESS: button("pause","Pause") + button("surrender","Surrender"),
     PAUSED: button("resume","Resume investigation",true),
@@ -114,7 +173,7 @@ function controls(item) {
     ARCHIVED: "",
   };
   const done = (item.can_retry ? button("retry","Investigate again",true) : "") + button("finish","Finish and review");
-  return (actions[item.state] ?? done) + (!item.closed ? button("cancel","Cancel incident") : "");
+  return (actions[item.state] ?? done) + (!item.closed && item.state!=="RECOVERY_REQUIRED" ? button("cancel","Cancel incident") : "");
 }
 
 function workbench({esc,panel}, item) {
@@ -173,17 +232,17 @@ export async function incidents(ui,id) {
       <div><h3>Reported symptoms</h3><p>${esc(t.symptoms)} ${esc(t.observation)}</p><p>${esc(t.impact)}</p></div>
       <div><h3>Expected behavior</h3><p>${esc(t.expected)}</p><p>At intake · ${esc(t.monitoring)}</p></div>
       </div><small>${esc(t.environment)} · ${esc(t.priority)} · ${esc(t.severity)} · Assigned to ${esc(t.engineer)} · ${date(item.created)} Manila</small>`)
-      : panel("No ticket issued", "Preparation checks failed. The model was discarded. Return to the queue for a fresh start.");
+      : panel("No ticket issued", item.closed ? "Preparation stopped. Return to the queue for a fresh start." : "Preparation stopped before a ticket could be issued.");
     const timeline=panel("Activity and evidence", `<div class="incident-log" tabindex="0">
       ${[...item.history].reverse().map(event=>`<div class="incident-entry">${esc(event.event)}
       <small>#${event.revision} · ${date(event.at)} · ${duration(event.elapsed)} active</small>
       ${live && event.state==="IN_PROGRESS" ? `<button type="button" class="incident-attach" data-attach="${event.revision}">Attach #${event.revision} to report</button>` : ""}
       </div>`).join("")}</div>`);
-    const draft=live ? panel("Resolution report", `<form id="mock-report">
+    const draft=(live || item.offline_draft) ? panel("Resolution report", `<form id="mock-report">
       <p class="muted">Use synthetic information only. Enter a concise or detailed answer in each field.
       Save before leaving. Each action also saves your edits. Submission freezes this version.</p>
       <div class="actions">${button("save","Save draft")}<span id="draft-state" role="status">Saved on server</span></div>
-      ${report(ui,item.report,true)}<div class="actions">${button("submit","Submit report",true)}</div></form>`) :
+      ${report(ui,item.report,true)}<div class="actions">${live ? button("submit","Submit report",true) : ""}</div></form>`) :
       Object.values(item.report).some(Boolean) && JSON.stringify(item.report)!==JSON.stringify(item.attempts.at(-1)?.report) ?
         panel("Saved report", report(ui,item.report,false)) : "";
     app.innerHTML=heading(t?.title || "Incident preparation", "Mock training · " + (item.number || "Unassigned"),
@@ -193,7 +252,7 @@ export async function incidents(ui,id) {
         <small>${label(item.difficulty)} · ${item.hints} hints · <output id="mock-clock">${duration(item.elapsed)}</output>
         ${item.minutes ? " / " + item.minutes + " min" : " · Untimed"}</small></div>
         <div class="actions">${controls(item)}</div>
-      </section>${intro}
+      </section>${leasePanel(ui,item)}${intro}
       <div class="incident-message" role="status">${esc(message)}</div>
       ${results(ui,item)}
       ${live ? `<div class="incident-grid">${workbench(ui,item)}${timeline}</div>` : timeline}
@@ -206,6 +265,8 @@ export async function incidents(ui,id) {
         value.disabled=!setting.value;
       };
       setting.onchange();
+    }
+    if (live || item.offline_draft) {
       const form=app.querySelector("#mock-report");
       form.oninput=()=>{ dirty=true; app.querySelector("#draft-state").textContent="Unsaved changes"; };
       form.onsubmit=(e)=>e.preventDefault();
@@ -218,6 +279,8 @@ export async function incidents(ui,id) {
         input.dispatchEvent(new Event("input",{bubbles:true}));
         notice("Evidence added to your draft. Save before leaving.");
       };
+    }
+    if (live) {
       const started=Date.now();
       clock=setInterval(async ()=>{
         if (!active()) return clearInterval(clock);
@@ -269,8 +332,8 @@ export async function incidents(ui,id) {
     try {
       if ((dirty && item.revision<400) || op==="save") {
         item=await write("/report","PUT",draft);
-        if (item.closed) {
-          if (active()) render("This ticket closed before your edits could be saved.");
+        if (item.closed || item.state==="RECOVERY_REQUIRED") {
+          if (active()) render("Access ended before your edits could be saved.");
           return;
         }
         dirty=false;
@@ -279,7 +342,7 @@ export async function incidents(ui,id) {
       if (!active()) return;
       if (op!=="save" && !item.closed) item=await write("/actions","POST",payload);
       if (!active()) return;
-      const observation=!item.closed && ["probe","change","hint","restart"].includes(op);
+      const observation=item.state==="IN_PROGRESS" && ["probe","change","hint","restart"].includes(op);
       render(op==="save" ? "Draft saved" : observation ? item.history.at(-1).event : "");
       if (op==="save") {
         notice("Draft saved");

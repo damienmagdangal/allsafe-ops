@@ -1,5 +1,7 @@
 # Incident simulator architecture proposal
 
+**Phase 4 update** — The optional [Proxmox rehearsal](../incident-simulator/proxmox-rehearsal.md) models one guest locally.
+
 **Phase 3 update** — The [mock pilot](../incident-simulator/mock-pilot.md) documents the implemented subset and HTTP contract.
 The design below predates implementation. The pilot performs bounded local actions synchronously.
 It does not implement a live provider, remote terminal, external model or full grading service.

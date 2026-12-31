@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from ..db import audit, identifier, localday
-from . import fixture, observer
+from . import fixture, observer, lab, pve
 
 FLOW = {
     "REQUESTED": {"PROVISIONING"},
@@ -33,16 +33,22 @@ FLOW = {
     "EXPIRED": {"RESTORING"},
     "RESTORING": {"ARCHIVED"},
 }
-for state in (
+SUSPENDABLE = {
     "READY",
     "IN_PROGRESS",
     "PAUSED",
+    "INCONCLUSIVE",
     "PARTIALLY_RESOLVED",
     "FAILED",
-    "INCONCLUSIVE",
-):
-    FLOW[state].update(("CANCELLED", "EXPIRED"))
+}
+for state in SUSPENDABLE:
+    FLOW[state].update(("PAUSED_OFFLINE", "CANCELLED", "EXPIRED"))
 FLOW["IN_PROGRESS"].add("SURRENDERED")
+FLOW["PAUSED_OFFLINE"] = SUSPENDABLE | {"CANCELLED", "EXPIRED"}
+FLOW["RECOVERY_REQUIRED"] = {"RESTORING"}
+for state in FLOW:
+    if state != "ARCHIVED":
+        FLOW[state].add("RECOVERY_REQUIRED")
 
 
 def seconds(start, end):
@@ -99,6 +105,18 @@ def persist(db, r):
     )
 
 
+def quarantine(db, r, stamp, reason):
+    lab.hold(db, r, stamp, reason)
+    event(
+        db,
+        r,
+        stamp,
+        "Access revoked. Administrator recovery required.",
+        "RECOVERY_REQUIRED",
+    )
+    persist(db, r)
+
+
 def archive(db, r, stamp, reason, env=None):
     if reason != "REVIEWED":
         event(db, r, stamp, reason.replace("_", " ").title(), reason)
@@ -106,7 +124,17 @@ def archive(db, r, stamp, reason, env=None):
     if reason in ("REVIEWED", "SURRENDERED"):
         r["review"] = json.dumps(fixture.debrief(env, r["difficulty"]))
         event(db, r, stamp, "Debrief released", "REVIEWED")
+    finish(db, r, stamp)
+
+
+def finish(db, r, stamp):
     event(db, r, stamp, "Discarding isolated model", "RESTORING")
+    if r["mode"] == lab.MODE:
+        try:
+            lab.release(db, r, stamp)
+        except pve.Denied as exc:
+            quarantine(db, r, stamp, str(exc))
+            return
     db.execute("DELETE FROM incident_private WHERE incident=?", (r["id"],))
     if db.execute(
         "SELECT 1 FROM incident_private WHERE incident=?", (r["id"],)
@@ -124,6 +152,8 @@ def reconcile(db, uid, stamp):
     if not active:
         return
     r = dict(active)
+    if r["state"] == "RECOVERY_REQUIRED":
+        return
     if db.execute("SELECT killed FROM settings").fetchone()[0]:
         archive(db, r, stamp, "CANCELLED")
     elif seconds(r["created"], stamp) >= 30 * 86400 or (
@@ -133,14 +163,60 @@ def reconcile(db, uid, stamp):
             r["elapsed"] = r["minutes"] * 60
             r["since"] = None
         archive(db, r, stamp, "EXPIRED")
+    elif r["mode"] == lab.MODE:
+        lease = lab.current(db)
+        if stamp >= lease["expires"]:
+            archive(db, r, stamp, "EXPIRED")
+        elif not lab.device(db)["online"]:
+            if r["state"] != "PAUSED_OFFLINE":
+                db.execute(
+                    "UPDATE lab_leases SET state='OFFLINE', previous=? WHERE generation=?",
+                    (r["state"], lease["generation"]),
+                )
+                event(
+                    db, r, stamp, "Rehearsal offline. Clock paused.", "PAUSED_OFFLINE"
+                )
+                persist(db, r)
+        else:
+            try:
+                if r["state"] == "PAUSED_OFFLINE":
+                    db.execute(
+                        "UPDATE lab_leases SET state='ACTIVE', previous=NULL WHERE generation=?",
+                        (lease["generation"],),
+                    )
+                    lab.verify(db, r, stamp)
+                    prior = lease["previous"]
+                    event(
+                        db,
+                        r,
+                        stamp,
+                        "Reconnected. Identity and saved model verified.",
+                        "PAUSED" if prior == "IN_PROGRESS" else prior,
+                    )
+                    persist(db, r)
+                else:
+                    lab.verify(db, r, stamp)
+            except pve.Denied as exc:
+                quarantine(db, r, stamp, str(exc))
+
+
+def sweep(db, stamp):
+    lease = lab.current(db)
+    if lease:
+        owner = db.execute(
+            "SELECT uid FROM incidents WHERE id=?", (lease["incident"],)
+        ).fetchone()
+        reconcile(db, owner[0], stamp)
 
 
 def prepare(db, user, stamp, data, key, body, difficulty):
+    if data.mode == lab.MODE:
+        lab.admit(db)
     seed = secrets.token_hex(16)
     id = secrets.token_hex(16)
     db.execute(
-        """INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,minutes)
-        VALUES(?,?,?,?,?,?,?,?)""",
+        """INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,minutes,mode)
+        VALUES(?,?,?,?,?,?,?,?,?)""",
         (
             id,
             user["id"],
@@ -150,6 +226,7 @@ def prepare(db, user, stamp, data, key, body, difficulty):
             stamp,
             difficulty,
             data.minutes,
+            data.mode,
         ),
     )
     r = owned(db, user["id"], id)
@@ -160,7 +237,8 @@ def prepare(db, user, stamp, data, key, body, difficulty):
     event(db, r, stamp, "Requested")
     try:
         stage("PROVISIONING")
-        env = fixture.provision(seed)
+        rehearsal = data.mode == lab.MODE
+        env = lab.reserve(db, r, stamp, seed) if rehearsal else fixture.provision(seed)
         stage("BASELINE_VALIDATION")
         if not observer.healthy(env):
             raise ValueError()
@@ -170,15 +248,31 @@ def prepare(db, user, stamp, data, key, body, difficulty):
         if not fixture.approved(env, difficulty, plan):
             raise ValueError()
         stage("FAULT_APPLICATION")
-        fixture.apply(env, plan)
+        if rehearsal:
+            lab.adapter(db, r, stamp).fault(env, difficulty, plan)
+        else:
+            fixture.apply(env, plan)
         stage("FAULT_VERIFICATION")
         if not observer.reproduced(env, plan):
             raise ValueError()
+        if rehearsal:
+            db.execute(
+                "UPDATE incident_private SET fixture=? WHERE incident=?",
+                (json.dumps(env), id),
+            )
+            lab.save(db, r, stamp, "symptoms")
+    except pve.Denied as exc:
+        quarantine(db, r, stamp, str(exc))
+        return r
     except (ValueError, KeyError, TypeError, TimeoutError):
         archive(db, r, stamp, "ERROR")
         return r
-    db.execute("INSERT INTO incident_private VALUES(?,?)", (id, json.dumps(env)))
-    r["ticket"] = json.dumps(dict(**fixture.ticket(env), engineer=user["name"]))
+    ticket = fixture.ticket(env)
+    if rehearsal:
+        ticket["environment"] = "Proxmox rehearsal · simulated QEMU guest"
+    else:
+        db.execute("INSERT INTO incident_private VALUES(?,?)", (id, json.dumps(env)))
+    r["ticket"] = json.dumps(dict(**ticket, engineer=user["name"]))
     r["number"] = identifier(db, "INC")
     stage("READY")
     persist(db, r)
@@ -234,6 +328,31 @@ def assess(db, r, stamp, env):
 
 
 def act(db, r, stamp, data):
+    if r["mode"] != lab.MODE:
+        return apply_action(db, r, stamp, data)
+    if r["state"] == "RECOVERY_REQUIRED":
+        raise HTTPException(409, "Administrator recovery required.")
+    if data.action == "cancel":
+        archive(db, r, stamp, "CANCELLED")
+        return
+    if r["state"] == "PAUSED_OFFLINE":
+        raise HTTPException(409, "Wait for the rehearsal to reconnect.")
+    # All mock device state lives in this transaction. Roll back the learner change
+    # before retaining the reservation if the post-operation check fails.
+    db.execute("SAVEPOINT checked_action")
+    try:
+        lab.verify(db, r, stamp)
+        apply_action(db, r, stamp, data)
+        if not r["closed"] and r["state"] != "RECOVERY_REQUIRED":
+            lab.save(db, r, stamp, data.action)
+    except pve.Denied as exc:
+        db.execute("ROLLBACK TO checked_action")
+        r.update(owned(db, r["uid"], r["id"]))
+        quarantine(db, r, stamp, str(exc))
+    db.execute("RELEASE checked_action")
+
+
+def apply_action(db, r, stamp, data):
     action = data.action
     if action == "cancel":
         archive(db, r, stamp, "CANCELLED")

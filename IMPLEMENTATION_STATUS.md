@@ -161,5 +161,14 @@ Three synthetic fault types support investigation, five hints, timed practice, r
 The server checks restoration only. It grants no competency credit. Reports require human review for reasoning and writing quality.
 Pause before shutdown to stop the active timer. Keep report text synthetic.
 
-The next proposed milestone is an isolation review for Phase 4. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).
-No Proxmox integration, live fault handler or external model is enabled by this change.
+## Lab orchestration
+
+Phase 4 adds the [Proxmox rehearsal](docs/incident-simulator/proxmox-rehearsal.md) and schema 11.
+The opt-in adapter models one enrolled QEMU guest. It checks identity, policy, quotas, task results and application state.
+The server holds a single reservation through outages, rollback and recovery. The worker can check expiry in the background.
+The incident queue shows availability and administrator controls. The ticket shows the lease and recent operations.
+The default mock and existing Docker and VirtualBox providers retain their workflows.
+
+Live Proxmox transport, real network enforcement, guest agent deployment and SSH remain outside this build.
+Use the [commissioning plan](docs/incident-simulator/lab-isolation.md) before any authorized disposable guest trial.
+The next software milestone is Phase 5 assessment. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).

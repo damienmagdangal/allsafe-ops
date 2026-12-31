@@ -24,6 +24,14 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 Read the [mock guide](incident-simulator/mock-pilot.md) for scoring, retries and disclosure rules.
 The simulator works without a VM. The Service Desk keeps your existing guest workflows.
 
+### Practice a lab outage
+
+If **Environment** appears, select **Proxmox rehearsal** to use the simulated guest.
+The lease includes pauses. Check its deadline in the ticket. Save your draft before leaving.
+If the model goes offline, refresh the ticket. You can still save an active investigation draft.
+After reconnection, refresh and select **Resume investigation**.
+If you see **Recovery required**, contact the training administrator. See the [rehearsal guide](incident-simulator/proxmox-rehearsal.md).
+
 ## Check career readiness
 
 1. Open **Career readiness**. Select a role or **All skills**.

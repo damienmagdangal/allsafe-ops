@@ -651,3 +651,59 @@ class Navigation(unittest.TestCase):
             page.get_by_role("link", name="Incident queue").click()
             expect(page.locator("#closed-incidents")).to_contain_text("Resolved")
             self.assertEqual(errors, [])
+
+    @patch.dict(os.environ, ALLSAFE_OPS_PVE_MOCK="1")
+    def test_pve_rehearsal(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+
+            def click(text):
+                page.get_by_role("button", name=text, exact=True).click()
+
+            def check_width():
+                for width in (320, 1280):
+                    page.set_viewport_size({"width": width, "height": 860})
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"), width
+                    )
+
+            page.goto(url + "/#incidents")
+            page.locator("#new-incident select[name=mode]").select_option("pve_mock")
+            check_width()
+            click("Start incident")
+            click("Accept ticket")
+            expect(page.get_by_text("Recent lab operations")).to_be_visible()
+            page.get_by_label("Incident summary").fill("Synthetic observation")
+            click("Save draft")
+            expect(page.locator(".incident-message")).to_have_text("Draft saved")
+            check_width()
+            page.get_by_role("link", name="Incident queue").click()
+            page.once("dialog", lambda d: d.accept())
+            click("Simulate outage")
+            expect(
+                page.get_by_text("Paused offline", exact=False).first
+            ).to_be_visible()
+            page.locator(".incident-row[href]").first.click()
+            expect(page.get_by_label("Incident summary")).to_have_value(
+                "Synthetic observation"
+            )
+            page.get_by_label("Incident summary").fill("Offline note")
+            click("Save draft")
+            expect(page.locator(".incident-message")).to_have_text("Draft saved")
+            page.get_by_role("link", name="Incident queue").click()
+            page.once("dialog", lambda d: d.accept())
+            click("Reconnect model")
+            expect(page.get_by_role("button", name="Simulate outage")).to_be_visible()
+            page.locator(".incident-row[href]").first.click()
+            click("Resume investigation")
+            expect(page.get_by_label("Incident summary")).to_have_value("Offline note")
+            page.once("dialog", lambda d: d.accept())
+            click("Cancel incident")
+            expect(
+                page.get_by_text("Clean baseline verified.", exact=False)
+            ).to_be_visible()
+            check_width()
+            self.assertEqual(errors, [])

@@ -61,6 +61,13 @@ The public response models omit unrequested hints, hidden changes and ground tru
 A submitted report cannot declare a pass. The observer checks the model using fresh synthetic requests.
 The model accepts only enumerated changes. No incident route can run shell commands, connect to Proxmox or call a model provider.
 
+The [Proxmox rehearsal](incident-simulator/proxmox-rehearsal.md) uses synthetic policy and agent replies.
+It cannot attest to real isolation, access rights or physical capacity.
+The browser cannot supply an endpoint, enrollment, shell input or token. Inventory records cannot enroll a guest.
+Only administrators can simulate outages and recover leases. Their requests require a current generation, revision and CSRF token.
+The emergency stop blocks cleanup until an operator clears it. A failed identity check blocks even a simulated power change.
+Use the separate [isolation plan](incident-simulator/lab-isolation.md) for future commissioning.
+
 ## Practical placements
 
 Use synthetic details in the workspace. The signed-in owner can save a draft, test a change or submit a result.

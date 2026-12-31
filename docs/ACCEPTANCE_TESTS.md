@@ -268,7 +268,7 @@ All live provider and shift flags were disabled. No Proxmox API or external mode
 | Area | Evidence |
 |---|---|
 | SQL grading | The Node suite passed all 17 tests in UTC, Asia/Manila and America/New_York. The generated files matched byte for byte. The SQL API journey passed in all three zones. |
-| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–9, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
+| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–10, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
 | Recovery | [Evidence tests](../tests/test_readiness.py) restore a backup of the evidence ledger, verify session invalidation and compare the profile and history after sign-in. |
 | Privacy and scoring | An administrator could not read another account's history through these routes. Injected providers earned no level. A synthetic pass across all 315 units earned no independent credit. |
 | Navigation | [Chromium tests](../tests/test_navigation_browser.py) check both roles, the matrix, filtering, history retry, keyboard navigation and the offline lesson suggestion. Widths include 320, 360, 768 and 1280 pixels. |
@@ -307,3 +307,17 @@ The [mock tests](../tests/test_incidents.py) use synthetic accounts and temporar
   It resumes work, changes a setting, submits a report and opens the history. Widths include 320, 360 and 1280 pixels.
 
 These tests do not exercise a hypervisor or a live provider.
+
+## Proxmox rehearsal
+
+[Contract tests](../tests/test_lab_rehearsal.py) use a local API double and temporary SQLite databases.
+
+- Check disabled mode, unsupported inputs, capacity limits, token scope, identity mismatch and network policy drift.
+- Race two accounts for one slot. Reject a stale lease generation and a learner request for administrator controls.
+- Withhold a ticket on a stale agent response, timeout or mismatched task. Reverse a change after a failed post-check.
+- Verify draft retention, paused time, reconnection, expired offline reservations, emergency stop and interrupted cleanup.
+- Restore an encrypted backup. Require recovery on the copy. Check that the original lease remains active.
+- Upgrade a populated schema 10 twice. Check the original incident, draft, submitted report and private model.
+- Use [Chromium](../tests/test_navigation_browser.py) to rehearse an outage and resume work at narrow and desktop widths.
+
+The live [commissioning tests](incident-simulator/lab-isolation.md#failure-policy-and-commissioning-tests) remain separate.

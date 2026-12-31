@@ -52,6 +52,7 @@ app.include_router(sql.router)
 app.include_router(readiness.router)
 app.include_router(placements.router)
 app.include_router(incidents.router)
+app.include_router(incidents.lab_router)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
 app.post("/api/login")(sign_in)
 

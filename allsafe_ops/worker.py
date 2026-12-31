@@ -8,6 +8,7 @@ from websockets.asyncio.server import serve
 
 from .db import audit, digest, directory, transaction, MANILA
 from .events import emit, send_one
+from .incidents import maintain_lab
 from .operations import process_one, restart_recovery, schedule
 from .providers import health, provider
 from .scenarios import catalog
@@ -138,6 +139,7 @@ async def run():
 
     async def housekeeping():
         while True:
+            await asyncio.to_thread(maintain_lab)
             states = await asyncio.to_thread(health)
             with transaction() as db:
                 db.execute(

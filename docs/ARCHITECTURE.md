@@ -26,7 +26,13 @@ The [observer](../allsafe_ops/incidents/observer.py) checks client behavior inde
 
 Migration 010 adds private tables. A unique partial index allows one open model per account.
 SQLite serializes starts and revision checks. Each mock operation completes inside a short local transaction.
-The mock has no provider lease. The global emergency stop cancels all open models.
+The standard mock has no provider lease. The global emergency stop cancels standard mocks and blocks rehearsal operations.
+
+Migration 011 adds an optional [Proxmox rehearsal](incident-simulator/proxmox-rehearsal.md).
+The [lease service](../allsafe_ops/incidents/lab.py) reserves one synthetic slot across accounts.
+The [adapter](../allsafe_ops/incidents/pve.py) checks a fixed enrollment before and after simulated operations.
+A lease generation prevents stale operations. A model fingerprint checks continuity across interruptions.
+Web requests and worker housekeeping share the same reconciliation logic. Unverified cleanup retains the reservation.
 The [live architecture proposal](architecture/incident-simulator.md) requires separate isolation and identity checks before any live integration.
 
 ## Competency evidence

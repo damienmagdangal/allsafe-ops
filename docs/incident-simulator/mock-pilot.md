@@ -1,5 +1,7 @@
 # Incident Simulator — mock pilot
 
+This guide describes the standard mock. The optional [Proxmox rehearsal](proxmox-rehearsal.md) adds a simulated guest lease and recovery checks.
+
 Open **Incident Simulator** in the sidebar or use **Service Desk → Incident Simulator**.
 The pilot includes three faults in a synthetic Linux service model.
 It works with the web service and SQLite alone. It needs no VM, worker, API key or paid model.

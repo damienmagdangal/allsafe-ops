@@ -31,6 +31,20 @@ def backup(path, password):
         snapshot.execute(
             "UPDATE runs SET state='recovery' WHERE state NOT IN ('finished','failed')"
         )
+        # A restored copy cannot inherit the original rehearsal's active lease.
+        if snapshot.execute("PRAGMA user_version").fetchone()[0] >= 11:
+            from .incidents import engine, lab
+            from .db import now
+
+            snapshot.row_factory = sqlite3.Row
+            lease = lab.current(snapshot)
+            if lease and lease["state"] != "RECOVERY_REQUIRED":
+                record = dict(
+                    snapshot.execute(
+                        "SELECT * FROM incidents WHERE id=?", (lease["incident"],)
+                    ).fetchone()
+                )
+                engine.quarantine(snapshot, record, now(), "backup")
         snapshot.commit()
         snapshot.execute("VACUUM")
         contents = bytearray(snapshot.serialize())

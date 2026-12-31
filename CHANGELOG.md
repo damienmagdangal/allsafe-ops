@@ -34,3 +34,11 @@ Successful learners can download a Markdown handover. Course progress and fixed 
 Added a [private mock queue](docs/incident-simulator/mock-pilot.md), three fault types, five hints and a resumable report.
 Client probes verify service recovery, access policy and persistence. The pilot scores only restoration.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 10.
+
+## Proxmox rehearsal
+
+Added an optional simulated QEMU guest to the Incident Simulator.
+The rehearsal checks identity, isolation, capacity and fault symptoms. It retains the reservation if cleanup fails.
+Administrators can simulate an outage, reconnect and verify recovery.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 11.
+The [rehearsal guide](docs/incident-simulator/proxmox-rehearsal.md) explains the limits. Live Proxmox access remains unavailable.

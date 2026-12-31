@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(10):
+        for version in range(11):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 10
+                        conn.execute("PRAGMA user_version").fetchone()[0], 11
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,36 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_10_keeps_mock_reports_and_fixture(self):
+        self.original(10)
+        with db.transaction() as conn:
+            conn.execute("""INSERT INTO incidents(id,uid,request_key,request_body,day,created,difficulty,state,report)
+                VALUES('example',1,'synthetic-key','{}','2026-01-01','2026-01-01T00:00:00+00:00',
+                'beginner','PAUSED','{"summary":"draft"}')""")
+            conn.execute(
+                """INSERT INTO incident_private VALUES('example','{"version":1}')"""
+            )
+            conn.execute(
+                """INSERT INTO incident_reports VALUES('example',1,'2026-01-01','{"summary":"earlier"}',0,2)"""
+            )
+            original = dict(conn.execute("SELECT * FROM incidents").fetchone())
+        db.migrate()
+        db.migrate()
+        with closing(db.connect()) as conn:
+            self.assertEqual(
+                dict(conn.execute("SELECT * FROM incidents").fetchone()),
+                dict(original, mode="mock"),
+            )
+            self.assertEqual(
+                conn.execute("SELECT fixture FROM incident_private").fetchone()[0],
+                '{"version":1}',
+            )
+            self.assertEqual(
+                conn.execute("SELECT report FROM incident_reports").fetchone()[0],
+                '{"summary":"earlier"}',
+            )
+            self.assertFalse(db.rows(conn, "SELECT * FROM lab_leases"))
 
     def test_schema_9_saved_placement_survives_incident_upgrade(self):
         from allsafe_ops import placements

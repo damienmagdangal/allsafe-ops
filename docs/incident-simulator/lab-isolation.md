@@ -2,7 +2,8 @@
 
 [Architecture](../architecture/incident-simulator.md) · [Existing security rules](../SECURITY.md) · [Scenario specification](scenario-specification.md)
 
-**Phase 0 status** — Design only. No Proxmox connection, guest operation or network change occurred.
+**Phase 4 status** — The [Proxmox rehearsal](proxmox-rehearsal.md) tests a subset of these rules against synthetic data.
+The live architecture below remains a proposal. No Proxmox connection, guest operation or network change occurred.
 Default all new live features off. If an operator cannot establish isolation, run the mock.
 
 ## Existing constraints

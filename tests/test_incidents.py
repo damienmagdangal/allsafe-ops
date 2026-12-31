@@ -53,7 +53,7 @@ class Models(unittest.TestCase):
                 self.assertEqual(observer.validate(env)["restoration"], 0)
 
 
-class Incidents(unittest.TestCase):
+class IncidentClient(unittest.TestCase):
     def setUp(self):
         root = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(
@@ -124,6 +124,8 @@ class Incidents(unittest.TestCase):
                 self.assertIsNone(conn.execute(f"SELECT 1 FROM {table}").fetchone())
             self.assertIsNone(conn.execute("PRAGMA foreign_key_check").fetchone())
 
+
+class Incidents(IncidentClient):
     def test_blind_admission_and_ownership(self):
         admin = self.login("operator", "Administrator")
         with TestClient(app, base_url="http://localhost") as stranger:

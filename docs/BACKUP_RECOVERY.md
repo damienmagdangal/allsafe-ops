@@ -5,7 +5,12 @@ Restore the same application version into an empty directory. From Bash run `ALL
 
 Pause timed mock incidents before taking a backup. Active timers include downtime.
 An encrypted backup includes private models, saved drafts, submissions, hints and activity.
-After restore, verify the queue and timeline with the original account. A paused mock requires an explicit resume.
+After restore, verify the queue and timeline with the original account. A paused standard mock requires an explicit resume.
+
+An open [Proxmox rehearsal](incident-simulator/proxmox-rehearsal.md#recover-a-reservation) enters recovery in the backup copy.
+The original session stays unchanged. A restored rehearsal cannot resume the original lease.
+Enable rehearsal mode on the restored copy. Reconnect the model if offline.
+Select **Verify and recover** as an administrator. Check the archived draft before starting another exercise.
 
 After restoring a placement, check the saved draft, hint count and latest result under **Practical placements**.
 For an upgrade, create the backup with the previous release. See [Upgrade an existing installation](DEPLOYMENT.md#upgrade-an-existing-installation).

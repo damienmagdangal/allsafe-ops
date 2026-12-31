@@ -10,8 +10,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import Field, model_validator
 
 from ..db import localday, now, transaction
-from ..security import Input, authenticate
-from . import engine, fixture
+from ..security import Input, authenticate, admin
+from . import engine, fixture, lab, pve
 
 router = APIRouter(prefix="/api/incidents")
 User = Annotated[dict, Depends(authenticate)]
@@ -20,7 +20,7 @@ Key = Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_-]{12
 
 
 class Start(Input):
-    mode: Literal["mock"] = "mock"
+    mode: Literal["mock", "pve_mock"] = "mock"
     difficulty: Literal["random", "beginner", "intermediate", "advanced"] = "random"
     categories: list[Literal["application", "web"]] = Field(
         default_factory=list, max_length=2
@@ -95,6 +95,7 @@ class Ticket(Input):
 
 
 class Summary(Input):
+    mode: Literal["mock", "pve_mock"]
     id: str
     number: str | None
     created: str
@@ -140,7 +141,21 @@ class Review(Input):
     followup: str
 
 
+class LabAction(Input):
+    operation: str
+    result: str
+    at: str
+
+
+class Lease(Input):
+    state: str
+    expires: str
+    actions: list[LabAction]
+
+
 class Detail(Summary):
+    offline_draft: bool
+    lab: Lease | None
     report: Report
     history: list[Transition]
     attempts: list[Attempt]
@@ -169,6 +184,9 @@ def show(db, r, stamp, response):
     )
     return Detail(
         **summary(r, stamp).model_dump(),
+        offline_draft=r["state"] == "PAUSED_OFFLINE"
+        and lab.current(db)["previous"] == "IN_PROGRESS",
+        lab=lab.history(db, r["id"]) if r["mode"] == lab.MODE else None,
         report=json.loads(r["report"]),
         attempts=attempts,
         can_retry=retry,
@@ -205,6 +223,7 @@ def options(user: User):
     with transaction() as db:
         return dict(
             mode="mock",
+            rehearsal=pve.enabled(),
             categories={k: v.category for k, v in fixture.TEMPLATES.items()},
             **capacity(db, user["id"], now()),
         )
@@ -270,6 +289,8 @@ def start(data: Start, user: User, key: Key, response: Response) -> Detail:
         ]
         if not eligible:
             raise HTTPException(422, "No mock matches this combination.")
+        if data.mode == lab.MODE:
+            engine.sweep(db, stamp)
         r = engine.prepare(db, user, stamp, data, key, body, secrets.choice(eligible))
         return show(db, r, stamp, response)
 
@@ -293,6 +314,8 @@ def update(id, data, user, match, response):
             raise HTTPException(409, "This incident is archived.")
         engine.reconcile(db, uid, stamp)
         r = engine.owned(db, uid, id)
+        if match != f'"{r["revision"]}"':
+            return show(db, r, stamp, response)
         if not r["closed"]:
             if r["revision"] >= 400 and (
                 isinstance(data, Report)
@@ -302,7 +325,11 @@ def update(id, data, user, match, response):
                     409, "Practice limit reached. Submit, surrender or cancel."
                 )
             if isinstance(data, Report):
-                if r["state"] != "IN_PROGRESS":
+                offline_draft = (
+                    r["state"] == "PAUSED_OFFLINE"
+                    and lab.current(db)["previous"] == "IN_PROGRESS"
+                )
+                if r["state"] != "IN_PROGRESS" and not offline_draft:
                     raise HTTPException(409, "The report is locked.")
                 r["report"] = data.model_dump_json()
                 engine.event(db, r, stamp, "Report draft saved")
@@ -326,4 +353,78 @@ def action(
 
 def stop_all(db):
     for row in db.execute("SELECT * FROM incidents WHERE closed IS NULL").fetchall():
-        engine.archive(db, dict(row), now(), "CANCELLED")
+        if row["state"] != "RECOVERY_REQUIRED":
+            engine.archive(db, dict(row), now(), "CANCELLED")
+
+
+lab_router = APIRouter(prefix="/api")
+
+
+class Control(Input):
+    action: Literal["disconnect", "reconnect", "recover"]
+    generation: int = Field(strict=True, ge=0)
+    revision: int = Field(strict=True, ge=0)
+
+
+def lab_status(db, user):
+    result = lab.health(db)
+    target = lab.device(db)
+    if target and user["role"] == "Administrator":
+        lease = lab.current(db)
+        result["operator"] = dict(
+            online=bool(target["online"]),
+            revision=target["revision"],
+            generation=lease["generation"] if lease else 0,
+            state=lease["state"] if lease else "FREE",
+            power=target["power"],
+        )
+    return result
+
+
+@lab_router.get("/lab/health")
+def health(user: User):
+    with transaction() as db:
+        engine.sweep(db, now())
+        return lab_status(db, user)
+
+
+@lab_router.post("/admin/lab/actions")
+def control(data: Control, user: Annotated[dict, Depends(admin)]):
+    from ..db import audit
+
+    with transaction() as db:
+        stamp = now()
+        info = lab_status(db, user)
+        if not info["enabled"] or info["health"] == "stopped":
+            raise HTTPException(503, "Rehearsal controls are disabled.")
+        op = info["operator"]
+        if (data.generation, data.revision) != (op["generation"], op["revision"]):
+            raise HTTPException(412, "The reservation changed. Refresh lab health.")
+        if data.action == "recover":
+            if not op["online"] or op["state"] != "RECOVERY_REQUIRED":
+                raise HTTPException(
+                    409, "Only an online, held reservation can be reconciled."
+                )
+            lease = lab.current(db)
+            r = dict(
+                db.execute(
+                    "SELECT * FROM incidents WHERE id=?", (lease["incident"],)
+                ).fetchone()
+            )
+            r["outcome"] = r["outcome"] or "ERROR"
+            engine.finish(db, r, stamp)
+        else:
+            online = data.action == "reconnect"
+            if op["online"] == online:
+                raise HTTPException(409, "The rehearsal is already in that state.")
+            db.execute("UPDATE lab_device SET online=? WHERE slot=1", (online,))
+            engine.sweep(db, stamp)
+        db.execute("UPDATE lab_device SET revision=revision+1 WHERE slot=1")
+        audit(db, "lab." + data.action, user["id"], detail="Rehearsal")
+        return lab_status(db, user)
+
+
+def maintain_lab():
+    if pve.enabled():
+        with transaction() as db:
+            engine.sweep(db, now())
