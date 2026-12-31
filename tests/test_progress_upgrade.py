@@ -1,0 +1,153 @@
+"""Upgrade and rollback exercises use synthetic accounts and fresh data directories."""
+
+import json
+import os
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+from allsafe_ops import db, recovery
+
+
+class Upgrade(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root)))
+
+    def original(self, version):
+        db.directory().mkdir(exist_ok=True)
+        with closing(db.connect()) as conn:
+            for path in sorted((db.ROOT / "migrations").glob("*.sql"))[:version]:
+                conn.executescript(path.read_text())
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], version)
+            if version:
+                conn.execute(
+                    "INSERT INTO users(id,name,hash,role) VALUES(1,'analyst','fixture','Learner')"
+                )
+
+    def test_every_supported_starting_schema(self):
+        for version in range(8):
+            with (
+                self.subTest(version=version),
+                patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
+            ):
+                self.original(version)
+                db.migrate()
+                db.migrate()
+                with closing(db.connect()) as conn:
+                    self.assertEqual(
+                        conn.execute("PRAGMA user_version").fetchone()[0], 8
+                    )
+                    self.assertIsNone(
+                        conn.execute("PRAGMA foreign_key_check").fetchone()
+                    )
+                    self.assertEqual(
+                        conn.execute("SELECT count(*) FROM users").fetchone()[0],
+                        int(bool(version)),
+                    )
+
+    def seed(self):
+        self.original(7)
+        with db.transaction() as conn:
+            conn.executescript("""
+                INSERT INTO users VALUES(2,'second','fixture','Learner',7,'light');
+                INSERT INTO network_progress VALUES(1,1,'{}','[]',100,1);
+                INSERT INTO articles(id,uid,kind,title,body,category,tags,status,version,updated)
+                VALUES('draft',1,'Personal note','Test','Private','Training','[]','Draft',1,'2026-01-01');
+                INSERT INTO linux_labs VALUES(1,0,'{"sample":true}');
+                INSERT INTO sql_practice VALUES(1,'review','{"saved":true}','2026-01-01');
+                INSERT INTO inventories VALUES(1,2,'[]');
+                INSERT INTO campaigns VALUES(1,1,1,NULL,'[{"index":0}]');
+                INSERT INTO runs(id,uid,scenario,provider,operational,state,created)
+                VALUES('old',1,'handoff-permissions','docker',1,'finished','2026-01-01');
+                INSERT INTO attempts VALUES(1,'old','2026-01-01',100,
+                    '[{"competency":"File permissions","passed":true}]',94,1);
+            """)
+            for uid in (1, 2):
+                for unit in (1, 1001, 2001, 3055, 4057, 5066):
+                    conn.execute(
+                        """INSERT INTO pathway VALUES(?,?,?,'[1]','[-1]',120,1,?,'Direct assessment',25,?)""",
+                        (
+                            uid,
+                            unit,
+                            json.dumps(
+                                {
+                                    "1": {
+                                        "answer": "sample",
+                                        "correct": False,
+                                        "first": False,
+                                        "retries": 1,
+                                    }
+                                }
+                            ),
+                            "2026-01-01" if uid == 1 else None,
+                            "draft" if uid == 1 else None,
+                        ),
+                    )
+                    conn.execute(
+                        "INSERT INTO network_tickets VALUES(?,?,'New','note','2026-01-01')",
+                        (uid, unit),
+                    )
+                    conn.execute(
+                        """INSERT INTO network_attempts(uid,unit,question,answer,correct,at)
+                           VALUES(?,?,1,'"sample"',0,'2026-01-01')""",
+                        (uid, unit),
+                    )
+
+    def snapshot(self):
+        tables = (
+            "users",
+            "network_progress",
+            "pathway",
+            "network_attempts",
+            "network_tickets",
+            "linux_labs",
+            "articles",
+            "sql_practice",
+            "inventories",
+            "campaigns",
+            "runs",
+            "attempts",
+        )
+        with closing(db.connect()) as conn:
+            return {
+                name: db.rows(conn, f"SELECT * FROM {name} ORDER BY rowid")
+                for name in tables
+            }
+
+    def test_progress_and_encrypted_rollback(self):
+        self.seed()
+        before = self.snapshot()
+        archive = self.root / "prior.backup"
+        recovery.backup(archive, "fixture password")
+        db.migrate()
+        db.migrate()
+        self.assertEqual(self.snapshot(), before)
+        with closing(db.connect()) as conn:
+            self.assertFalse(db.rows(conn, "SELECT * FROM skill_evidence"))
+        with patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / "restore")):
+            recovery.restore(archive, "fixture password")
+            with closing(db.connect()) as conn:
+                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(self.snapshot(), before)
+            db.migrate()
+            self.assertEqual(self.snapshot(), before)
+
+    def test_interrupted_upgrade_rolls_back_ddl(self):
+        self.seed()
+        before = self.snapshot()
+        with db.transaction() as conn:
+            conn.execute("CREATE TABLE skill_evidence(unexpected TEXT)")
+        with self.assertRaises(sqlite3.OperationalError):
+            db.migrate()
+        self.assertEqual(self.snapshot(), before)
+        with closing(db.connect()) as conn:
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertIsNone(
+                conn.execute(
+                    "SELECT name FROM sqlite_master WHERE name='assessment_sessions'"
+                ).fetchone()
+            )

@@ -1,3 +1,10 @@
+export const proofVersion = 2;
+// DATE and TIMESTAMP WITHOUT TIME ZONE are calendar values. Passing them
+// through a browser Date applies the learner's local offset and loses precision.
+const resultOptions = {
+  rowMode: "array",
+  parsers: { 1082: (value) => value, 1114: (value) => value },
+};
 const numeric = [20, 21, 23, 700, 701, 1700];
 function canonical(value, type) {
   if (value == null) return null;
@@ -77,7 +84,7 @@ export async function execute(db, source, schema = "practice", write = false) {
   if (edit) {
     await db.exec("BEGIN");
     try {
-      const result = await db.query(sql, [], { rowMode: "array" });
+      const result = await db.query(sql, [], resultOptions);
       if (result.rows.length > 600 || result.affectedRows > 600)
         throw Error("Limit edits to 600 rows. No changes saved.");
       await db.exec("COMMIT");
@@ -92,7 +99,7 @@ export async function execute(db, source, schema = "practice", write = false) {
     const res = await db.query(
       "SELECT * FROM (\n" + sql + "\n) AS practice_result LIMIT 601",
       [],
-      { rowMode: "array" },
+      resultOptions,
     );
     if (res.rows.length > 600)
       throw Error("More than 600 rows. Add a filter or LIMIT.");

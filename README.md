@@ -6,6 +6,12 @@ Run a local Service Desk shift. Investigate an isolated Linux guest and validate
 
 Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md) and [implementation status](IMPLEMENTATION_STATUS.md). See [upstream evaluation](docs/UPSTREAM_EVALUATION.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [backup and recovery](docs/BACKUP_RECOVERY.md) and the [n8n course](docs/N8N_INTEGRATION.md).
 
+## Check career readiness
+
+Open **Career readiness** to compare your evidence with the Linux Systems Administrator and Linux Application Support profiles.
+The [pilot guide](docs/learning/readiness-pilot.md) explains the current limits and skill levels.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 8.
+
 ## Run a simulated shift
 
 Open **Homelab Inventory** to map assets and rehearse a service outage. Use the editable M70q example or [import your own records](docs/USER_GUIDE.md#map-your-homelab). The app leaves your devices unchanged.

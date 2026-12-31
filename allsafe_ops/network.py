@@ -12,6 +12,7 @@ from pydantic import Field, StrictBool
 
 from . import ai, homelab, linux, proxmox
 from .db import audit, now, rows, transaction
+from .evidence import record_lesson
 from .linux.sandbox import Entry, Schedule, preview, session
 from .pathway import COURSE, ORDER
 from .pathway.hints import HINTS
@@ -381,6 +382,7 @@ class Pathway:
             key = str(number)
             old = answers.get(key, {})
             if not old.get("correct"):
+                previously_completed = bool(row["completed"])
                 answers[key] = {
                     "answer": value,
                     "correct": correct,
@@ -415,7 +417,7 @@ class Pathway:
                         topic + self.offset,
                     ),
                 )
-                db.execute(
+                attempt = db.execute(
                     "INSERT INTO network_attempts(uid,unit,question,answer,correct,at) VALUES(?,?,?,?,?,?)",
                     (
                         uid,
@@ -425,7 +427,17 @@ class Pathway:
                         correct,
                         now(),
                     ),
-                )
+                ).lastrowid
+                if not previously_completed:
+                    record_lesson(
+                        db,
+                        attempt,
+                        self.track,
+                        topic,
+                        unit["questions"],
+                        answers,
+                        len(json.loads(row["hints"])),
+                    )
             return {**results(unit, row), "result": feedback(q, answers[key])}
 
     def hint(self, topic: int, number: int, user: Learner):

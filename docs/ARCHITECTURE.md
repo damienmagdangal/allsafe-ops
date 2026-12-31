@@ -16,6 +16,13 @@ The web service authorizes article access before searching, linking, exporting o
 
 The independent host worker owns Docker or VirtualBox privileges. Use Compose for Linux containers and a native worker for Windows VirtualBox. Docker resets restore the immutable image and bounded writable mounts. VM checkpoints use the hypervisor. If an operation stops early, the worker keeps its reservation for recovery.
 
+## Competency evidence
+
+[Career readiness](learning/readiness-pilot.md) reads account-scoped evidence from SQLite.
+The server grader and worker append observations inside their existing transactions.
+Migration 008 keeps earlier data intact. The registry maps stable course IDs and guest checks to shared skills.
+The browser requests history only when a learner expands a skill. The existing overview payload stays unchanged.
+
 ## Network Administration
 
 The home cards use the authenticated overview. The existing Linux roadmap stays at `#roadmap`. The network dashboard uses `#network`. Each network unit has a stable numeric ID. The number in `#network/55` identifies the first challenge. It follows Topic 18.
@@ -115,7 +122,7 @@ No inventory or Night Shift action starts a guest, uses the live ticket quota or
 
 ## Artificial Intelligence
 
-`ai.py` reads the private lesson files at startup. It creates topic IDs 1–60 and project IDs 61–66. The shared `Pathway` class handles `/api/ai`. It adds 5000 to the public ID for progress, answer history and practice tickets. Schema 007 needs no migration.
+`ai.py` reads the private lesson files at startup. It creates topic IDs 1–60 and project IDs 61–66. The shared `Pathway` class handles `/api/ai`. It adds 5000 to the public ID for progress, answer history and practice tickets. The AI pathway uses the shared course tables.
 
 The dashboard and API both use the same prerequisite graph. The server checks every prerequisite before returning a lesson or accepting a write. Project 61 unlocks Topics 21, 31, 41 and 51. Projects 62–65 unlock Project 66 together. The other pathways retain their ordered prerequisites. The first AI pass creates a draft in the same transaction.
 

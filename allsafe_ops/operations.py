@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from .db import audit, identifier, localday, now, transaction
 from .events import emit
+from .evidence import record_guest
 from .scenarios import catalog, handlers
 
 DONE = ("finished", "failed")
@@ -173,7 +174,8 @@ def action(db, rid, user, verb, reason=""):
 
 
 def process_one(factory=None):
-    if factory is None:
+    live = factory is None
+    if live:
         from .providers import provider as factory
     pending = {
         "queued": "preparing",
@@ -317,10 +319,11 @@ def process_one(factory=None):
             with transaction() as db:
                 if db.execute("SELECT killed FROM settings").fetchone()[0]:
                     raise RuntimeError("emergency stop")
-                db.execute(
+                attempt = db.execute(
                     "INSERT INTO attempts(run,at,score,results,seconds,hints) VALUES(?,?,?,?,?,?)",
                     (rid, now(), score, json.dumps(results), elapsed, run["hints"]),
-                )
+                ).lastrowid
+                record_guest(db, attempt, spec, live=live)
                 passed = score == 100
                 change(db, ticket, "Resolved" if passed else "In Progress")
                 ticket_event(

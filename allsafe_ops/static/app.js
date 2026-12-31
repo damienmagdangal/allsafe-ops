@@ -21,6 +21,7 @@ const pages = {
   assessment: ["Competency Assessment", "assessment"],
   shift: ["Night Shift", "moon"],
   skills: ["Skill map", "layers"],
+  readiness: ["Career readiness", "chart"],
   knowledge: ["Allsafe Knowledge Base", "book"],
   roadmap: ["Analyst Development Program", "roadmap"],
   board: ["Analyst Workboard", "board"],
@@ -1265,6 +1266,11 @@ async function route(focusContent = false) {
       const view = key === "shift" ? nightShift : skillMap;
       view({app, model, link, panel, api, notice, esc, heading, active: () => seq === generation});
     }
+    else if (key === "readiness") {
+      app.innerHTML = '<p role="status">Loading your evidence…</p>';
+      const { readiness } = await import("./readiness.js");
+      await readiness({ app, api, esc, heading, link, model, active: () => seq === generation }, id);
+    }
     else if (key === "inventory") {
       const { inventory } = await import("./inventory.js");
       await inventory({ app, api, esc, heading, notice, active: () => seq === generation });
@@ -1317,7 +1323,8 @@ async function route(focusContent = false) {
         heading(
           "Competency Assessment",
           "Practical results from your assigned guests.",
-          '<a class="btn" href="/api/portfolio">Export portfolio</a>',
+          '<div class="actions">' + link("readiness", "Career readiness", "btn") +
+            '<a class="btn" href="/api/portfolio">Export portfolio</a></div>',
         ) +
         panel(
           "Assessment attempts",

@@ -8,6 +8,7 @@ import { bank } from "../allsafe_ops/static/adops/bank.js";
 import { minutes, quizzes } from "../allsafe_ops/static/adops/prep.js";
 import {
   prepare,
+  proofVersion,
   check,
   execute,
   difference,
@@ -45,9 +46,21 @@ test("PostgreSQL validation, alternative queries, errors, isolation and mobile f
         (await execute(db, "SELECT count(*) FROM impressions")).rows[0][0],
         light ? 400 : 10000,
       );
-      const { targets } = JSON.parse(
+      const [wallTime, day, instant, empty] = (
+        await execute(
+          db,
+          `SELECT timestamp '2024-03-10 02:30:00.123456', date '2024-03-10',
+                  timestamptz '2024-03-10 09:30+08', null::timestamp`,
+        )
+      ).rows[0];
+      assert.equal(wallTime, "2024-03-10 02:30:00.123456");
+      assert.equal(day, "2024-03-10");
+      assert.equal(instant.toISOString(), "2024-03-10T01:30:00.000Z");
+      assert.equal(empty, null);
+      const { targets, proofVersion: generated } = JSON.parse(
         readFileSync("allsafe_ops/sql/examples.json"),
       );
+      assert.equal(generated, proofVersion);
       for (const task of tasks) {
         const { problem, proof } = await check(db, task.sql, task, parse);
         assert.equal(problem, "", task.goal);

@@ -15,3 +15,10 @@ Added private inventories, CSV and JSON import, dependency maps and simulated re
 Added the [AI pathway](docs/AI_INVENTORY.md), six projects and 228 graded questions. Added browser labs for classifier training, simulated releases and evidence retrieval. Each unit includes a Python script and a Jupyter notebook.
 
 Separated adjacent forms, filters, notes, cards and actions. Aligned the Infrastructure Lab buttons. Prevented a ticket refresh from replacing a newly connected terminal. Follow the [upgrade guide](docs/DEPLOYMENT.md#artificial-intelligence-update).
+
+## Career readiness pilot
+
+Added a [skill matrix and two role profiles](docs/learning/readiness-pilot.md).
+Migration 008 preserves previous results and records new evidence separately.
+Corrected SQL grading for wall-clock timestamps across time zones.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before updating.

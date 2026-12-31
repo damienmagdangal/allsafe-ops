@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { parse } from "pgsql-ast-parser";
 import { tasks } from "../allsafe_ops/static/adops/tasks.js";
-import { prepare, execute, check } from "../allsafe_ops/static/adops/engine.js";
+import { prepare, execute, check, proofVersion } from "../allsafe_ops/static/adops/engine.js";
 const path = "allsafe_ops/sql/",
   dir = "allsafe_ops/static/adops/";
 const files = Object.fromEntries(
@@ -65,7 +65,7 @@ else {
   await mobile.close();
   write(
     path + "examples.json",
-    JSON.stringify({ examples, targets }, null, 2) + "\n",
+    JSON.stringify({ proofVersion, examples, targets }, null, 2) + "\n",
   );
   console.log(Object.keys(examples).length, "worked queries verified");
 }

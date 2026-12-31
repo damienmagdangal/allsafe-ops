@@ -134,3 +134,18 @@ The [acceptance checks](docs/ACCEPTANCE_TESTS.md#homelab-inventory-and-night-shi
 - [x] Publish the [research and inventory](docs/AI_INVENTORY.md), [learner guide](docs/USER_GUIDE.md#start-artificial-intelligence) and [deployment instructions](docs/DEPLOYMENT.md#artificial-intelligence-update).
 
 See [acceptance evidence](docs/ACCEPTANCE_TESTS.md#artificial-intelligence-and-workspace-spacing). The existing VirtualBox release check still requires an enrolled test template. The AI pathway has no hardware dependency. Optional cloud runtimes and local GPU performance need separate checks.
+
+## Career readiness pilot
+
+Phase 1A and 1B add schema 8, time-zone independent SQL grading and the **Career readiness** view.
+See the [pilot guide](docs/learning/readiness-pilot.md) for the evidence rules and known gaps.
+Use the [upgrade procedure](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before deploying.
+
+The skill matrix covers 56 skills across six existing tracks.
+The Linux Systems Administrator and Linux Application Support Engineer profiles require independent evidence.
+Current course and fixed guest assessments reach levels 1 and 2 respectively.
+No new live provider, AI client or independent placement task ships with this pilot.
+
+Review the mappings, migration results and learner view before Phase 2.
+Start with permissions, service diagnosis, filesystem pressure and a verified restore.
+Add an independently assessed query task to close the browser-only gap.

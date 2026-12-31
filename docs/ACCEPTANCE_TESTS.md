@@ -259,3 +259,19 @@ The final JavaScript run passed **17 of 17** tests. The four AI and spacing test
 | Integration | A separate Chromium run resumed Topic 51 from the dashboard and Skill map. It checked the Service Desk filter, ticket notes, Workboard task and editable Knowledge Base draft. |
 
 These checks used disposable data. They did not deploy a cloud runtime, use a physical GPU or change a learner VM.
+
+## Career readiness pilot
+
+These checks used temporary SQLite databases, synthetic learners and local Chromium.
+All live provider and shift flags were disabled. No Proxmox API or external model was used.
+
+| Area | Evidence |
+|---|---|
+| SQL grading | The Node suite passed all 17 tests in UTC, Asia/Manila and America/New_York. The generated files matched byte for byte. The SQL API journey passed in all three zones. |
+| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–7, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
+| Recovery | [Evidence tests](../tests/test_readiness.py) restore a schema 8 backup, verify session invalidation and compare the profile and history after sign-in. |
+| Privacy and scoring | An administrator could not read another account's history through these routes. Injected providers earned no level. A synthetic pass across all 315 units earned no independent credit. |
+| Navigation | [Chromium tests](../tests/test_navigation_browser.py) check both roles, the matrix, filtering, history retry, keyboard navigation and the offline lesson suggestion. Widths include 320, 360, 768 and 1280 pixels. |
+
+The [pilot guide](learning/readiness-pilot.md) gives the reproduction commands and assessment limits.
+Live guest verification and human accessibility review remain open.

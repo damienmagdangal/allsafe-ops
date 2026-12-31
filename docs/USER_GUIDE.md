@@ -13,6 +13,18 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - **Proxmox VE Administration** covers the node, guests, storage, networking and recovery. You can start with one host.
 - **Homelab Engineering** opens a separate pathway. Its browser simulations work without access to your equipment.
 
+## Check career readiness
+
+1. Open **Career readiness**. Select a role or **All skills**.
+2. Check **Coverage** for assessed skills. A failed attempt counts toward coverage.
+3. Select a skill to see its history, prerequisites and next activity. Use **Needs review** to find retries and review dates.
+4. Use the suggested lesson or guest brief. A guest brief opens without starting a lab.
+
+Your original passes stay in the learning tracks. Opening a lesson and checking a box cannot raise your level.
+A new server-graded quiz can earn level 1. A full verified guest pass can earn level 2.
+Both roles require independent evidence at levels 3 and 4. The [pilot](learning/readiness-pilot.md) cannot award those levels yet.
+Expect zero role readiness while you build coverage. These measures do not predict employment.
+
 ## Set up the workspace
 
 - Select the sidebar button to collapse or expand the sidebar. On phones, use the menu button.

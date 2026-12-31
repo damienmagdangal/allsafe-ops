@@ -75,7 +75,8 @@ class Navigation(unittest.TestCase):
             menu = page.get_by_role("button", name="Toggle navigation")
             expect(nav).to_be_visible()
             links = nav.get_by_role("link").all_text_contents()
-            self.assertEqual(len(links), 15)
+            self.assertEqual(len(links), 16)
+            self.assertIn("Career readiness", links)
             for width in (1280, 320):
                 page.set_viewport_size({"width": width, "height": 800})
                 for title in links[1:] + links[:1]:
@@ -456,3 +457,77 @@ class Navigation(unittest.TestCase):
                 "Simulated practical challenge passed · 3/3"
             )
             self.assertEqual(errors, [])
+
+    def test_career_readiness(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.get_by_role("link", name="Career readiness", exact=True).press("Enter")
+            expect(page.get_by_role("heading", name="Career readiness")).to_be_visible()
+            expect(page.locator(".evidence-overview")).to_contain_text(
+                "0 of 17 targets met"
+            )
+            expect(page.locator(".evidence-next a")).to_have_attribute(
+                "href", "#linux/1"
+            )
+            rows = page.locator(".evidence-row")
+            expect(rows).to_have_count(17)
+            page.get_by_role("link", name="Linux Application Support Engineer").click()
+            expect(rows).to_have_count(14)
+            page.get_by_role("link", name="All skills").click()
+            expect(rows).to_have_count(56)
+            search = page.get_by_label("Find a skill")
+            search.fill("nothing here")
+            expect(page.get_by_text("No skills match.", exact=False)).to_be_visible()
+            search.fill("permissions")
+            target = page.locator(".evidence-row:visible")
+            expect(target).to_have_count(1)
+            page.route(
+                "**/api/competencies/*/history", lambda route: route.abort(), times=1
+            )
+            target.locator("summary").press("Enter")
+            expect(target.get_by_text("Could not load evidence.")).to_be_visible()
+            target.get_by_role("button", name="Try again").click()
+            expect(
+                target.get_by_text("No recorded evidence yet.", exact=False)
+            ).to_be_visible()
+            for width in (1280, 768, 360, 320):
+                page.set_viewport_size({"width": width, "height": 800})
+                self.assertLessEqual(
+                    page.evaluate("document.documentElement.scrollWidth"), width
+                )
+            page.get_by_label("Filter evidence").select_option("covered")
+            expect(target).to_have_count(0)
+            page.get_by_role("combobox", name="Readiness profile").select_option(
+                "linux-admin"
+            )
+            expect(rows).to_have_count(17)
+            page.locator(".evidence-next a").click()
+            expect(page).to_have_url(url + "/#linux/1")
+            expect(page.locator("article.unit")).to_be_visible()
+            self.assertEqual(errors, [])
+
+    def test_offline_readiness_after_a_pass(self):
+        from playwright.sync_api import expect
+        from allsafe_ops.network import Answer, systems
+
+        with self.signed_in() as (page, url):
+            for number, question in enumerate(systems.course[1]["questions"], 1):
+                key = question["key"]
+                answer = key if isinstance(key, list) else key.split("|")[0]
+                systems.grade(1, number, Answer(answer=answer), {"id": 1})
+            page.goto(url + "/#readiness")
+            expect(page.locator(".evidence-overview")).to_contain_text(
+                "1 of 17 skills assessed"
+            )
+            expect(page.locator(".evidence-next a")).to_have_attribute(
+                "href", "#linux/2"
+            )
+            first = page.locator(".evidence-row").first
+            first.locator("summary").press("Enter")
+            expect(first.get_by_text("Passed · L1", exact=False)).to_be_visible()
+            expect(
+                first.get_by_role("link", name="Build a log inventory")
+            ).to_have_attribute("href", "#scenario/log-inventory")

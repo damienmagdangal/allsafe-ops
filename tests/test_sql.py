@@ -179,6 +179,14 @@ class DatabaseSupport(unittest.TestCase):
         overview = c.get("/api/overview").json()
         self.assertTrue(all(t["passed"] for t in overview["sql"]))
         self.assertEqual(len(overview["articles"]), 57)
+        with transaction() as db:
+            browser = db.execute(
+                """SELECT count(*),max(level),max(outcome)
+                   FROM assessment_sessions s JOIN skill_evidence e ON s.id=e.session
+                   WHERE s.assessor='browser'"""
+            ).fetchone()
+            self.assertGreater(browser[0], 0)
+            self.assertEqual(tuple(browser[1:]), (0, "unverified"))
         self.assertEqual(c.get("/api/sql/1").json()["score"], 100)
         for track in ["linux", "network"]:
             self.assertEqual(sum(t["passed"] for t in overview[track]), 1)
