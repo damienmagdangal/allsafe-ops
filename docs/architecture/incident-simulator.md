@@ -1,5 +1,9 @@
 # Incident simulator architecture proposal
 
+**Phase 3 update** — The [mock pilot](../incident-simulator/mock-pilot.md) documents the implemented subset and HTTP contract.
+The design below predates implementation. The pilot performs bounded local actions synchronously.
+It does not implement a live provider, remote terminal, external model or full grading service.
+
 [Phase 0 decision record](../roadmap/allsafe-ops-career-readiness.md) · [Scenario contract](../incident-simulator/scenario-specification.md) · [Lab isolation](../incident-simulator/lab-isolation.md) · [Scoring](../incident-simulator/assessment-rubric.md)
 
 Keep the FastAPI application, SQLite, browser modules and serialized worker.

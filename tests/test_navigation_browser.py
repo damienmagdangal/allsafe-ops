@@ -75,7 +75,7 @@ class Navigation(unittest.TestCase):
             menu = page.get_by_role("button", name="Toggle navigation")
             expect(nav).to_be_visible()
             links = nav.get_by_role("link").all_text_contents()
-            self.assertEqual(len(links), 16)
+            self.assertEqual(len(links), 17)
             self.assertIn("Career readiness", links)
             for width in (1280, 320):
                 page.set_viewport_size({"width": width, "height": 800})
@@ -594,4 +594,60 @@ class Navigation(unittest.TestCase):
             page.once("dialog", lambda dialog: dialog.accept())
             page.get_by_role("button", name="Surrender").click()
             expect(page.get_by_role("heading", name="Surrendered")).to_be_visible()
+            self.assertEqual(errors, [])
+
+    def test_incident_simulator(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, _):
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+
+            def click(name):
+                page.get_by_role("button", name=name, exact=True).click()
+
+            def layout():
+                for width in (320, 360, 1280):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"), width
+                    )
+
+            page.get_by_role("link", name="Incident Simulator", exact=True).click()
+            page.locator("select[name=difficulty]").select_option("beginner")
+            layout()
+            click("Start incident")
+            expect(page.get_by_role("button", name="Accept ticket")).to_be_visible()
+            layout()
+            click("Accept ticket")
+            click("Inspect service and listener")
+            expect(page.locator(".incident-message")).to_contain_text("stopped")
+            page.locator("[data-attach]").first.click()
+            expect(page.locator("textarea[name=evidence]")).to_have_value(
+                re.compile("stopped")
+            )
+            page.get_by_label("Incident summary").fill("Synthetic case <draft>")
+            click("Save draft")
+            expect(page.locator(".incident-message")).to_have_text("Draft saved")
+            page.reload()
+            expect(page.get_by_label("Incident summary")).to_have_value(
+                "Synthetic case <draft>"
+            )
+            click("Pause")
+            click("Resume investigation")
+            layout()
+            page.locator("#mock-setting").select_option("service")
+            page.locator("#mock-value").select_option("running")
+            click("Apply change")
+            expect(page.locator(".incident-message")).to_contain_text("running")
+            click("Test a client transaction")
+            expect(page.locator(".incident-message")).to_contain_text("201")
+            for field in page.locator("#mock-report textarea").all():
+                field.fill("Synthetic observations for " + field.get_attribute("name"))
+            click("Submit report")
+            expect(page.get_by_role("heading", name="Incident debrief")).to_be_visible()
+            expect(page.locator(".incident-status")).to_contain_text("Resolved")
+            layout()
+            page.get_by_role("link", name="Incident queue").click()
+            expect(page.locator("#closed-incidents")).to_contain_text("Resolved")
             self.assertEqual(errors, [])

@@ -3,6 +3,10 @@ From the repository root with the virtual environment active, run `python -m all
 
 Restore the same application version into an empty directory. From Bash run `ALLSAFE_OPS_DATA=./restored-data python -m allsafe_ops restore shift-backup.bin`. The command checks authentication, SQLite integrity and foreign keys before installing the database. Use the same data directory for both services. Sign in again. The restore pauses delivery and automation. Review retained reservations and provider ownership before recovery. Reconfigure environment secrets separately. Never operate the old database and its restored copy against the same lab at the same time.
 
+Pause timed mock incidents before taking a backup. Active timers include downtime.
+An encrypted backup includes private models, saved drafts, submissions, hints and activity.
+After restore, verify the queue and timeline with the original account. A paused mock requires an explicit resume.
+
 After restoring a placement, check the saved draft, hint count and latest result under **Practical placements**.
 For an upgrade, create the backup with the previous release. See [Upgrade an existing installation](DEPLOYMENT.md#upgrade-an-existing-installation).
 

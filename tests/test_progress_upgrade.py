@@ -29,7 +29,7 @@ class Upgrade(unittest.TestCase):
                 )
 
     def test_every_supported_starting_schema(self):
-        for version in range(9):
+        for version in range(10):
             with (
                 self.subTest(version=version),
                 patch.dict(os.environ, ALLSAFE_OPS_DATA=str(self.root / str(version))),
@@ -39,7 +39,7 @@ class Upgrade(unittest.TestCase):
                 db.migrate()
                 with closing(db.connect()) as conn:
                     self.assertEqual(
-                        conn.execute("PRAGMA user_version").fetchone()[0], 9
+                        conn.execute("PRAGMA user_version").fetchone()[0], 10
                     )
                     self.assertIsNone(
                         conn.execute("PRAGMA foreign_key_check").fetchone()
@@ -48,6 +48,27 @@ class Upgrade(unittest.TestCase):
                         conn.execute("SELECT count(*) FROM users").fetchone()[0],
                         int(bool(version)),
                     )
+
+    def test_schema_9_saved_placement_survives_incident_upgrade(self):
+        from allsafe_ops import placements
+
+        self.original(9)
+        user = {"id": 1}
+        active = placements.start("restore", placements.Start(), user)
+        saved = placements.edit(
+            active["id"],
+            "hint",
+            placements.Edit(
+                revision=active["revision"],
+                draft=placements.Work(work="Synthetic draft"),
+            ),
+            user,
+        )
+        db.migrate()
+        db.migrate()
+        self.assertEqual(saved, placements.detail(active["id"], user))
+        with closing(db.connect()) as conn:
+            self.assertFalse(db.rows(conn, "SELECT * FROM incidents"))
 
     def test_schema_8_observations_survive_upgrade(self):
         self.original(8)

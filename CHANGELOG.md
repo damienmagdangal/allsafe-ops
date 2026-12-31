@@ -28,3 +28,9 @@ Corrected SQL grading for wall-clock timestamps across time zones.
 Added [five work samples](docs/learning/practical-placements.md) with server checks, private drafts, assisted and independent results and delayed retests.
 Successful learners can download a Markdown handover. Course progress and fixed guest checks keep their existing rules.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 9.
+
+## Incident Simulator
+
+Added a [private mock queue](docs/incident-simulator/mock-pilot.md), three fault types, five hints and a resumable report.
+Client probes verify service recovery, access policy and persistence. The pilot scores only restoration.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 10.

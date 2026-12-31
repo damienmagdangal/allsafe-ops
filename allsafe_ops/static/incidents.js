@@ -1,0 +1,298 @@
+import { icon } from "./icons.js";
+
+const fields = {
+  summary: ["Incident summary", "Service, window and current status"],
+  impact: ["User impact", "Who is blocked and how"],
+  timeline: ["Timeline", "Detection, action and verification times"],
+  observations: ["Initial observations", "Expected and observed behavior"],
+  hypotheses: ["Hypotheses investigated", "Which test separated possible causes"],
+  evidence: ["Evidence collected", "Reference timeline entries by number and explain the results"],
+  cause: ["Root cause", "Explain the mechanism and contributing factors"],
+  resolution: ["Resolution steps", "What changed and why"],
+  verification: ["Verification performed", "Client behavior, access and persistence"],
+  recovery: ["Recovery considerations", "Rollback trigger and method"],
+  prevention: ["Preventive recommendations", "Follow-up action and owner"],
+  lessons: ["Lessons learned", "What you will do differently"],
+};
+const fmt = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila",
+  month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+const date = (stamp) => fmt.format(new Date(stamp));
+const duration = (seconds) => Math.floor(seconds/60) + "m " + String(seconds%60).padStart(2, "0") + "s";
+const label = (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase().replaceAll("_", " ");
+const status = (item) => label(item.outcome || item.state);
+const button = (action, text, primary = false) =>
+  `<button type="button" class="btn ${primary ? "primary" : ""}" data-operation="${action}">${text}</button>`;
+const options = (items) => items.map((v) => `<option>${v}</option>`).join("");
+
+async function queue(ui) {
+  const {app, api, panel, esc, heading, active, notice} = ui;
+  const [page, settings] = await Promise.all([api("incidents"), api("incidents/options")]);
+  if (!active()) return;
+  const row = (item) => `<a class="incident-row" href="#incidents/${item.id}">
+    <div><strong>${esc(item.number || "Preparation stopped")} · ${esc(item.ticket?.title || "No ticket issued")}</strong>
+    <small>${date(item.created)} · ${label(item.difficulty)} · ${duration(item.elapsed)} · ${item.hints} hints</small></div>
+    <span class="incident-status">${status(item)} ${icon("chevron",16)}</span></a>`;
+  const current = page.items.find((item) => !item.closed);
+  const create = settings.stopped ? "Emergency stop is active. Starts are disabled." :
+    !settings.remaining ? "Daily mock limit reached. The allowance resets at midnight in Manila." :
+    `<form id="new-incident"><div class="incident-inputs">
+      <label>Difficulty<select name="difficulty">
+      <option value="random">Random</option>${Object.keys(settings.categories).map(k =>
+        `<option value="${k}">${label(k)}</option>`).join("")}</select></label>
+      <label>Category<select name="category"></select></label>
+      <label>Active time limit<select name="minutes">
+        <option value="">Untimed</option>${[15,30,45,60].map(n => `<option value="${n}">${n} minutes</option>`).join("")}
+      </select></label></div>
+      <div class="actions"><button class="btn primary">Start incident</button>
+      <span class="muted">The clock starts when you accept. Pause before leaving a timed ticket.</span></div>
+    </form>`;
+  const metrics = [
+    [page.total, "Mock starts"], [page.resolved, "Resolved"], [page.unassisted, "Resolved without hints"],
+    [settings.remaining + " / " + settings.limit, "Starts left today"],
+  ];
+  app.innerHTML = heading("Incident Simulator", "Private mock queue · Synthetic data · No guest connection") +
+    `<div class="incident stack">
+    <section class="panel incident-kpis">${metrics.map(([n, title]) => `<div><strong>${n}</strong><small>${title}</small></div>`).join("")}</section>
+    ${current ? panel("Active incident", row(current)) : panel("New incident", create)}
+    ${panel("Incident history", '<div id="closed-incidents"></div><button type="button" id="older-incidents" hidden>Older incidents</button>')}
+    <p class="muted">Use diagnostic probes and bounded changes to investigate a mock service. Results measure the simulation only.
+    They do not award a live competency level. Times use Manila time.</p></div>`;
+  const form = app.querySelector("#new-incident");
+  if (form) {
+    const fill = () => {
+      const d = form.elements.difficulty.value;
+      const choices = d === "random" ? [...new Set(Object.values(settings.categories))] : [settings.categories[d]];
+      form.elements.category.innerHTML = '<option value="">Any compatible</option>' +
+        choices.map(k => `<option value="${k}">${label(k)}</option>`).join("");
+    };
+    form.elements.difficulty.onchange = fill;
+    fill();
+    let key, previous;
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const {difficulty,category,minutes} = Object.fromEntries(new FormData(form));
+      const payload = { difficulty, categories: category ? [category] : [], minutes: Number(minutes) || null };
+      if (previous !== JSON.stringify(payload)) {
+        key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
+        previous = JSON.stringify(payload);
+      }
+      const start = form.querySelector("button");
+      start.disabled = true;
+      start.textContent = "Checking baseline and symptoms…";
+      try {
+        const result = await api("incidents", "POST", payload, {"Idempotency-Key":key});
+        if (active()) location.hash = "incidents/" + result.id;
+      } catch (error) {
+        if (active()) notice(error.message);
+      } finally { start.disabled = false; start.textContent = "Start incident"; }
+    };
+  }
+  const older = app.querySelector("#older-incidents");
+  function append(data) {
+    const list = app.querySelector("#closed-incidents");
+    list.insertAdjacentHTML("beforeend",data.items.filter(x=>x.closed).map(row).join(""));
+    if (!list.children.length) list.innerHTML = '<p class="muted">Closed tickets and private reviews will appear here.</p>';
+    older.hidden = !data.cursor;
+    older.onclick = async () => {
+      older.disabled = true;
+      try {
+        const next = await api("incidents?before=" + data.cursor);
+        if (active()) append(next);
+      } catch (error) { if (active()) notice(error.message); }
+      finally { older.disabled = false; }
+    };
+  }
+  append(page);
+}
+
+function controls(item) {
+  const actions = {
+    READY: button("accept","Accept ticket",true),
+    IN_PROGRESS: button("pause","Pause") + button("surrender","Surrender"),
+    PAUSED: button("resume","Resume investigation",true),
+    INCONCLUSIVE: button("reassess","Reassess submission",true),
+    ARCHIVED: "",
+  };
+  const done = (item.can_retry ? button("retry","Investigate again",true) : "") + button("finish","Finish and review");
+  return (actions[item.state] ?? done) + (!item.closed ? button("cancel","Cancel incident") : "");
+}
+
+function workbench({esc,panel}, item) {
+  const hints = item.help.map((h,i)=> `<p><strong>Hint ${i+1}</strong> · ${esc(h)}</p>`).join("");
+  return panel("Investigation", `<div class="stack">
+    <p>Test the reported symptom. Compare the result with a healthy control. Attach observations to your report before changing a setting.</p>
+    <div class="incident-probes">${Object.entries(item.probes).map(([k,v])=>
+      `<button type="button" data-probe="${k}">${esc(v)}</button>`).join("")}</div>
+    <h3>Mock configuration</h3>
+    <p>Changes affect this ticket only. A runtime change disappears on restart.
+    Public access is a critical safety violation. Preserve monitoring.</p>
+    <div class="incident-inputs">
+      <label>Setting<select id="mock-setting"><option value="">Choose setting</option>${options(Object.keys(item.controls))}</select></label>
+      <label>New value<select id="mock-value"></select></label>
+      <label>Scope<select id="mock-scope"><option value="saved">Persistent</option><option value="once">Runtime only</option></select></label>
+    </div>
+    <div class="actions">${button("change","Apply change")}${button("restart","Restart model")}</div>
+    <div>${hints}${item.hints<5 ? button("hint","Request hint " + (item.hints+1) + " of 5") : ""}</div>
+    </div>`);
+}
+
+function report(ui, report, edit) {
+  return `<div class="incident-grid">${Object.entries(fields).map(([key,[title,example]])=>
+    edit ? `<label>${title}<small>${example}</small><textarea name="${key}" maxlength="1400" rows="3">${ui.esc(report[key])}</textarea></label>` :
+      `<div><strong>${title}</strong><p class="incident-report">${ui.esc(report[key] || "—")}</p></div>`).join("")}</div>`;
+}
+
+function results(ui,item) {
+  const {panel,esc,link} = ui;
+  const attempts = item.attempts.map((a,i) => {
+    const result = a.result;
+    return panel("Submission " + (i+1), `<small>${date(a.submitted)} · ${duration(a.elapsed)} · ${a.hints} hints</small>
+    ${result ? `<p><strong>${esc(result.reason)} · ${result.restoration} / 25 restoration points</strong></p>
+      ${Object.entries(result.checks).map(([key,ok])=>`<p><span class="${ok ? "good-text" : "warn-text"}">${ok ? "Pass" : "Fail"}</span> · ${esc(key)}</p>`).join("")}
+      <p class="muted">Only service restoration is scored. Your diagnosis, writing and methodology need a separate review.</p>` :
+      "<p>Validation inconclusive. No points awarded. Wait for a stable model before reassessing.</p>"}
+    <details><summary>Submitted report</summary>${report(ui,a.report,false)}</details>`);
+  }).reverse().join("");
+  const r=item.review;
+  return (r ? panel("Incident debrief", `<h3>${esc(r.cause)}</h3><p>${esc(r.resolution)}</p>
+    <p>Reference repair · ${r.reference.map(esc).join(" · ")}</p>
+    <p>Compare this with your original hypothesis. ${link(r.followup,"Review related material")}</p>`) : "") + attempts;
+}
+
+export async function incidents(ui,id) {
+  if (!id) return queue(ui);
+  if (!/^[a-f0-9]{32}$/.test(id)) throw Error("Unknown incident.");
+  const {app,api,esc,panel,link,heading,notice,active} = ui;
+  const url = "incidents/" + id;
+  let item = await api(url), clock, busy=false, dirty=false;
+  if (!active()) return;
+  function render(message="") {
+    clearInterval(clock);
+    const t=item.ticket, live=item.state==="IN_PROGRESS";
+    const intro=t ? panel(t.client + " · " + t.service, `<div class="incident-grid">
+      <div><h3>Reported symptoms</h3><p>${esc(t.symptoms)} ${esc(t.observation)}</p><p>${esc(t.impact)}</p></div>
+      <div><h3>Expected behavior</h3><p>${esc(t.expected)}</p><p>At intake · ${esc(t.monitoring)}</p></div>
+      </div><small>${esc(t.environment)} · ${esc(t.priority)} · ${esc(t.severity)} · Assigned to ${esc(t.engineer)} · ${date(item.created)} Manila</small>`)
+      : panel("No ticket issued", "Preparation checks failed. The model was discarded. Return to the queue for a fresh start.");
+    const timeline=panel("Activity and evidence", `<div class="incident-log" tabindex="0">
+      ${[...item.history].reverse().map(event=>`<div class="incident-entry">${esc(event.event)}
+      <small>#${event.revision} · ${date(event.at)} · ${duration(event.elapsed)} active</small>
+      ${live && event.state==="IN_PROGRESS" ? `<button type="button" class="incident-attach" data-attach="${event.revision}">Attach #${event.revision} to report</button>` : ""}
+      </div>`).join("")}</div>`);
+    const draft=live ? panel("Resolution report", `<form id="mock-report">
+      <p class="muted">Use synthetic information only. Enter a concise or detailed answer in each field.
+      Save before leaving. Each action also saves your edits. Submission freezes this version.</p>
+      <div class="actions">${button("save","Save draft")}<span id="draft-state" role="status">Saved on server</span></div>
+      ${report(ui,item.report,true)}<div class="actions">${button("submit","Submit report",true)}</div></form>`) :
+      Object.values(item.report).some(Boolean) && JSON.stringify(item.report)!==JSON.stringify(item.attempts.at(-1)?.report) ?
+        panel("Saved report", report(ui,item.report,false)) : "";
+    app.innerHTML=heading(t?.title || "Incident preparation", "Mock training · " + (item.number || "Unassigned"),
+      link("incidents","Incident queue","btn")) + `<div class="incident stack">
+      <section class="panel incident-card">
+        <div><h2 class="incident-status">${status(item)}${item.closed ? " · Archived" : ""}</h2>
+        <small>${label(item.difficulty)} · ${item.hints} hints · <output id="mock-clock">${duration(item.elapsed)}</output>
+        ${item.minutes ? " / " + item.minutes + " min" : " · Untimed"}</small></div>
+        <div class="actions">${controls(item)}</div>
+      </section>${intro}
+      <div class="incident-message" role="status">${esc(message)}</div>
+      ${results(ui,item)}
+      ${live ? `<div class="incident-grid">${workbench(ui,item)}${timeline}</div>` : timeline}
+      ${draft}</div>`;
+    if (live) {
+      const setting=app.querySelector("#mock-setting");
+      setting.onchange=()=>{
+        const value=app.querySelector("#mock-value");
+        value.innerHTML='<option value="">Choose value</option>'+options(item.controls[setting.value] || []);
+        value.disabled=!setting.value;
+      };
+      setting.onchange();
+      const form=app.querySelector("#mock-report");
+      form.oninput=()=>{ dirty=true; app.querySelector("#draft-state").textContent="Unsaved changes"; };
+      form.onsubmit=(e)=>e.preventDefault();
+      for (const b of app.querySelectorAll("[data-attach]")) b.onclick=()=>{
+        const event=item.history.find(e=>e.revision===Number(b.dataset.attach));
+        const input=form.elements.evidence;
+        const next=[input.value,`#${event.revision} · ${date(event.at)} Manila · ${event.event}`].filter(Boolean).join("\n");
+        if (next.length>input.maxLength) return notice("Shorten your evidence before attaching another entry.");
+        input.value=next;
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        notice("Evidence added to your draft. Save before leaving.");
+      };
+      const started=Date.now();
+      clock=setInterval(async ()=>{
+        if (!active()) return clearInterval(clock);
+        const seconds=item.elapsed+Math.floor((Date.now()-started)/1000);
+        app.querySelector("#mock-clock").textContent=duration(seconds);
+        if (!busy && item.minutes && seconds>=item.minutes*60) {
+          clearInterval(clock);
+          try { item=await api(url); if (active()) render("Time limit reached. Your last saved report is available."); }
+          catch(e) { if (active()) notice(e.message); }
+        }
+      },1000);
+    }
+    for (const b of app.querySelectorAll("[data-operation],[data-probe]")) b.onclick=()=>send(b);
+  }
+  async function send(b) {
+    if (busy) return;
+    const op=b.dataset.operation || "probe";
+    const prompt={
+      surrender:"End the exercise and reveal the solution without resolution credit?",
+      finish:"Close this submission and release the solution? You cannot retry this ticket.",
+      cancel:"Cancel this incident and discard its model without revealing the solution?",
+      hint:"Record assistance and reveal the next hint?",
+      restart:"Reload saved settings and discard runtime changes?",
+    }[op];
+    if (prompt && !confirm(prompt)) return;
+    const payload={action:op};
+    if (op==="probe") payload.target=b.dataset.probe;
+    if (op==="change") {
+      payload.target=app.querySelector("#mock-setting").value;
+      payload.value=app.querySelector("#mock-value").value;
+      if (!payload.target || !payload.value) return notice("Choose the setting and new value first.");
+      payload.persist=app.querySelector("#mock-scope").value==="saved";
+    }
+    if (dirty && item.revision>=400 && !["cancel","surrender"].includes(op))
+      return notice("The edit limit has been reached. Keep a local copy of unsaved edits before closing this ticket.");
+    const form=app.querySelector("#mock-report");
+    const draft=form && Object.fromEntries(new FormData(form));
+    if (op==="submit") {
+      const missing=Object.keys(fields).find(key=>!draft[key].trim());
+      if (missing) {
+        form.elements[missing].focus();
+        return notice("Complete the field for " + fields[missing][0].toLowerCase() + ".");
+      }
+    }
+    const inputs=app.querySelectorAll(".incident :is(button,textarea,select):enabled");
+    busy=true;
+    inputs.forEach(el=>el.disabled=true);
+    const write=(path,method,data)=>api(url+path,method,data,{"If-Match":'"'+item.revision+'"'});
+    try {
+      if ((dirty && item.revision<400) || op==="save") {
+        item=await write("/report","PUT",draft);
+        if (item.closed) {
+          if (active()) render("This ticket closed before your edits could be saved.");
+          return;
+        }
+        dirty=false;
+        if (active()) app.querySelector("#draft-state").textContent="Saved on server";
+      }
+      if (!active()) return;
+      if (op!=="save" && !item.closed) item=await write("/actions","POST",payload);
+      if (!active()) return;
+      const observation=!item.closed && ["probe","change","hint","restart"].includes(op);
+      render(op==="save" ? "Draft saved" : observation ? item.history.at(-1).event : "");
+      if (op==="save") {
+        notice("Draft saved");
+        app.querySelector('[data-operation="save"]')?.focus({preventScroll:true});
+      }
+      else if (observation) {
+        const evidence=item.history.at(-1).event;
+        notice(op==="hint" ? item.help.at(-1) : evidence);
+        app.querySelector(".incident-message").scrollIntoView({block:"nearest"});
+      } else { app.focus(); window.scrollTo(0,0); }
+    } catch(e) { if (active()) notice(e.message); }
+    finally { busy=false; inputs.forEach(el=>el.disabled=false); }
+  }
+  render();
+  return ()=>clearInterval(clock);
+}

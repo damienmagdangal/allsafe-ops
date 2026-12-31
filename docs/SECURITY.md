@@ -49,6 +49,18 @@ The Windows CPython 3.12 x64 runtime lock resolved to 25 distributions. All 25 w
 - The browser contains the drill solutions and generates result evidence. A modified client could submit matching evidence without solving the task. Pathway results cannot certify independent work.
 - Import the downloadable package only into a separate disposable database. Its reset script checks the account and database before replacing training tables.
 
+## Incident Simulator
+
+The [mock API](../allsafe_ops/incidents/__init__.py) scopes every ticket, draft, submission and timeline to the authenticated owner.
+Administrators can stop all mocks. The incident API does not let administrators read another account's report.
+The generic audit records contain state names and opaque incident IDs. The private timeline also contains synthetic observations.
+No mock enters the delivery outbox, guest provider queue, knowledge base or portfolio export.
+
+The server holds active configuration in a separate SQLite table. Protect database files and backups as private training material.
+The public response models omit unrequested hints, hidden changes and ground truth before disclosure.
+A submitted report cannot declare a pass. The observer checks the model using fresh synthetic requests.
+The model accepts only enumerated changes. No incident route can run shell commands, connect to Proxmox or call a model provider.
+
 ## Practical placements
 
 Use synthetic details in the workspace. The signed-in owner can save a draft, test a change or submit a result.

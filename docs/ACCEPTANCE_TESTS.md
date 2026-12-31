@@ -268,7 +268,7 @@ All live provider and shift flags were disabled. No Proxmox API or external mode
 | Area | Evidence |
 |---|---|
 | SQL grading | The Node suite passed all 17 tests in UTC, Asia/Manila and America/New_York. The generated files matched byte for byte. The SQL API journey passed in all three zones. |
-| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–8, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
+| Migration | [Upgrade tests](../tests/test_progress_upgrade.py) cover versions 0–9, repeat startup, interrupted DDL and encrypted version 7 restore. The two-account fixture preserved all selected rows. |
 | Recovery | [Evidence tests](../tests/test_readiness.py) restore a backup of the evidence ledger, verify session invalidation and compare the profile and history after sign-in. |
 | Privacy and scoring | An administrator could not read another account's history through these routes. Injected providers earned no level. A synthetic pass across all 315 units earned no independent credit. |
 | Navigation | [Chromium tests](../tests/test_navigation_browser.py) check both roles, the matrix, filtering, history retry, keyboard navigation and the offline lesson suggestion. Widths include 320, 360, 768 and 1280 pixels. |
@@ -290,3 +290,20 @@ These checks use temporary data and synthetic accounts.
 | Browser | [Chromium](../tests/test_navigation_browser.py) saves and reloads a query, previews it, submits it and checks the role view. It then starts a guided variant and surrenders. Reflow checks cover 320, 360 and 1280 pixels. |
 
 These checks do not validate a running service, a live database or a physical storage device.
+
+## Incident Simulator
+
+The [mock tests](../tests/test_incidents.py) use synthetic accounts and temporary databases.
+
+- Verify the healthy baseline, plan approval and specific symptoms before ticket creation. Simulate failed gates.
+- Test 50 generated instances of each fault type. Check alternate repairs and monitoring suppression.
+- Reject guest provider names, unlisted operations, foreign IDs, stale edits and forged verdicts.
+- Check simultaneous starts, repeated requests, emergency stop, quotas, expiry, hint counts and cancellation.
+- Freeze each report. Check incorrect claims, partial recovery, runtime-only repairs and a corrected retry.
+- Keep an inconclusive submission locked until reassessment. Reject an unsafe change even after reversal.
+- Restore a paused incident from an encrypted backup. Confirm sign-in, draft, hints and timeline.
+- [Upgrade](../tests/test_progress_upgrade.py) a populated schema 9 database twice. Compare the earlier placement draft and hint.
+- [Chromium](../tests/test_navigation_browser.py) opens a ticket, attaches evidence, reloads a draft and pauses the clock.
+  It resumes work, changes a setting, submits a report and opens the history. Widths include 320, 360 and 1280 pixels.
+
+These tests do not exercise a hypervisor or a live provider.

@@ -13,6 +13,17 @@ Open **Operations Center**. Each card shows your current activity, progress and 
 - **Proxmox VE Administration** covers the node, guests, storage, networking and recovery. You can start with one host.
 - **Homelab Engineering** opens a separate pathway. Its browser simulations work without access to your equipment.
 
+## Investigate a mock incident
+
+1. Select **Incident Simulator**. Choose a difficulty and optional timer. Select **Start incident**.
+2. Read the ticket. Select **Accept ticket**. Record a hypothesis before testing a change.
+3. Use the probes. Select **Attach** on a timeline entry to copy it into your report.
+4. Save your draft. Select **Pause** before leaving. Unpaused timers continue while the server is off.
+5. Test the repair. Submit the report and review the checks. Select **Incident queue** to return to history.
+
+Read the [mock guide](incident-simulator/mock-pilot.md) for scoring, retries and disclosure rules.
+The simulator works without a VM. The Service Desk keeps your existing guest workflows.
+
 ## Check career readiness
 
 1. Open **Career readiness**. Select a role or **All skills**.

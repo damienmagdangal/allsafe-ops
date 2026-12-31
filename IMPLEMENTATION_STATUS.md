@@ -154,4 +154,12 @@ The Bayline Billing assignment covers a staging restore and a client handover.
 The server checks synthetic work in memory. A pass supports only the assessed task. Live guest skills require separate evidence.
 This change adds no provider, external AI client or runtime dependency.
 
-The next proposed milestone is the Phase 3 mock incident workflow. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).
+## Incident Simulator
+
+Phase 3 adds the [mock pilot](docs/incident-simulator/mock-pilot.md) and schema 10.
+Three synthetic fault types support investigation, five hints, timed practice, reports, independent checks, retries and a private debrief.
+The server checks restoration only. It grants no competency credit. Reports require human review for reasoning and writing quality.
+Pause before shutdown to stop the active timer. Keep report text synthetic.
+
+The next proposed milestone is an isolation review for Phase 4. See the [roadmap](docs/roadmap/allsafe-ops-career-readiness.md).
+No Proxmox integration, live fault handler or external model is enabled by this change.

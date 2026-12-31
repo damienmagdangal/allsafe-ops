@@ -1,5 +1,8 @@
 # Incident validation and assessment rubric
 
+**Phase 3 update** — The [mock pilot](mock-pilot.md#reading-the-result) scores only the 25-point restoration component.
+The full rubric below remains a proposal. No mock score enters career readiness.
+
 [State machine](../architecture/incident-simulator.md) · [Skill levels](../learning/competency-framework.md) · [Scenario contract](scenario-specification.md)
 
 This proposal separates the observed service outcome, technical score, assistance and demonstrated competence.

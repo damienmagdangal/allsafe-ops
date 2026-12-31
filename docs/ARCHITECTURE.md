@@ -16,6 +16,19 @@ The web service authorizes article access before searching, linking, exporting o
 
 The independent host worker owns Docker or VirtualBox privileges. Use Compose for Linux containers and a native worker for Windows VirtualBox. Docker resets restore the immutable image and bounded writable mounts. VM checkpoints use the hypervisor. If an operation stops early, the worker keeps its reservation for recovery.
 
+## Incident Simulator
+
+The [Phase 3 mock workflow](incident-simulator/mock-pilot.md) runs inside the web service.
+The router authorizes the owner and validates request and response types.
+The [lifecycle](../allsafe_ops/incidents/engine.py) records transitions and immutable report versions.
+The [fixture](../allsafe_ops/incidents/fixture.py) generates a private, bounded service model.
+The [observer](../allsafe_ops/incidents/observer.py) checks client behavior independently of the report.
+
+Migration 010 adds private tables. A unique partial index allows one open model per account.
+SQLite serializes starts and revision checks. Each mock operation completes inside a short local transaction.
+The mock has no provider lease. The global emergency stop cancels all open models.
+The [live architecture proposal](architecture/incident-simulator.md) requires separate isolation and identity checks before any live integration.
+
 ## Competency evidence
 
 [Career readiness](learning/readiness-pilot.md) reads account-scoped evidence from SQLite.

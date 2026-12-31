@@ -8,7 +8,10 @@ The other modes include requests, changes, guided exercises, practical assessmen
 [Private handlers](../../allsafe_ops/catalog/handlers.json) already separate reviewed actions from the public manifest.
 [The acceptance harness](../../allsafe_ops/catalog/verify.py) verifies pre-repair failure, a known repair, checks, restore and cleanup.
 
-The 30 entries below are **proposed design cases**. They are not executable, approved or guest-tested templates.
+The 30 entries below are **proposed design cases**. None is approved for live guest execution.
+Phase 3 implements mock versions of B01, I15 and A26 in the [private fixture](../../allsafe_ops/incidents/fixture.py).
+The [pilot](mock-pilot.md) varies ports, application paths, ledger numbers and fictional clients.
+The [tests](../../tests/test_incidents.py) check admission, restoration and alternate repairs in the model only.
 Their numbers serve as planning references only. Never expose them as learner IDs.
 Keep an operator-only registry distinct from this document. A public source checkout cannot provide exam secrecy against its reader.
 Use undisclosed runtime choices, held-out evidence and independent checks.

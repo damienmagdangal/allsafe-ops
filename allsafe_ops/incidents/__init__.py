@@ -1,0 +1,329 @@
+"""Owner-only, mock-only incident API. Only the public projection crosses the API."""
+
+import json
+import os
+import secrets
+from datetime import datetime
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from pydantic import Field, model_validator
+
+from ..db import localday, now, transaction
+from ..security import Input, authenticate
+from . import engine, fixture
+
+router = APIRouter(prefix="/api/incidents")
+User = Annotated[dict, Depends(authenticate)]
+Match = Annotated[str, Header(alias="If-Match", max_length=24)]
+Key = Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_-]{12,80}$")]
+
+
+class Start(Input):
+    mode: Literal["mock"] = "mock"
+    difficulty: Literal["random", "beginner", "intermediate", "advanced"] = "random"
+    categories: list[Literal["application", "web"]] = Field(
+        default_factory=list, max_length=2
+    )
+    minutes: int | None = Field(None, strict=True, ge=5, le=120)
+
+
+Note = Annotated[str, Field(max_length=1400)]
+
+
+class Report(Input):
+    summary: Note = ""
+    impact: Note = ""
+    timeline: Note = ""
+    observations: Note = ""
+    hypotheses: Note = ""
+    evidence: Note = ""
+    cause: Note = ""
+    resolution: Note = ""
+    verification: Note = ""
+    recovery: Note = ""
+    prevention: Note = ""
+    lessons: Note = ""
+
+
+class Action(Input):
+    action: Literal[
+        "accept",
+        "pause",
+        "resume",
+        "probe",
+        "change",
+        "restart",
+        "hint",
+        "surrender",
+        "submit",
+        "retry",
+        "finish",
+        "reassess",
+        "cancel",
+    ]
+    target: str = Field("", max_length=20)
+    value: str = Field("", max_length=20)
+    persist: bool = Field(True, strict=True)
+
+    @model_validator(mode="after")
+    def check_action(self):
+        if self.action == "change":
+            if self.value not in fixture.CONTROLS.get(self.target, ()):
+                raise ValueError("Unsupported setting")
+        elif self.action == "probe":
+            if self.target not in fixture.PROBES or self.value or not self.persist:
+                raise ValueError("Unsupported observation")
+        elif self.target or self.value or not self.persist:
+            raise ValueError("Unexpected parameters")
+        return self
+
+
+class Ticket(Input):
+    title: str
+    client: str
+    service: str
+    environment: str
+    severity: str
+    priority: str
+    symptoms: str
+    observation: str
+    impact: str
+    monitoring: str
+    expected: str
+    engineer: str
+
+
+class Summary(Input):
+    id: str
+    number: str | None
+    created: str
+    state: str
+    revision: int
+    difficulty: str
+    minutes: int | None
+    hints: int
+    elapsed: int
+    closed: str | None
+    outcome: str | None
+    ticket: Ticket | None
+
+
+class Transition(Input):
+    revision: int
+    at: str
+    elapsed: int
+    state: str
+    event: str
+
+
+class Result(Input):
+    outcome: str
+    reason: str
+    checks: dict[str, bool]
+    restoration: int
+
+
+class Attempt(Input):
+    revision: int
+    submitted: str
+    elapsed: int
+    hints: int
+    report: Report
+    result: Result | None
+
+
+class Review(Input):
+    cause: str
+    resolution: str
+    reference: list[str]
+    followup: str
+
+
+class Detail(Summary):
+    report: Report
+    history: list[Transition]
+    attempts: list[Attempt]
+    review: Review | None
+    help: list[str]
+    probes: dict[str, str]
+    controls: dict[str, list[str]]
+    can_retry: bool
+
+
+def summary(r, stamp):
+    fields = {k: r[k] for k in Summary.model_fields}
+    fields["ticket"] = json.loads(r["ticket"]) if r["ticket"] else None
+    fields["elapsed"] = engine.elapsed(r, stamp)
+    return Summary(**fields)
+
+
+def show(db, r, stamp, response):
+    response.headers["ETag"] = f'"{r["revision"]}"'
+    active = r["state"] == "IN_PROGRESS"
+    attempts = engine.verdicts(db, r["id"])
+    retry = (
+        r["state"] in ("PARTIALLY_RESOLVED", "FAILED")
+        and len(attempts) < 3
+        and attempts[-1]["result"]["reason"] != "New operational risk"
+    )
+    return Detail(
+        **summary(r, stamp).model_dump(),
+        report=json.loads(r["report"]),
+        attempts=attempts,
+        can_retry=retry,
+        review=json.loads(r["review"]) if r["review"] else None,
+        history=[
+            dict(row)
+            for row in db.execute(
+                """SELECT revision,at,elapsed,state,event
+            FROM incident_events WHERE incident=? ORDER BY revision""",
+                (r["id"],),
+            )
+        ],
+        help=fixture.TEMPLATES[r["difficulty"]].hints[: r["hints"]],
+        probes=fixture.PROBES if active else {},
+        controls=fixture.CONTROLS if active else {},
+    )
+
+
+def capacity(db, uid, stamp):
+    stopped = bool(db.execute("SELECT killed FROM settings").fetchone()[0])
+    try:
+        maximum = max(0, min(int(os.getenv("ALLSAFE_OPS_MOCK_DAILY", "12")), 100))
+    except ValueError:
+        maximum = 0
+    used = db.execute(
+        "SELECT COUNT(*) FROM incidents WHERE uid=? AND day=?",
+        (uid, str(localday(datetime.fromisoformat(stamp)))),
+    ).fetchone()[0]
+    return dict(stopped=stopped, limit=maximum, remaining=max(0, maximum - used))
+
+
+@router.get("/options")
+def options(user: User):
+    with transaction() as db:
+        return dict(
+            mode="mock",
+            categories={k: v.category for k, v in fixture.TEMPLATES.items()},
+            **capacity(db, user["id"], now()),
+        )
+
+
+@router.get("")
+def queue(user: User, before: str | None = None):
+    uid = user["id"]
+    with transaction() as db:
+        stamp = now()
+        engine.reconcile(db, uid, stamp)
+        if before:
+            engine.owned(db, uid, before)
+        rows = db.execute(
+            """SELECT * FROM incidents WHERE uid=? AND
+            (? IS NULL OR rowid<(SELECT rowid FROM incidents WHERE id=? AND uid=?))
+            ORDER BY rowid DESC LIMIT 11""",
+            (uid, before, before, uid),
+        ).fetchall()
+        stats = db.execute(
+            """SELECT count(*) total, count(*) FILTER(WHERE outcome='RESOLVED') resolved,
+            count(*) FILTER(WHERE outcome='RESOLVED' AND hints=0) unassisted,
+            count(*) FILTER(WHERE closed IS NULL) active FROM incidents WHERE uid=?""",
+            (uid,),
+        ).fetchone()
+        return dict(
+            items=[summary(row, stamp) for row in rows[:10]],
+            cursor=rows[9]["id"] if len(rows) > 10 else None,
+            **dict(stats),
+        )
+
+
+@router.post("")
+def start(data: Start, user: User, key: Key, response: Response) -> Detail:
+    uid = user["id"]
+    body = data.model_dump_json()
+    with transaction() as db:
+        stamp = now()
+        engine.reconcile(db, uid, stamp)
+        previous = db.execute(
+            "SELECT * FROM incidents WHERE uid=? AND request_key=?", (uid, key)
+        ).fetchone()
+        if previous:
+            if previous["request_body"] != body:
+                raise HTTPException(
+                    409, "Start request already used with other options."
+                )
+            return show(db, previous, stamp, response)
+        limits = capacity(db, uid, stamp)
+        if limits["stopped"]:
+            raise HTTPException(503, "Emergency stop is active.")
+        if db.execute(
+            "SELECT 1 FROM incidents WHERE uid=? AND closed IS NULL", (uid,)
+        ).fetchone():
+            raise HTTPException(409, "Resume or close your open incident first.")
+        if not limits["remaining"]:
+            raise HTTPException(429, "Daily mock limit reached.")
+        eligible = [
+            k
+            for k, v in fixture.TEMPLATES.items()
+            if data.difficulty in ("random", k)
+            and (not data.categories or v.category in data.categories)
+        ]
+        if not eligible:
+            raise HTTPException(422, "No mock matches this combination.")
+        r = engine.prepare(db, user, stamp, data, key, body, secrets.choice(eligible))
+        return show(db, r, stamp, response)
+
+
+@router.get("/{id}")
+def detail(id: str, user: User, response: Response) -> Detail:
+    with transaction() as db:
+        stamp = now()
+        engine.reconcile(db, user["id"], stamp)
+        return show(db, engine.owned(db, user["id"], id), stamp, response)
+
+
+def update(id, data, user, match, response):
+    with transaction() as db:
+        stamp = now()
+        uid = user["id"]
+        r = engine.owned(db, uid, id)
+        if match != f'"{r["revision"]}"':
+            raise HTTPException(412, "This ticket changed. Reload the saved version.")
+        if r["closed"]:
+            raise HTTPException(409, "This incident is archived.")
+        engine.reconcile(db, uid, stamp)
+        r = engine.owned(db, uid, id)
+        if not r["closed"]:
+            if r["revision"] >= 400 and (
+                isinstance(data, Report)
+                or data.action not in ("submit", "finish", "surrender", "cancel")
+            ):
+                raise HTTPException(
+                    409, "Practice limit reached. Submit, surrender or cancel."
+                )
+            if isinstance(data, Report):
+                if r["state"] != "IN_PROGRESS":
+                    raise HTTPException(409, "The report is locked.")
+                r["report"] = data.model_dump_json()
+                engine.event(db, r, stamp, "Report draft saved")
+                engine.persist(db, r)
+            else:
+                engine.act(db, r, stamp, data)
+        return show(db, r, stamp, response)
+
+
+@router.put("/{id}/report")
+def save(id: str, data: Report, user: User, match: Match, response: Response) -> Detail:
+    return update(id, data, user, match, response)
+
+
+@router.post("/{id}/actions")
+def action(
+    id: str, data: Action, user: User, match: Match, response: Response
+) -> Detail:
+    return update(id, data, user, match, response)
+
+
+def stop_all(db):
+    for row in db.execute("SELECT * FROM incidents WHERE closed IS NULL").fetchall():
+        engine.archive(db, dict(row), now(), "CANCELLED")

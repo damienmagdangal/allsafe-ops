@@ -11,7 +11,13 @@ Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.
 Open **Career readiness** to compare your evidence with the Linux Systems Administrator and Linux Application Support profiles.
 Select [Practical placements](docs/learning/practical-placements.md) to test permissions, services, capacity, backup recovery or SQL reconciliation.
 Each exercise works without a guest. Save a draft, return for a different variant and download a verified training handover.
-[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 9.
+[Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 10.
+
+## Investigate a mock incident
+
+Open **Incident Simulator → Start incident** to investigate a private ticket without a running lab.
+The [mock guide](docs/incident-simulator/mock-pilot.md) covers probes, evidence, persistent changes, report submission and review.
+The web service verifies the result. Mock incidents do not grant live competency credit.
 
 ## Run a simulated shift
 

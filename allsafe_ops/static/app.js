@@ -16,6 +16,7 @@ let me,
 const pages = {
   dashboard: ["Operations Center", "dashboard"],
   desk: ["Service Desk", "ticket"],
+  incidents: ["Incident Simulator", "activity"],
   inventory: ["Homelab Inventory", "network"],
   labs: ["Infrastructure Lab", "server"],
   assessment: ["Competency Assessment", "assessment"],
@@ -151,11 +152,12 @@ function submit(id, fn) {
     }
   };
 }
-async function api(path, method = "GET", data) {
+async function api(path, method = "GET", data, headers = {}) {
   const r = await fetch("/api/" + path, {
     method,
     headers: {
       ...(data !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...headers,
       "X-CSRF-Token": me?.csrf || "",
     },
     body: data === undefined ? undefined : JSON.stringify(data),
@@ -1266,6 +1268,13 @@ async function route(focusContent = false) {
       const view = key === "shift" ? nightShift : skillMap;
       view({app, model, link, panel, api, notice, esc, heading, active: () => seq === generation});
     }
+    else if (key === "incidents") {
+      app.innerHTML = '<p role="status">Loading private incidents…</p>';
+      const { incidents } = await import("./incidents.js");
+      const dispose = await incidents({ app, api, esc, heading, panel, link, notice, active: () => seq === generation }, id);
+      if (seq === generation) teardown = dispose;
+      else dispose?.();
+    }
     else if (key === "placements") {
       app.innerHTML = '<p role="status">Loading work samples…</p>';
       const { placements } = await import("./placements.js");
@@ -1312,7 +1321,8 @@ async function route(focusContent = false) {
         heading(
           "Service Desk",
           "Ticket queue and lab session history",
-          link("labs", "Browse labs", "btn primary"),
+          '<div class="actions">' + link("incidents", "Incident Simulator", "btn") +
+            link("labs", "Browse labs", "btn primary") + "</div>",
         ) +
         shiftDesk(model, link) +
         panel("Tickets and sessions", queue(model.runs)) +

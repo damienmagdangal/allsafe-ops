@@ -1,6 +1,6 @@
 # Allsafe Ops career readiness assessment
 
-> **Implementation updates** — See the [Phase 1 readiness pilot](../learning/readiness-pilot.md) and [Phase 2 placements](../learning/practical-placements.md).
+> **Implementation updates** — See the [Phase 1 readiness pilot](../learning/readiness-pilot.md), [Phase 2 placements](../learning/practical-placements.md) and [Phase 3 mock incidents](../incident-simulator/mock-pilot.md).
 > The audit below describes the original repository.
 
 **Phase 0 · 30 December 2026 UTC · work at a504d1659ea3a8098c0315025f36387e1d8656d2**

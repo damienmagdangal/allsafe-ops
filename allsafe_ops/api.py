@@ -19,6 +19,7 @@ from websockets.asyncio.client import connect as wsconnect
 
 from . import (
     events,
+    incidents,
     inventory,
     knowledge,
     network,
@@ -50,6 +51,7 @@ app.include_router(network.router)
 app.include_router(sql.router)
 app.include_router(readiness.router)
 app.include_router(placements.router)
+app.include_router(incidents.router)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
 app.post("/api/login")(sign_in)
 
@@ -464,6 +466,7 @@ def automation(data: Automation, user=Depends(admin)):
             ),
         )
         if data.killed:
+            incidents.stop_all(db)
             db.execute(
                 "UPDATE runs SET state='stop_requested' WHERE state IN ('active','queued','validate_requested','reset_requested','recover_requested','close_requested')"
             )

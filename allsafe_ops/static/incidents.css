@@ -1,0 +1,50 @@
+.incident { min-width: 0; overflow-wrap: anywhere; }
+.incident :is(form,div,section,label,details) { min-width: 0; }
+.incident :is(input,textarea,select) { max-width: 100%; min-width: 0; }
+.incident :is(textarea,select) { width: 100%; margin-block: .35rem; }
+.incident .panel-body { line-height: 1.55; }
+.incident small { display: block; color: var(--muted); margin-top: .25rem; }
+.incident h3 { font-size: 1rem; }
+.incident summary { color: var(--accent); cursor: pointer; padding-block: .4rem; }
+.incident-card, .incident-row, .incident-kpis {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.incident-card, .incident-kpis { background: var(--surface-soft); padding: 1.3rem; }
+.incident-kpis > div { flex: 1 1 8.5rem; }
+.incident-kpis strong { font-size: 1.65rem; line-height: 1.2; }
+.incident-kpis > div + div { border-left: 1px solid var(--border); padding-left: 1rem; }
+.incident-row { color: var(--text); text-decoration: none; padding: 1rem .5rem; }
+.incident-row + .incident-row { border-top: 1px solid var(--border); }
+.incident-row:hover { background: var(--surface-hover); }
+.incident-status { color: var(--accent); font-weight: 600; }
+.incident-grid, .incident-inputs, .incident-probes {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.1rem;
+}
+.incident-inputs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.incident-probes { gap: .55rem; }
+.incident-probes button { text-align: left; justify-content: flex-start; white-space: normal; }
+.incident p + p, .incident .actions, .incident details > div { margin-top: .8rem; }
+.incident .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.incident .incident-entry { padding: .65rem 0; border-bottom: 1px solid var(--border); }
+.incident-entry small { font-variant-numeric: tabular-nums; }
+.incident-log { max-height: 24rem; overflow: auto; }
+.incident-report { white-space: pre-wrap; }
+.incident output { font-variant-numeric: tabular-nums; }
+.incident label small { font-weight: 400; }
+.incident .incident-message:not(:empty) { padding: .65rem 0; color: var(--accent); }
+@media (max-width: 62rem) {
+  .incident-grid, .incident-inputs { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 34rem) {
+  .incident-probes { grid-template-columns: minmax(0,1fr); }
+  .incident-kpis > div + div { border: none; padding: 0; }
+  .incident-kpis > div { flex-basis: 42%; }
+  .incident :is(button,.btn) { white-space: normal; }
+}
+
+.incident .incident-attach {
+  font-size: .8rem; color: var(--accent); background: none; border: none;
+  padding: .35rem 0; min-height: 2rem; text-align: left;
+}
+.incident .incident-attach:hover { text-decoration: underline; }
+.incident .incident-message:empty { display: none; }
