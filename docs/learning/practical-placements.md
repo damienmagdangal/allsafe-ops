@@ -1,7 +1,7 @@
 # Practical placements
 
 Open **Competency Assessment → Practical placements** or **Career readiness → Practical placements**.
-The five work samples use fictional clients and synthetic records.
+The work samples use fictional clients and synthetic records.
 You need the web service and your existing account. You can leave the guest worker and homelab offline.
 A placement does not change lesson progress, guest access, shift history or course prerequisites.
 
@@ -9,6 +9,10 @@ A placement does not change lesson progress, guest access, shift history or cour
 
 | Placement | Related unit | Time | Evidence the server checks | Further practice in a disposable guest |
 |---|---|---:|---|---|
+| Reconcile a shift log | Linux 6 | 25 min | Changed whitespace and records, partial totals and diagnostic destination | Check the Bash pipeline status and unreadable input. |
+| Reconcile a group change | Linux 9 | 20 min | Stored membership, active credentials and retained privileges | Compare named lookup and a new session. |
+| Recover a missed report | Linux 16 | 25 min | Manila calendar conversion, persistent timer and output count after shutdown | Verify the journal and report with a controlled timer. |
+| Recover a required data mount | Linux 37 | 35 min | Required flags, device renumbering and record count | Confirm the correct data mount and a real application transaction. |
 | Restore team access | Linux 10 | 25 min | TAR owner and group, mode bits, allowed readers, denied reader and unchanged content | Check path traversal, actual user access and ACLs. |
 | Diagnose an active service | Linux 14 | 30 min | Local endpoint, authorized report, visitor denial and new data after a configuration reload | Confirm systemd startup, socket binding and HTTP behavior. |
 | Recover filesystem headroom | Linux 23 | 30 min | Logical bytes, file count, open work and byte-for-byte ZIP recovery | Check real allocation, temporary space and inode consumption. |
@@ -34,6 +38,10 @@ Reload the saved version if another tab changes the attempt. Unsaved edits in th
 
 ### Accepted inputs
 
+- For logs, select the severity and service fields with the supported awk expression. Redirect diagnostics to the assigned new file. Sort and count adjacent names. Two readable inputs give only a partial count.
+- For accounts, model a group change or refresh the session. The relogin instruction exists only in the model.
+- For timers, supply both directives. Test a local calendar against the UTC equivalent. A missed interval needs one report.
+- For boot recovery, submit only the data entry. The model checks stable identifiers across two device orders.
 - Use one supported file operation per line on the named file. Use `chmod` with octal mode, `g+r` or `g=r`.
   Use `chgrp` with a group from the inventory. The checker evaluates intermediate access too.
 - Supply one value each for `BIND`, `PORT` and `PREFIX`. Use unquoted lines in any order.
@@ -107,8 +115,7 @@ The score measures these facts. It does not establish writing quality or prove w
 - Review practical work after 30 days. Credit expires after 90 days. History retains the peak level.
   A passing sample demonstrates only the stated task. No placement awards level 5.
 
-For a new learner, five level 3 passes meet two of 17 Linux Administrator targets and two of 14 Application Support targets.
-Level 4 in service diagnosis and capacity raises the first count to four.
+Use the dashboard to compare each placement with current role thresholds.
 Other target skills still need independent assessments. Readiness measures evidence and cannot predict employment.
 See the [role definitions](../../allsafe_ops/skills.py) and [course and guest rules](readiness-pilot.md).
 

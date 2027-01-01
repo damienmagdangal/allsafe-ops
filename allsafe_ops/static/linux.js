@@ -185,7 +185,10 @@ export async function linuxPage(ui, id = "overview", mode) {
 function lesson(ui, t, d, nav, direct) {
   const { app, esc: e, link, panel, heading } = ui,
     path = "linux/" + t.id;
-  const placement = { 10: "permissions", 14: "services", 23: "capacity", 24: "restore" }[t.id];
+  const placement = {
+    6: "pipeline", 9: "accounts", 10: "permissions", 14: "services",
+    16: "timers", 23: "capacity", 24: "restore", 37: "boot",
+  }[t.id];
   const commands = code(d.command, e);
   const shortcuts = d.commands
     .map(

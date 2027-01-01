@@ -3,7 +3,7 @@
 **Phase 9 is available in Operations Center → Explore pathways.**
 The [current catalog](unit-audit.md#pathway-coverage) lists the primary units and shared references.
 The [handbook](../USER_GUIDE.md#choose-a-work-goal) explains filters and prerequisite links.
-All five placements and 15 project briefs have links from relevant pathways.
+Practical placements and all 15 project briefs have links from relevant pathways.
 The AI course stays optional. The [review](../roadmap/curriculum-review.md) separates existing evidence from planned assessments.
 
 ## Original design and target coverage

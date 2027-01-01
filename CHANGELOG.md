@@ -69,3 +69,8 @@ Added [release checks](docs/qa/career-release.md) for concurrent saves, interrup
 Added a searchable pathway view to Operations Center and Career readiness.
 The [review](docs/roadmap/curriculum-review.md) links existing lessons, placements, projects and incident practice.
 Shared units reuse existing progress. No database upgrade is needed from Phase 8.
+
+## Phase 10 · Linux administration
+
+Expanded 23 Linux units. Added four private work samples for shell pipelines, accounts, calendar timers and boot recovery.
+Earlier attempts and unlocks retain their original meaning.

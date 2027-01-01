@@ -170,7 +170,7 @@ class PlacementAPI(unittest.TestCase):
             self.assertEqual(history["placements"][0]["id"], item["id"])
         for role in ("linux-admin", "application-support"):
             summary = self.client.get("/api/readiness/" + role).json()
-            self.assertEqual(summary["met"], 2)
+            self.assertEqual(summary["met"], 5 if role == "linux-admin" else 3)
         self.assertEqual(self.client.get("/api/linux/2").status_code, 403)
         with db.transaction() as conn:
             for table in ("pathway", "network_attempts", "runs", "attempts", "tickets"):
@@ -341,3 +341,74 @@ class PlacementAPI(unittest.TestCase):
         ).json()
         self.assertEqual(len({a["id"] for a in page["items"] + rest["items"]}), 12)
         self.assertIsNone(rest["cursor"])
+
+
+class LinuxChanges(unittest.TestCase):
+    def test_pipeline_and_diagnostics(self):
+        sample = build("pipeline", 0, 29)
+        work = sample.reference
+        first, second = work.split("' ")[-1].split()[:2]
+        for bad in (
+            work.replace(second, first),
+            work.replace("print $3", "print $1"),
+            re.sub(r"2> [^ ]+", "", work),
+        ):
+            self.assertFalse(all(sample.run(bad).checks.values()))
+        alt = work.replace(first + " " + second, second + " " + first).replace(
+            "sort | uniq -c", "sort -r | uniq --count"
+        )
+        self.assertTrue(all(sample.run(alt).checks.values()))
+        for invalid in (
+            work + "; echo 1",
+            work.replace(first, "../raw"),
+            work.replace("awk", "sh"),
+        ):
+            with self.assertRaises(ValueError):
+                sample.run(invalid)
+
+    def test_roster_and_old_session(self):
+        case = build("accounts", 0, 7)
+        command, refresh = case.reference.splitlines()
+        _, _, team, account = command.split()
+        self.assertFalse(all(case.run(command).checks.values()))
+        self.assertFalse(case.run(command.replace("-aG", "-G") + "\n" + refresh).safe)
+        self.assertFalse(
+            case.run(f"usermod -aG admin {account}\n" + case.reference).safe
+        )
+        self.assertTrue(
+            all(case.run(f"gpasswd -a {account} {team}\n{refresh}").checks.values())
+        )
+        self.assertEqual(build("accounts", 1, 7).reference, refresh)
+
+    def test_calendar_and_catchup(self):
+        for family in (0, 1):
+            case = build("timers", family, 31)
+            calendar = case.reference.splitlines()[0]
+            hour = calendar.split()[1][:2]
+            equivalent = calendar.replace(
+                hour + ":", str(int(hour) + 16) + ":", 1
+            ).replace("Asia/Manila", "UTC")
+            self.assertTrue(
+                all(case.run("Persistent=yes\n" + equivalent).checks.values())
+            )
+            for bad in (
+                case.reference.replace("true", "false"),
+                case.reference.replace("Asia/Manila", "UTC"),
+            ):
+                self.assertFalse(all(case.run(bad).checks.values()))
+            with self.assertRaises(ValueError):
+                case.run(case.reference + "\nPersistent=true")
+
+    def test_boot_must_survive_device_renumbering(self):
+        for family in (0, 1):
+            case = build("boot", family, 8)
+            _, row = case.reference.split(" ", 1)
+            label = re.search(r"LABEL=\w+", case.evidence)[0]
+            self.assertTrue(all(case.run(label + " " + row).checks.values()))
+            self.assertFalse(all(case.run("/dev/vdc1 " + row).checks.values()))
+            self.assertFalse(
+                all(case.run(case.reference.replace("ext4", "xfs")).checks.values())
+            )
+            self.assertFalse(case.run(case.reference.replace("nodev", "nofail")).safe)
+            with self.assertRaises(ValueError):
+                case.run(case.reference + "\n" + case.reference)

@@ -17,7 +17,7 @@ See the [unit review](docs/learning/unit-audit.md) and [next phases](docs/roadma
 Open [Career readiness](docs/learning/career-portfolio.md) to compare verified evidence with eight infrastructure roles.
 Review incident performance, practice a technical interview and choose one of 15 client assignments.
 Use **Portfolio projects** to save workbooks and download private Markdown summaries.
-Select [Practical placements](docs/learning/practical-placements.md) to test permissions, services, capacity, backup recovery or SQL reconciliation.
+Select [Practical placements](docs/learning/practical-placements.md) to test individual skills on randomized offline work samples.
 Each exercise works without a guest. Save a draft, return for a different variant and download a verified training handover.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 14.
 

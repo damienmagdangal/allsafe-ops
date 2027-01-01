@@ -7,6 +7,8 @@ The [unit review](../learning/unit-audit.md) covers all 315 units from the six o
 It adds an individual decision and a practice task to the [Phase 0 module analysis](../learning/module-inventory.md).
 The [pathway catalog](../learning/pathway-catalog.md) describes the target curriculum. Some target skills still require new teaching and assessment.
 
+See [subsequent implementation](delivery.md) for changes since this snapshot.
+
 ## Scope and decisions
 
 The baseline is `62faa48`. This phase adds a second way to find existing lessons.
@@ -118,5 +120,5 @@ These phases extend the [career roadmap](allsafe-ops-career-readiness.md). They 
 | 19 | Professional and freelance readiness | Assess scoping, estimates, handover, portfolio evidence and interview performance. |
 | 20 | Platform QA and release | Repeat upgrade, privacy, accessibility, load and recovery tests. Document live acceptance limits. |
 
-**Next up is Phase 10.** Start with L1–7 and the L37 boot introduction.
+**Phase 10 plan at review time.** Start with L1–7 and the L37 boot introduction.
 Test a changed log fixture before expanding service recovery. Preserve Linux IDs, challenge order and earlier evidence.

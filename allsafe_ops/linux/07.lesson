@@ -2,14 +2,14 @@
 config|D|boot01|/etc/fstab, /boot, /boot/efi, /etc/default/grub
 INC-LNX-116. A VM entered emergency mode after a storage change. Recover without altering the host bootloader.
 Trace the boot sequence|Recover a failed lab mount
-BIOS or UEFI firmware starts a bootloader such as GRUB. GRUB loads a kernel and initial RAM filesystem (initramfs). Early userspace finds the root volume. systemd then starts targets and mount units. Emergency mode provides minimal services. A rescue ISO can inspect an offline system if root cannot start.
+BIOS or UEFI firmware starts a bootloader such as GRUB. GRUB loads a kernel and initial RAM filesystem (initramfs). Early userspace finds the root volume. systemd then starts targets and mount units. Emergency mode provides minimal services. A rescue ISO can inspect an offline system if root cannot start. Distinguish a failed root lookup in early userspace from a later local mount failure. Check the last successful stage. A generated mount unit depends on the recorded source and filesystem type. Validate unique identities before relying on a label.
 UEFI~Firmware|GRUB~Loader~Select entry|Kernel~initramfs~Load|systemd~local-fs.target~Mount root|Login~multi-user.target~Start services
 Boot interrupted|Kernel loaded
 GRUB loaded kernel · root mounted\nTimed out waiting for UUID=LAB-24\nDependency failed for /srv/data\nblkid: UUID=LAB-42 TYPE=ext4\nsystemd entered emergency.target
 journalctl -xb\nsystemctl --failed\nsudo blkid\nsudo findmnt --verify
 -x adds catalog explanations when available. -b selects this boot. --failed lists failed units. blkid identifies signatures. --verify checks the mount table.
 Ubuntu uses update-initramfs and RHEL uses dracut. Neither needs to run for a simple fstab typo. WSL2 and LXC cannot rehearse guest GRUB recovery.
-Use the fstab workbench or a disposable VM console with a snapshot and rescue media. Verify root already mounted.|Identify the mismatched data UUID. Back up fstab. Change only that entry in the example.|Verify the table. On an isolated recovery VM reload systemd and test sudo mount /srv/data before systemctl default.|Inspect the boot target and dependent service after a controlled restart.
+Use the fstab workbench or a disposable VM console with a snapshot and rescue media. Verify root already mounted.|Identify the mismatched data UUID. Back up fstab. Change only that entry in the example.|Verify the table. On an isolated recovery VM reload systemd and test sudo mount /srv/data before systemctl default.|Inspect the boot target and dependent service after a controlled restart.|Compare an initramfs prompt with no root volume against the supplied data mount timeout. Record why editing the data row is justified only for the second case. Require a second modeled boot after disk renumbering.
 Expect the correct data source in findmnt and a normal login. Verify systemctl --failed again.
 Reinstalling GRUB cannot repair this failed data mount. Preserve the boot disk.
 Restore the known-good disposable snapshot from the hypervisor if recovery fails.
@@ -23,14 +23,14 @@ choice~Which file should receive the first reviewed correction?~/etc/fstab::/etc
 performance|R|compute01|/proc/pressure, /proc/meminfo, /sys/devices/system/node
 INC-LNX-117. A batch service slows interactive requests. Determine whether the server is running out of memory.
 Compare CPU, memory and I/O pressure|Choose a baseline-driven response
-The scheduler shares CPUs among runnable tasks. Saturation queues work. Linux reclaims page cache under pressure. Sustained swap activity can stall requests. I/O wait alone does not identify a disk. Pressure Stall Information (PSI) reports time lost to contention. NUMA systems group memory near CPUs. Remote memory access can increase latency.
+The scheduler shares CPUs among runnable tasks. Saturation queues work. Linux reclaims page cache under pressure. Sustained swap activity can stall requests. I/O wait alone does not identify a disk. Pressure Stall Information (PSI) reports time lost to contention. NUMA systems group memory near CPUs. Remote memory access can increase latency. A large queue is a symptom. Compare runnable tasks with available CPUs, blocked tasks with device latency and memory stalls with reclaim. Ignore the first vmstat rate sample when it represents the period since boot.
 Batch~Workers|Memory~Page reclaim~Allocate|Swap~Page I/O~Evict|Requests~Latency~Stall
 PSI elevated|Headroom restored
 4 CPUs · baseline memory some avg10=0.10\nCPU busy 31% · MemAvailable 70 MiB of 4096\nvmstat si 1550 so 1880 KiB/s · memory some avg10=28.10\nDisk await 4 ms · CPU queue 1
 vmstat 1 4\ncat /proc/pressure/memory\nfree -m\niostat -xz 1 3
 vmstat samples four times. Compare later si and so rates. PSI some measures stalls for at least one task. avg10 covers ten seconds. free -m shows MiB. iostat -xz reports active device latency.
 On RHEL and Ubuntu verify PSI support in /proc/pressure. sysstat supplies iostat. Container counters can differ from host totals.
-Compare the three simulated workloads. Identify the constrained resource in each.|Match the recording to the dashboard by symptoms. Compare memory stalls with the baseline.|Model a smaller batch concurrency and repeat the baseline measurements. Do not create exhaustion on the host.
+Compare the three simulated workloads. Identify the constrained resource in each.|Match the recording to the dashboard by symptoms. Compare memory stalls with the baseline.|Model a smaller batch concurrency and repeat the baseline measurements. Do not create exhaustion on the host.|Compare the memory pressure interval with a control where available memory recovers and swap traffic stops. Record what happened to client latency. Request more evidence if no request timing exists.
 Low available memory, paging and high memory PSI support memory pressure. Confirm service latency recovers with lower concurrency.
 Low free memory alone may reflect useful cache. Check available memory and stalls.
 Return the model to Alpha. Revert any disposable workload limit after the comparison.
@@ -44,14 +44,14 @@ multi~Which observations support the diagnosis?~Sustained paging|Elevated memory
 service|S|worker01|/etc/systemd/system/worker.service.d, /proc/sys, /sys/fs/cgroup
 A worker triggers an out-of-memory event. Limit the test service without changing shared kernel parameters.
 Read cgroup limits|Apply and undo a runtime service limit
-The kernel schedules work and manages virtual memory. Modules extend drivers. sysctl exposes kernel parameters. Namespaces isolate views. Control groups account for and limit resources. ulimit sets process limits inherited from a shell. An out-of-memory (OOM) kill can affect one cgroup even when the host has free memory.
+The kernel schedules work and manages virtual memory. Modules extend drivers. sysctl exposes kernel parameters. Namespaces isolate views. Control groups account for and limit resources. ulimit sets process limits inherited from a shell. An out-of-memory (OOM) kill can affect one cgroup even when the host has free memory. A quiet host can still throttle a guest workload. A cgroup limit applies to the group. Compare usage with the enforced limit and measure counter changes over the same interval as the failure.
 Worker~Service processes|cgroup~MemoryMax~Account pages|Kernel~OOM event~Enforce limit
 128 MiB cap|512 MiB cap
 worker.service memory peak 220 MiB · MemoryMax=128M\nmemory.events oom_kill 1 · host available 3 GiB\napproved lab ceiling 512M · CPUQuota=50%
 systemctl show worker -p MemoryMax\nsudo systemctl set-property --runtime worker.service MemoryMax=512M CPUQuota=50%\nsysctl vm.swappiness\nulimit -n
 -p selects one property. --runtime avoids a persistent override. CPUQuota=50% permits half of one CPU over time. sysctl reads a parameter without assignment. -n shows the open file limit.
 Verify cgroup v2 with stat -fc %T /sys/fs/cgroup. Use a full VM for kernel or module exercises on either distribution.
-Use the evidence or a throwaway systemd VM with a bounded worker. Save existing limits.|Compare the working set with the memory ceiling. Apply the approved runtime values only to the test worker.|Check the result with systemctl show. Observe normal requests and changes to memory.events without forcing an OOM.
+Use the evidence or a throwaway systemd VM with a bounded worker. Save existing limits.|Compare the working set with the memory ceiling. Apply the approved runtime values only to the test worker.|Check the result with systemctl show. Observe normal requests and changes to memory.events without forcing an OOM.|Compare a group near its memory limit with increasing memory.events counters against a quiet group. Distinguish a cumulative counter from a new event. Stop before increasing a limit without headroom.
 Expect MemoryMax=536870912 bytes and no new kills during ordinary work. Check CPU throttling against latency.
 A shell ulimit change does not automatically change a system service.
 Restore recorded runtime values after stopping the test workload or revert the lab snapshot.

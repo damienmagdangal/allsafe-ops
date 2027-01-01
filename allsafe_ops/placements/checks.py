@@ -6,47 +6,9 @@ import re
 import tarfile
 import zipfile
 from collections import Counter, defaultdict
-from dataclasses import dataclass
-from typing import Callable
 
-
-@dataclass(frozen=True)
-class Probe:
-    output: str
-    checks: dict[str, bool]
-    safe: bool
-    measurement: str
-
-
-@dataclass(frozen=True)
-class Case:
-    asset: str
-    brief: str
-    evidence: str
-    syntax: str
-    diagnosis: str
-    verification: str
-    rollback: str
-    hints: tuple[str, str]
-    finding: str
-    fallback: str
-    reference: str
-    explanation: str
-    run: Callable[[str], Probe]
-
-    def public(self):
-        return {
-            key: getattr(self, key)
-            for key in (
-                "asset",
-                "brief",
-                "evidence",
-                "syntax",
-                "diagnosis",
-                "verification",
-                "rollback",
-            )
-        }
+from .linux import accounts, boot, pipeline, timers
+from .sample import Case, Probe
 
 
 def permissions(rng, family, tag):
@@ -498,6 +460,10 @@ def reconciliation(rng, family, tag):
 
 
 BUILDERS = {
+    "pipeline": pipeline,
+    "accounts": accounts,
+    "timers": timers,
+    "boot": boot,
     "permissions": permissions,
     "services": services,
     "capacity": capacity,

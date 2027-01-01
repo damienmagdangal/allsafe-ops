@@ -1,0 +1,19 @@
+# Career pathway delivery after Phase 9
+
+The [Phase 9 assessment](curriculum-review.md) records the initial gaps. The [unit review](../learning/unit-audit.md) tracks current mappings.
+Use **Practical placements** for new independent work. Read the brief before starting.
+The [assessment rules](../learning/practical-placements.md) include the safety veto and delayed retest.
+All examples use synthetic evidence. A model pass applies only to the stated work sample.
+
+## Phase 10 · Linux administration
+
+Expanded L1–18, L31, L37–39 and L55. The boot overview starts in L1. Recovery stays at L37.
+Practice changed log spacing, account sessions, scheduled output and required mounts.
+Each new placement has two fault families. The original permission and service placements keep their original versions.
+The timer model excludes jitter. The mount model checks a writable data volume after renumbering.
+These simulations cannot prove a full guest boots. They do not run commands or access host files.
+Course IDs, answers, prerequisite order and the database schema stay unchanged.
+
+Start with a two-hour block on L1–3. Use L6 to practice independent counting and document missing evidence.
+In the next block, test a group change and access. Follow with service startup, timers and recovery.
+Keep the incident handover from L55 as a private portfolio draft.

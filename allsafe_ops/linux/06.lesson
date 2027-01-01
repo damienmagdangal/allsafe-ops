@@ -2,14 +2,14 @@
 permissions|C|share01|/srv/reports, ACL backup file
 INC-LNX-108. An application receives Permission denied despite a named group entry. Recover shared access without broad permissions.
 Calculate effective ACL rights|Verify new file inheritance
-Access control lists (ACLs) add named users and groups. The mask caps named entries and group rights. Default ACLs apply to new children. SGID directories inherit group ownership. The sticky bit limits deletion in shared directories. SUID executables can change effective identity. Linux capabilities divide privileged operations into smaller rights. Audit both.
+Access control lists (ACLs) add named users and groups. The mask caps named entries and group rights. Default ACLs apply to new children. SGID directories inherit group ownership. The sticky bit limits deletion in shared directories. SUID executables can change effective identity. Linux capabilities divide privileged operations into smaller rights. Audit both. The ACL mask limits named users, the owning group and named groups. It does not limit the owner entry. A default directory ACL influences new objects. Existing files keep their access ACLs.
 reporter~finance member|ACL mask~Effective group rights~Limit entry|reports~Directory~Search
 r--|rwx
 group:finance:rwx  #effective:r--\nmask::r--\nother::---\npolicy: Finance must create files and traverse
 getfacl /srv/reports\nsudo setfacl -m g:finance:rwx,m::rwx /srv/reports\nsudo setfacl -m d:g:finance:rwx /srv/reports
 getfacl prints the ACL. setfacl -m modifies entries. g names a group, m sets the mask and d creates a default. Review every masked entry before widening the mask.
 Install acl on either family if missing. Check SELinux with ls -Z on RHEL when discretionary permissions are correct.
-Use an isolated directory with only the listed group. Save getfacl /srv/reports > reports.acl.|Apply the access and default entries. In the calculator model SGID with group collaboration.|Create a scratch file as a member. Compare its ACL with an older file and test an unrelated identity.
+Use an isolated directory with only the listed group. Save getfacl /srv/reports > reports.acl.|Apply the access and default entries. In the calculator model SGID with group collaboration.|Create a scratch file as a member. Compare its ACL with an older file and test an unrelated identity.|Compare user:ana:rw- with mask::r--. Predict effective access. Check another group before widening the mask. Test an existing file and a new child separately.
 Confirm Finance can traverse and create. Check getfacl on the child. File creation mode may remove execute.
 A default ACL does not update existing children. Changing the mask affects other named entries.
 Remove the test file. Use sudo setfacl --restore=reports.acl for the verified lab path.

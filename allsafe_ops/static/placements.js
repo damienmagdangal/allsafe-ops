@@ -6,6 +6,7 @@ const dates = new Intl.DateTimeFormat("en-PH", {
 });
 const date = (stamp) => dates.format(new Date(stamp));
 const symbols = {
+  pipeline: "terminal", accounts: "users", timers: "clock", boot: "server",
   permissions: "shield", services: "activity", capacity: "server",
   restore: "refresh", reconciliation: "database",
 };

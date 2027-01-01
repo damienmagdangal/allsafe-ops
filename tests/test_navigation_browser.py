@@ -541,7 +541,9 @@ class Navigation(unittest.TestCase):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.get_by_role("link", name="Competency Assessment", exact=True).click()
             page.get_by_role("link", name="Practical placements", exact=True).click()
-            expect(page.locator(".placement-option")).to_have_count(5)
+            expect(page.locator(".placement-option")).to_have_count(
+                len(placements.MODULES)
+            )
 
             def reflow():
                 for width in (1280, 360, 320):
