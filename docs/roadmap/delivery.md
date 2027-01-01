@@ -17,3 +17,13 @@ Course IDs, answers, prerequisite order and the database schema stay unchanged.
 Start with a two-hour block on L1–3. Use L6 to practice independent counting and document missing evidence.
 In the next block, test a group change and access. Follow with service startup, timers and recovery.
 Keep the incident handover from L55 as a private portfolio draft.
+
+## Phase 11 · Storage, networking and web hosting
+
+Open the change plans for **Recover a read-only export**, **Repair an isolated VLAN** and **Verify an HTTPS cutover**.
+Read the incident evidence and enter the complete proposed configuration. Keep each setting on its own line.
+Use Test change to inspect the result. Compare the baseline, proposed state and a negative test.
+The export checks the synthetic UID and access policy. The VLAN model checks a tagged uplink and guest separation.
+The cutover checks the DNS destination, certificate identity, backend and a synthetic write.
+Capture a before and after access matrix. Reuse the website migration and HTTPS projects for client handover.
+The models do not implement the NFS, Ethernet or TLS protocols. No network packets leave the application.

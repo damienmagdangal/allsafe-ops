@@ -1,28 +1,9 @@
 """Companion briefs for the existing courses. No private placement solutions."""
 
-from dataclasses import dataclass
+from .plans import SPECS
+from .sample import Module
 
 VERSION = "1"
-
-
-@dataclass(frozen=True)
-class Module:
-    title: str
-    skill: str
-    lessons: tuple[str, ...]
-    minutes: int
-    difficulty: str
-    prerequisite: str
-    objective: str
-    use: str
-    mechanism: str
-    flow: str
-    example: str
-    interpretation: str
-    guided: str
-    mistake: str
-    reference: str
-    deliverable: str
 
 
 MODULES = {
@@ -190,3 +171,5 @@ printf '%s\\n' "${PIPESTATUS[@]}" """,
         "A console diagnosis with both boot checks and a rollback decision.",
     ),
 }
+
+MODULES.update({slug: module for slug, (_, module) in SPECS.items()})

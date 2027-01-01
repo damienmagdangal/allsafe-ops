@@ -36,7 +36,7 @@ function catalog(ui, modules) {
       </section>
       <section class="panel">
         ${modules.map((m) => `<a class="placement-option" href="#placements/${m.slug}">
-          <span class="placement-symbol">${icon(symbols[m.slug], 22)}</span>
+          <span class="placement-symbol">${icon(symbols[m.slug] || "server", 22)}</span>
           <span><strong>${esc(m.title)}</strong><small>${esc(m.objective)}</small></span>
           <span>${esc(m.difficulty)}<small>${m.minutes} min</small></span>
           <span class="placement-label">${assessmentLabel(m.latest)}</span>${icon("chevron",18)}
@@ -90,7 +90,7 @@ async function brief(ui, module, policy) {
     `<div class="placement stack">
       <div class="placement-columns">
         <section class="panel">
-          <div class="panel-head"><h2>${icon(symbols[module.slug])} Client brief</h2>
+          <div class="panel-head"><h2>${icon(symbols[module.slug] || "server")} Client brief</h2>
           <span class="muted">${esc(module.difficulty)} · ${module.minutes} min</span></div>
           <div class="panel-body stack"><p>${esc(module.use)}</p>
           <h3>Before you start</h3><p>${esc(module.prerequisite)}</p>
@@ -195,7 +195,7 @@ function attempt(ui, module, initial) {
     `<form class="placement stack" autocomplete="off">
       <div class="placement-columns">
         <section class="panel">
-          <div class="panel-head"><h2>${icon(symbols[module.slug])} ${esc(task.asset)}</h2><span class="placement-label" id="help-mode"></span></div>
+          <div class="panel-head"><h2>${icon(symbols[module.slug] || "server")} ${esc(task.asset)}</h2><span class="placement-label" id="help-mode"></span></div>
           <div class="panel-body stack">
             <p>${esc(task.brief)}</p><h3>Evidence</h3><pre>${esc(task.evidence)}</pre>
             <div id="sample-help" aria-live="polite"></div>

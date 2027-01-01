@@ -16,6 +16,8 @@ from allsafe_ops import db, evidence, placements, recovery
 from allsafe_ops.api import app
 from allsafe_ops.placements.checks import build
 from allsafe_ops.placements.lessons import MODULES
+from allsafe_ops.placements.plans import SPECS
+from allsafe_ops.skills import ROLES
 
 
 def answer(case):
@@ -170,7 +172,12 @@ class PlacementAPI(unittest.TestCase):
             self.assertEqual(history["placements"][0]["id"], item["id"])
         for role in ("linux-admin", "application-support"):
             summary = self.client.get("/api/readiness/" + role).json()
-            self.assertEqual(summary["met"], 5 if role == "linux-admin" else 3)
+            expected = {
+                module.skill
+                for module in MODULES.values()
+                if ROLES[role].targets.get(module.skill, 5) <= 3
+            }
+            self.assertEqual(summary["met"], len(expected))
         self.assertEqual(self.client.get("/api/linux/2").status_code, 403)
         with db.transaction() as conn:
             for table in ("pathway", "network_attempts", "runs", "attempts", "tickets"):
@@ -412,3 +419,29 @@ class LinuxChanges(unittest.TestCase):
             self.assertFalse(case.run(case.reference.replace("nodev", "nofail")).safe)
             with self.assertRaises(ValueError):
                 case.run(case.reference + "\n" + case.reference)
+
+
+class ChangePlans(unittest.TestCase):
+    def test_proposals_fail_closed_and_allow_alternatives(self):
+        for slug in SPECS:
+            for family in (0, 1):
+                case = build(slug, family, 53)
+                original = case.evidence.split("Current model\n")[1].split(
+                    "\nObserved"
+                )[0]
+                self.assertFalse(all(case.run(original).checks.values()), slug)
+                reversed_plan = "\n".join(reversed(case.reference.splitlines()))
+                self.assertTrue(all(case.run(reversed_plan).checks.values()))
+                for malformed in (
+                    case.reference + "\nUNKNOWN=off",
+                    case.reference + "\n" + case.reference,
+                    case.reference.splitlines()[0],
+                ):
+                    with self.assertRaises(ValueError):
+                        case.run(malformed)
+        hosting = build("hosting", 0, 6)
+        alias = re.sub(r"UPSTREAM=\d+", "UPSTREAM=backend", hosting.reference)
+        self.assertTrue(all(hosting.run(alias).checks.values()))
+        self.assertFalse(hosting.run(alias.replace("private", "public")).safe)
+        share = build("share", 1, 7)
+        self.assertFalse(share.run(share.reference.replace("=ro", "=rw")).safe)

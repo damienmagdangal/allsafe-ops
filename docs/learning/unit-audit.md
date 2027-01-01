@@ -79,18 +79,18 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | storage.filesystems · Filesystems and mounts | linux-admin L3 | — | archive-volume |
 | storage.lvm · Logical volumes | — | — | archive-volume |
 | storage.capacity · Storage capacity and faults | linux-admin L4, infrastructure-support L3 | capacity | volume-pressure |
-| storage.shared · Network file services | — | — | — |
+| storage.shared · Network file services | — | share | — |
 | storage.restore · Backup and restore | linux-admin L3, infrastructure-support L4, hosting-support L3, cloud-operations L3, freelance-linux L4, infrastructure-security L3 | restore | restore-runbook |
 | net.ip · IP addressing and transport | — | — | web-health, isolated-network |
 | net.routes · Routing and NAT | — | — | isolated-network |
 | net.dhcp · Dynamic addressing | — | — | isolated-network |
 | net.dns · Name resolution | hosting-support L4, freelance-linux L3 | — | isolated-network |
 | net.diagnosis · Connectivity diagnosis | linux-admin L3, application-support L3, infrastructure-support L4, cloud-operations L4 | — | isolated-network |
-| net.segmentation · Switching and segmentation | infrastructure-support L3, infrastructure-security L3 | — | — |
+| net.segmentation · Switching and segmentation | infrastructure-support L3, infrastructure-security L3 | segmentation | — |
 | net.firewall · Firewall policy | cloud-operations L3, infrastructure-security L3 | — | maintenance-access |
 | net.security · Network security and VPNs | infrastructure-security L3 | — | — |
 | web.server · Web service checks | application-support L3, hosting-support L3 | — | web-health |
-| web.proxy · Reverse proxy and TLS | application-support L3, hosting-support L4, freelance-linux L3 | — | — |
+| web.proxy · Reverse proxy and TLS | application-support L3, hosting-support L4, freelance-linux L3 | hosting | — |
 | app.release · Application deployment | application-support L3, hosting-support L3, junior-devops L4 | — | — |
 | app.containers · Container operations | junior-devops L4 | — | container-inventory |
 | app.orchestration · Container orchestration | junior-devops L3 | — | — |

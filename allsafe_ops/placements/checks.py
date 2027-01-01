@@ -8,6 +8,7 @@ import zipfile
 from collections import Counter, defaultdict
 
 from .linux import accounts, boot, pipeline, timers
+from .plans import SPECS
 from .sample import Case, Probe
 
 
@@ -474,4 +475,8 @@ BUILDERS = {
 
 def build(slug, family, seed):
     rng = random.Random(seed)
-    return BUILDERS[slug](rng, family, rng.randint(1000, 9999))
+    tag = rng.randint(1000, 9999)
+    if slug in SPECS:
+        builder, _ = SPECS[slug]
+        return builder(rng, tag).case(rng, family, tag)
+    return BUILDERS[slug](rng, family, tag)

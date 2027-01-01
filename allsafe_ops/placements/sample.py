@@ -41,3 +41,23 @@ class Case:
                 "rollback",
             )
         }
+
+
+@dataclass(frozen=True)
+class Module:
+    title: str
+    skill: str
+    lessons: tuple[str, ...]
+    minutes: int
+    difficulty: str
+    prerequisite: str
+    objective: str
+    use: str
+    mechanism: str
+    flow: str
+    example: str
+    interpretation: str
+    guided: str
+    mistake: str
+    reference: str
+    deliverable: str
