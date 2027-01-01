@@ -15,8 +15,7 @@ from fastapi.testclient import TestClient
 from allsafe_ops import db, evidence, placements, recovery
 from allsafe_ops.api import app
 from allsafe_ops.placements.checks import build
-from allsafe_ops.placements.lessons import MODULES
-from allsafe_ops.placements.plans import SPECS
+from allsafe_ops.placements.lessons import MODULES, SPECS
 from allsafe_ops.skills import ROLES
 
 

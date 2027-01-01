@@ -27,3 +27,11 @@ The export checks the synthetic UID and access policy. The VLAN model checks a t
 The cutover checks the DNS destination, certificate identity, backend and a synthetic write.
 Capture a before and after access matrix. Reuse the website migration and HTTPS projects for client handover.
 The models do not implement the NFS, Ethernet or TLS protocols. No network packets leave the application.
+
+## Phase 12 · Containers, database support and observability
+
+Practice image rollback with a named volume. Check a new order after recreation.
+Use the transfer and replay samples to prove conservation and recover the last trusted state.
+Compare worker demand with database headroom. Use the transaction SLI to detect a misleading process check.
+For the client project, record your recovery point, missing observation intervals and alert threshold.
+The simplified ledger represents transaction ordering. It does not replay real WAL or run Docker.

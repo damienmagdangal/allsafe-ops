@@ -8,7 +8,7 @@ import zipfile
 from collections import Counter, defaultdict
 
 from .linux import accounts, boot, pipeline, timers
-from .plans import SPECS
+from .lessons import SPECS
 from .sample import Case, Probe
 
 
