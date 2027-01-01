@@ -5,6 +5,7 @@
 > [Phase 6](../incident-simulator/local-coaching.md) adds private report feedback and optional local inference.
 > [Phase 7](../learning/career-portfolio.md) adds eight role views, interview practice and private workbooks.
 > [Phase 8](../qa/career-release.md) covers offline release testing and remaining checks.
+> [Phase 9](curriculum-review.md) adds shared pathways, individual unit decisions and the proposed Phases 10–20.
 > The audit below describes the original repository.
 
 **Phase 0 · 30 December 2026 UTC · work at a504d1659ea3a8098c0315025f36387e1d8656d2**

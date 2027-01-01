@@ -6,6 +6,12 @@ Run a local Service Desk shift. Investigate an isolated Linux guest and validate
 
 Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.md), [acceptance evidence](docs/ACCEPTANCE_TESTS.md) and [implementation status](IMPLEMENTATION_STATUS.md). See [upstream evaluation](docs/UPSTREAM_EVALUATION.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [backup and recovery](docs/BACKUP_RECOVERY.md) and the [n8n course](docs/N8N_INTEGRATION.md).
 
+## Explore learning pathways
+
+Open **Operations Center → Explore pathways** to find lessons by work goal.
+The [15 pathways and optional AI track](docs/learning/pathway-catalog.md) reuse your existing course progress.
+See the [unit review](docs/learning/unit-audit.md) and [next phases](docs/roadmap/curriculum-review.md).
+
 ## Check career readiness
 
 Open [Career readiness](docs/learning/career-portfolio.md) to compare verified evidence with eight infrastructure roles.

@@ -167,3 +167,19 @@
   .project-mark { grid-template-columns: minmax(0,1fr); }
   .portfolio .actions :is(input,select) { width: 100%; }
 }
+
+.curriculum { min-width: 0; overflow-wrap: anywhere; }
+.path-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.curriculum .panel { padding: 1.15rem; }
+.path-grid section { display: flex; flex-direction: column; }
+.path-grid strong { color: var(--accent); font-size: .82rem; margin-bottom: .5rem; }
+.path-grid progress { width: 100%; height: .55rem; margin-top: auto; accent-color: var(--accent); }
+.curriculum p { color: var(--secondary); line-height: 1.55; margin: .7rem 0 1rem; }
+.curriculum small { display: block; margin-top: .4rem; color: var(--muted); }
+.curriculum summary { cursor: pointer; }
+.curriculum label { display: grid; gap: .3rem; min-width: 0; }
+.curriculum .btn { white-space: normal; text-align: left; }

@@ -2,6 +2,20 @@
 
 You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Operations department at Allsafe Cybersecurity. Your shift starts with a ticket and ends with evidence that another analyst can use. The first walkthrough takes place inside an isolated Ubuntu guest. Use your own observations in the ticket.
 
+## Choose a work goal
+
+1. Open **Explore pathways** from **Operations Center** or **Career readiness**.
+2. Choose a pathway. Start with **Linux fundamentals** if you are new to Linux.
+3. Search by unit code, title or skill. Select **Available** for unlocked units you have yet to pass.
+4. Expand a unit. A locked unit links to the first missing prerequisite, even outside this pathway.
+5. Open the original lesson to study and save progress. Use its extra practice task with synthetic data only.
+6. Return to the pathway for a related placement or client project. Check **Career readiness** for assessed skills.
+
+A shared unit counts once in the original course. Its pass appears in every pathway that uses it.
+Times include completed units and shared lessons. They exclude earlier requirements outside the pathway.
+Extra practice has no automatic grade. Use sample records or an isolated disposable environment.
+Never use a family service or a production account. See the [weekly plan](roadmap/curriculum-review.md#study-plan-for-an-on-demand-lab).
+
 ## Choose a learning track
 
 Open **Operations Center**. Each card shows your current activity, progress and estimated remaining time.

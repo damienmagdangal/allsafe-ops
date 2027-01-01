@@ -304,7 +304,7 @@ function dashboard() {
     heading(
       "Operations Center",
       new Date(model.day).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}) + " · Asia/Manila",
-      '<div class="actions"><button id="customize">'+icon("settings",16)+'Customize</button>'+link("labs", "Browse labs", "btn primary")+'</div>',
+      '<div class="actions"><button id="customize">'+icon("settings",16)+'Customize</button>'+link("curriculum", "Explore pathways", "btn")+link("labs", "Browse labs", "btn primary")+'</div>',
     ) +
     banner(model,link) + learningCards(model, { esc, link }) + activity(model) +
     '<div class="metric-grid">' +
@@ -1255,7 +1255,7 @@ async function route(focusContent = false) {
     model = overview;
     const isPathway = Object.hasOwn(pathways, key);
     const parent = isPathway ? "dashboard" :
-      { run: "desk", scenario: "labs", article: "knowledge", placements: "assessment", projects: "readiness" }[key] || key || "dashboard";
+      { run: "desk", scenario: "labs", article: "knowledge", placements: "assessment", projects: "readiness", curriculum: "dashboard" }[key] || key || "dashboard";
     $("#breadcrumb").textContent = pages[parent]?.[0] || "Operations Center";
     document.querySelectorAll(".nav-link").forEach((n) => {
       const current = n.hash === "#" + parent;
@@ -1279,6 +1279,11 @@ async function route(focusContent = false) {
       app.innerHTML = '<p role="status">Loading work samples…</p>';
       const { placements } = await import("./placements.js");
       await placements({ app, api, esc, heading, link, model, notice, active: () => seq === generation }, id, mode);
+    }
+    else if (key === "curriculum") {
+      app.innerHTML = '<p role="status">Loading learning pathways…</p>';
+      const { curriculum } = await import("./curriculum.js");
+      await curriculum({ app, api, esc, heading, link, active: () => seq === generation }, id);
     }
     else if (key === "projects") {
       app.innerHTML = '<p role="status">Loading private portfolio…</p>';

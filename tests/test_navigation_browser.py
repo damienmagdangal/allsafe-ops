@@ -942,3 +942,57 @@ class Navigation(unittest.TestCase):
             profile.select_option("all")
             expect(page.locator(".evidence-row")).to_have_count(56)
             expect(page.locator("#rehearsal")).to_have_count(0)
+
+    def test_curriculum(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, _):
+            for width in (1280, 320):
+                page.set_viewport_size({"width": width, "height": 800})
+                page.get_by_role("link", name="Explore pathways").press("Enter")
+                expect(page.locator(".path-grid section")).to_have_count(16)
+                self.assertLessEqual(
+                    page.evaluate("document.documentElement.scrollWidth"), width
+                )
+                page.get_by_role("link", name="Linux fundamentals", exact=True).press(
+                    "Enter"
+                )
+                rows = page.locator("#path-units details")
+                expect(rows).to_have_count(9)
+                search = page.get_by_label("Find a unit")
+                search.fill("L37")
+                expect(rows).to_have_count(1)
+                rows.locator("summary").press("Enter")
+                expect(rows).to_contain_text("Shared")
+                expect(rows.locator("a")).to_have_attribute("href", "#linux/1")
+                page.locator(".curriculum select").select_option("available")
+                expect(rows).to_have_count(0)
+                search.fill("")
+                expect(rows).to_have_count(1)
+                rows.locator("summary").press("Enter")
+                expect(rows).to_contain_text("conflicting OS inventories")
+                self.assertLessEqual(
+                    page.evaluate("document.documentElement.scrollWidth"), width
+                )
+                rows.locator("a").press("Enter")
+                expect(
+                    page.get_by_role(
+                        "heading",
+                        name=re.compile("Introduction to Linux Administration"),
+                    ).first
+                ).to_be_visible()
+                page.goto(page.url.split("#")[0] + "#dashboard")
+
+            page.set_viewport_size({"width": 320, "height": 800})
+            page.get_by_role("link", name="Explore pathways").click()
+            cards = page.locator(".path-grid a")
+            expect(cards).to_have_count(16)
+            for i in range(16):
+                title = cards.nth(i).inner_text()
+                cards.nth(i).click()
+                expect(page.get_by_role("heading", level=1)).to_have_text(title)
+                self.assertLessEqual(
+                    page.evaluate("document.documentElement.scrollWidth"), 320
+                )
+                page.get_by_role("link", name="All pathways").click()
+                expect(cards).to_have_count(16)

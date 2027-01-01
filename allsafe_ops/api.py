@@ -19,6 +19,7 @@ from websockets.asyncio.client import connect as wsconnect
 
 from . import (
     career,
+    curriculum,
     events,
     incidents,
     inventory,
@@ -54,6 +55,7 @@ app.include_router(sql.router)
 app.include_router(readiness.router)
 app.include_router(projects.router)
 app.include_router(career.router)
+app.include_router(curriculum.router)
 app.include_router(placements.router)
 app.include_router(incidents.router)
 app.include_router(incidents.lab_router)

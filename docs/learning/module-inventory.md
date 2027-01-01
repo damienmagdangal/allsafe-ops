@@ -2,6 +2,9 @@
 
 [Phase 0 decision record](../roadmap/allsafe-ops-career-readiness.md) · [Proposed pathways](pathway-catalog.md) · [Market evidence](job-market-gap-analysis.md)
 
+The [Phase 9 unit review](unit-audit.md) now gives each unit its own decision and extra practice task.
+The original module assessments below explain the subject coverage and portfolio options.
+
 This inventory covers commit `a504d16`. It follows the loaded course order, including the IDs that appear out of numeric sequence.
 The six tracks contain 57 named teaching modules, 15 stage challenges and six AI projects.
 The tables identify every one of the 315 units. Separate inventories below cover guest exercises and other learning activities.

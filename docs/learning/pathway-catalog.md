@@ -1,4 +1,12 @@
-# Learning Pathways 2.0 proposal
+# Learning Pathways 2.0
+
+**Phase 9 is available in Operations Center → Explore pathways.**
+The [current catalog](unit-audit.md#pathway-coverage) lists the primary units and shared references.
+The [handbook](../USER_GUIDE.md#choose-a-work-goal) explains filters and prerequisite links.
+All five placements and 15 project briefs have links from relevant pathways.
+The AI course stays optional. The [review](../roadmap/curriculum-review.md) separates existing evidence from planned assessments.
+
+## Original design and target coverage
 
 [Phase 0](../roadmap/allsafe-ops-career-readiness.md) · [All current modules](module-inventory.md) · [Evidence rules](competency-framework.md) · [Market mapping](job-market-gap-analysis.md)
 
@@ -6,7 +14,7 @@ Start with Linux administration and application support. Use data reconciliation
 Add hosting and freelance delivery after the learner can preserve data through an outage.
 Keep cloud operations, DevOps and defensive security as selectable branches.
 
-## How shared pathways would work
+### Original proposal for shared pathways
 
 Keep all six current dashboards and the Analyst Development Program. Add role views that point to stable units and evidence.
 L = Linux, N = Network, S = SQL, H = Homelab, P = Proxmox, A = AI.

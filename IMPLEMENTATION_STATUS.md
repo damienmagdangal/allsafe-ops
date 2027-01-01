@@ -199,3 +199,9 @@ Phase 8 adds offline recovery, privacy, concurrency, performance and browser acc
 See the [release assessment](docs/qa/career-release.md) for evidence, exclusions and remaining human checks.
 The [original roadmap](docs/roadmap/allsafe-ops-career-readiness.md) includes further work outside the simulated release.
 Live Proxmox commissioning, real model evaluation and the rest of the incident catalog remain separate.
+
+## Career curriculum review
+
+Phase 9 adds [shared pathways](docs/roadmap/curriculum-review.md) for all 315 course units.
+The [unit audit](docs/learning/unit-audit.md) maps tasks, prerequisites and evidence gaps to the current courses.
+Schema 14 and the existing graders remain in use. New practical assessments start in the proposed Phase 10.

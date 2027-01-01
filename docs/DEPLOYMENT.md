@@ -1,6 +1,15 @@
 # Allsafe Ops — Deployment and Administration Manual
 Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a browser. Allow one CPU and 256 MiB per Docker guest plus space for images, the application and the database. The Docker guest has no network. The web service listens on the loopback interface. Optional VirtualBox exercises need a separate offline template and more RAM and disk.
 
+## Phase 9 pathway update
+
+Upgrade the web service and static assets together from Phase 8. Include `allsafe_ops/curriculum.lesson` in the application package.
+The Dockerfile copies this file with the rest of the package. Keep it outside the public asset directory.
+No new service, secret or database migration is required on schema 14.
+Open **Explore pathways** and compare your passes with the course view.
+To roll back this update, redeploy the previous schema 14 build and reload the browser.
+Keep the data directory in place. See the [review](roadmap/curriculum-review.md) for maintenance checks.
+
 ## Learning pathways without a provider
 
 All six pathways use the existing FastAPI web service, local accounts and SQLite database. A browser runs the simulations. You can study all six pathways without starting Docker, VirtualBox, the worker or n8n. You do not need Node.js for normal use.

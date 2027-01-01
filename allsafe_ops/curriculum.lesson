@@ -1,0 +1,315 @@
+L1 01 I Reconcile two conflicting OS inventories. Separate the running kernel from the guest distribution.
+L2 01 I Draw a disposable guest boundary. Demonstrate a console recovery plan when SSH is unavailable.
+L3 01 E Explain why a command works interactively but fails with a minimal PATH. Locate its manual.
+L4 01 I Classify five paths by lifetime and ownership. Predict which files survive a reboot.
+L5 01 I Compare a copied file with a link after moving the source across filesystems.
+L6 01 E Repeat a log count with tabs, repeated spaces and an unreadable input. Separate errors from results.
+L7 01 I Review a staged edit with a diff. Restore the previous copy and prove the original checksum.
+L8 02 E Distinguish a locked password from a disabled account. Test the intended access policy on a fixture.
+L9 02 I Compare existing and fresh sessions after a group change. Verify other memberships remain intact.
+L10 02 E Predict and test permissions for a new file and directory under the same creation mask.
+L11 09 E Design a narrow maintenance permission. Demonstrate one permitted and two denied actions using synthetic accounts.
+L12 01 R Compare installed and candidate versions from two repository snapshots. Explain when to postpone the upgrade.
+L13 02 I Identify a busy child process from two samples. Justify a reversible intervention and recovery check.
+L14 02 E Model a missing dependency. Verify ordering, activation and boot persistence separately.
+L15 08 I Correlate logs across two boots. Reject one misleading event using timestamps and service identity.
+L16 02 E Compare cron and timer behavior after a missed run. Verify one output under a restricted environment.
+L17 03 O Explain a capacity mismatch using mount boundaries and open files. Check inode headroom separately.
+L18 04 O Distinguish name lookup, transport failure and login denial from three client transcripts.
+L55 14 E Restore two dependent services in a model. Verify client access and submit a shift handover with rollback triggers.
+L19 03 I Match an inventory after disk renumbering. Reject ambiguous devices before proposing any change.
+L20 03 E Review a proposed persistent mount. Catch a stale UUID and demonstrate safe recovery on paper.
+L21 03 I Compare volume and filesystem growth. Calculate free extents and stop when the request exceeds capacity.
+L22 03 I Compare usable capacity and tolerated failure combinations for two arrays. Identify what still needs backup.
+L23 03 E Separate disk and controller evidence. Rank recovery options when the last backup is unverified.
+L24 03 E Restore synthetic files to a clean target. Check content, ownership and the last recoverable transaction.
+L25 04 O Plan a persistent address change with an independent management path. Check both directions after restart.
+L26 03 E Compare NFS identity mapping with Samba access policy. Verify a denied write and an allowed read.
+L27 05 E Diagnose a forbidden page from server logs and path permissions. Verify the correct virtual host.
+L28 05 E Separate certificate trust, hostname and upstream failures. Confirm routing after a staged certificate rotation.
+L29 07 C Compare successful authentication with table access. Verify a read-only role cannot modify synthetic rows.
+L30 05 E Stage a schema-sensitive release. Specify when to roll back the app and when to restore data.
+L31 09 C Test inherited and effective permissions separately on an existing file and a newly created one.
+L32 09 E Explain a denied service read despite correct file modes. Preserve the mandatory access policy.
+L33 09 C Review a scoped firewall change. Confirm a legitimate connection and a denied control from separate zones.
+L34 10 E Build a health check with input validation, distinct exit codes and fixtures for timeout and empty input.
+L35 08 E Simulate a flapping exporter and stale data. Verify alert delivery and recovery at a private receiver.
+L36 14 I Reconstruct a timeline from conflicting logs. Document a rejected hypothesis and the next escalation owner.
+L56 14 E Verify a release after a simulated restart. Explain which evidence would justify reversing the cutover.
+L37 02 O Locate the first failed boot stage in two console recordings. Plan recovery without altering a real disk.
+L38 02 I Compare CPU, queue and device wait samples. Validate a bottleneck against a control interval.
+L39 02 I Compare host pressure with a guest quota. Check throttling counters before requesting additional resources.
+L40 03 O Forecast both data and metadata exhaustion. Choose a warning threshold that leaves time to recover.
+L41 09 O Distinguish cached identity lookup from new authentication during a directory outage.
+L42 08 C Reconcile sender and collector counts after clock drift. Identify an evidence gap without inventing missing events.
+L43 11 C Assess a migration with mismatched bridges. Preserve network identity and define a stop condition.
+L44 11 O Compare guest and host ownership in an unprivileged mapping. Explain an inaccessible bind mount.
+L45 06 E Recreate a staged service with a pinned image. Verify persistent records before and after rollback.
+L46 13 O Explain a healthy workload with no ready service endpoints. Verify traffic after a modeled correction.
+L47 11 I Model a quorum loss and a load balancer failure separately. Define safe failover conditions.
+L48 03 C Compare recovery objectives with observed downtime and lost writes. Propose one tested improvement.
+L49 10 E Parse partial inventory records and malformed JSON. Test both the report and process exit status.
+L50 13 O Review a conflicting configuration change. Preserve the intended value and demonstrate a reversible commit.
+L51 10 E Review a scoped playbook diff. Prove the second run leaves unrelated services unchanged.
+L52 12 E Compare two offline plans for replacement, persistent data risk, monthly cost and cleanup.
+L53 13 E Reject a release with a missing configuration artifact. Prove the tested build reaches staging unchanged.
+L54 08 I Calculate an error budget from a request trace. Explain how latency changes the result.
+L57 14 E Coordinate a simulated database outage. Supply a technical timeline, client update and independent recovery check.
+N1 04 R Trace a local and a remote request. Explain which still works during a WAN outage.
+N2 04 R Mark shared power and switching dependencies on a fictional topology. Predict the impact of one lost link.
+N3 04 I Classify three failed requests by the last working layer. Identify a discriminating test for each.
+N4 04 R Compare optical and administrative link failures using port counters and state from both ends.
+N5 04 I Explain a moved endpoint using the neighbor cache and switch forwarding table.
+N6 04 R Identify invalid gateway choices in a synthetic host inventory. Explain each address scope.
+N7 04 I Divide an address block for unequal teams. Prove ranges do not overlap and retain spare capacity.
+N8 04 E Compare dual-stack outcomes. Check prefix scope, neighbor discovery and the IPv6 default route.
+N9 04 I Interpret a failed ping alongside a successful application request. Explain what each result proves.
+N10 04 R Draw frontend and backend sockets for a proxied service. Distinguish a loopback listener from a public bind.
+N11 04 I Resolve a reservation conflict from a lease table. Predict the next renewal outcome.
+N12 04 E Compare authoritative and cached answers before and after TTL expiry. Include a negative lookup.
+N13 04 I Trace longest-prefix selection and the return route for two destinations.
+N14 04 I Distinguish local translation from provider translation using a documented address diagram.
+N15 04 O Identify which Linux network manager owns a fixture. Verify the persistent source before proposing edits.
+N16 04 R Compare host and subsystem gateway and resolver views. State which observation needs a native Linux retest.
+N17 14 I Submit a minimal escalation with timings, scope and a test that distinguishes routing from service failure.
+N18 11 C Compare guest attachment and host forwarding on a bridge diagram. Flag unintended management reachability.
+N55 14 E Recover two related connectivity failures. Verify both a named request and a denied control.
+N19 04 R Choose switch capacity for a staged expansion. Identify which isolation requirement needs managed ports.
+N20 04 I Predict broadcast reachability across two access VLANs. Explain why routing needs a separate check.
+N21 04 I Compare both ends of a trunk. Trace tagged and untagged traffic before approving a change.
+N22 11 C Review a virtual bridge tag mismatch. Demonstrate that the correction preserves management isolation.
+N23 09 O Map a missing firewall interface by identity. Write a console-only rollback decision.
+N24 04 I Trace traffic through a modeled inter-VLAN gateway. Verify a prohibited path remains blocked.
+N25 09 E Design a least-privilege exception with an expiry. Test both source and destination constraints.
+N26 09 C Explain a stateful policy change using new connection logs in an isolated fixture.
+N27 04 E Investigate conflicting DNS answers from clients with different DHCP options. Check renewal and cache effects.
+N28 04 R Compare two wireless surveys at similar load. Separate interference from wired uplink pressure.
+N29 04 C Map each SSID to an address scope. Demonstrate separation using simulated guest traffic.
+N30 04 E Verify intended VPN routes and a restricted return path. Identify an overlapping prefix before deployment.
+N31 04 I Reassemble a synthetic connection timeline and distinguish retransmission from a new request.
+N32 08 C Compare service response failures with interface counters. Explain which should page support.
+N33 08 C Locate a missing log interval and distinguish a delivery gap from clock skew.
+N34 05 C Map two names to one listener. Test certificate selection and response content separately.
+N35 03 C Choose file or block access for two clients. Explain how concurrent writes affect the decision.
+N36 04 I Compare loss, jitter and throughput under bounded replay. Isolate the first degraded segment.
+N56 14 E Repair a segmentation fault in the model. Record a before and after connectivity matrix.
+N37 04 R Recalculate capacity after a path loss. Identify any dependency still shared across sites.
+N38 04 R Predict the forwarding tree after a root change. Verify the predicted blocked link.
+N39 04 R Explain unequal link utilization from a flow sample. Compare aggregate capacity with one connection.
+N40 04 R Compare competing route metrics and prefix lengths. Justify the selected next hop.
+N41 04 R Explain a missing prefix on an established session using the approved route policy.
+N42 11 R Compare two failover designs for shared power and switching failures.
+N43 05 I Test a drained backend with session state. Verify customer continuity during rebalancing.
+N44 04 I Allocate a bounded voice queue and measure delay for voice and bulk traffic.
+N45 04 I Compare two source addresses against policy routing rules. Trace the return path for each.
+N46 06 O Diagnose service discovery on two container networks. Verify client access without exposing the database.
+N47 09 R Review an exception for a managed printer. Specify identity checks, scope, owner and expiry.
+N48 14 I Demonstrate whether a fault follows a cable or a port. Prepare the escalation evidence.
+N49 12 C Compare private workload egress on two provider diagrams. Identify billable dependencies.
+N50 12 E Trace stateful and stateless return traffic separately. Verify a denied client stays denied.
+N51 12 R Model a primary tunnel loss. Check alternate route preference and restoration order.
+N52 10 C Normalize a probe report containing missing latency samples. Keep failure distinct from zero latency.
+N53 10 C Review an offline desired-state diff. Reject changes outside the approved network segment.
+N54 08 E Model a lost notification receiver. Verify bounded retries and a separate escalation path.
+N57 14 E Rehearse a site outage with degraded monitoring. Report remaining capacity and evidence of recovery.
+S1 07 R Identify the minimum fields needed for a client count. Check no personal fields appear.
+S2 07 R Trace a request from client to storage. Identify which logs can distinguish an application change.
+S3 07 I Predict the effect of duplicate conversion rows. Verify cardinality against schema constraints.
+S4 07 R Compare exact and rounded invoice totals. Explain how storage type changes the result.
+S5 07 I Separate invalid rows rejected by constraints from overspending allowed by business rules.
+S6 07 R Review a disposable connection profile. Verify the intended database, user and transport before querying.
+S7 07 R Return a stable limited sample without sensitive fields. Explain which column fixes the order.
+S8 07 I Check that a payment exactly at the threshold is treated correctly.
+S9 07 I Compare two ways to group filters. Construct a counterexample that changes the result.
+S10 07 I Test pagination with identical timestamps. Prove adjacent pages neither repeat nor omit rows.
+S11 07 I Compare wildcard and range boundaries on a mixed set of names and dates.
+S12 07 I Report missing and empty values separately. Preserve genuinely unknown data.
+S13 07 R Compare row counts and non-null counts. Explain the effect on an average.
+S14 07 I Reconcile totals before and after grouping. Distinguish row filters from group filters.
+S15 07 I Predict join size for a one-to-many relation. Identify which source keys repeat.
+S16 07 I Find missing child rows and show how filter placement can silently remove them.
+S17 07 E Verify a Manila business day using fractional seconds on either side of midnight.
+S18 07 R Reconcile latency categories to the total request count. Define the denominator for unknown durations.
+S55 14 I Reproduce a reporting discrepancy with a second data sample. Identify the affected reporting window.
+S19 07 E Reconcile header and detail totals independently before joining another one-to-many table.
+S20 07 I Compare a correlated query with a grouped join. Include a customer with no invoice.
+S21 07 I Select the last failed run deterministically when two failures share a timestamp.
+S22 07 R Reconcile counts before and after combining two sources with overlapping identifiers.
+S23 07 I Produce a data quality summary that preserves missing values and excludes raw email addresses.
+S24 07 E Reconcile a partial payment and a duplicate reference. Explain why similar rows may be legitimate.
+S25 07 E Preview affected rows and rehearse a transaction rollback in the sandbox. Check unchanged control rows.
+S26 07 E Compare two sessions before and after rollback. Show when another writer can proceed.
+S27 09 I Verify effective read rights on an approved view and denied writes on the underlying fixture.
+S28 07 I Compare plans for two selectivities. Justify whether index maintenance is worthwhile.
+S29 07 I Document how a view, function and trigger differ in execution timing and side effects.
+S30 07 E Restore into a clean fixture. Compare totals, keys and access rights against a manifest.
+S31 07 I Separate PostgreSQL listener readiness from successful application authentication and a real query.
+S32 07 I Reconcile active MySQL requests with pooled sessions using recorded counters.
+S33 07 R Distinguish an unavailable listener from an unknown service using vendor recordings.
+S34 05 C Trace a connection through DNS, TLS and login. Identify the failed boundary without disabling validation.
+S35 08 C Compare a transient threshold crossing with sustained saturation. Verify the clear condition.
+S36 14 I Give the next shift a reproducible client failure and one test for each remaining hypothesis.
+S56 14 E Compare pool wait and query duration under a fixed workload. Verify recovery at the client.
+S37 07 R Reconcile intermediate aggregates against independent source totals. Check an empty group.
+S38 07 I Compare rankings on tied rows. Make the final presentation order deterministic.
+S39 07 I Locate the earliest estimate error in a recorded plan. Explain the downstream cost.
+S40 07 I Evaluate an index for a changed filter order. Include read benefit and write cost.
+S41 07 E Compare a waiting session with a deadlock. Demonstrate consistent lock order on the provided model.
+S42 07 I Predict two reads under two isolation levels. Compare predictions with the simulated snapshots.
+S43 03 O Forecast exhaustion from growth samples. Separate database size from free space on its mount.
+S44 07 I Distinguish stale statistics from storage pressure. Propose a bounded maintenance window.
+S45 07 E Select the latest defensible recovery point when a log segment is missing.
+S46 07 I Measure stale reads against a recovery objective. Explain when to redirect a reporting query.
+S47 09 I Prepare an access review using aggregate evidence. Verify that sensitive row values stay private.
+S48 14 E Compare incident rates across releases and control groups. Reject a misleading time correlation.
+S49 10 C Test a database health script against timeout, authentication failure and a valid read.
+S50 10 C Validate separate status and identifier inputs. Return a bounded report on malformed records.
+S51 07 I Reconcile an interrupted import with a rerun. Detect both missing and duplicate outputs.
+S52 12 C Compare managed and local recovery responsibilities. Estimate standby cost and test teardown.
+S53 08 C Design a data freshness alert. Verify that job success cannot hide stale reports.
+S54 08 I Calculate remaining error budget after a burst. Explain which client operations belong in the denominator.
+S57 14 E Compare rollback with forward recovery after a schema change. Reconcile the last committed batch.
+H1 11 C Mark the management route on a fictional topology. Reject a proposed shared training uplink.
+H2 03 C Reconcile a recovery manifest with excluded host paths. Verify restored content and application indexing.
+H3 03 I Compare two disk timelines and locate their shared controller before recommending replacement.
+H4 03 E Forecast usable space with retained snapshots and recovery reserves. Identify the next safe review date.
+H5 04 C Predict permitted and denied paths on an isolated diagram with no physical uplink.
+H6 09 C Compare an approved service test with a denied port log. Explain the direction of the rule.
+H55 14 I Separate a tagging error from a gateway error. Verify the client and a blocked control.
+H7 04 C Compare resolver answers from two synthetic clients. Locate the stale configuration source.
+H8 05 C Test a private certificate name and a real content request. Distinguish proxy from origin failure.
+H9 06 E Recreate an application from an offline Compose definition. Prove the latest record survives.
+H10 13 O Compare container readiness with application database access. Verify both using recorded evidence.
+H11 03 E Recover a consistent synthetic file and metadata pair. Reject a mismatched backup set.
+H12 08 E Define monitoring coverage for an on-demand server. Separate planned downtime from unknown availability.
+H56 14 I Reconstruct a release failure from timestamps. Validate a successful report after recovery.
+H13 09 I Compare permitted and prohibited destinations on an isolated VPN diagram. Check route ownership.
+H14 09 C Confirm management access from an approved identity and rejection of a test guest after a policy change.
+H15 09 R Compare clock and directory evidence. Verify a new sign-in without relying on cached credentials.
+H16 09 R Trace a synthetic identity to its effective database role. Verify separation of read and write access.
+H17 10 C Review an inventory-limited automation plan. Compare two successful connection checks with an application test.
+H18 12 C Review a proposed resource replacement. Explain who must approve and how to preserve the data.
+H57 14 E Rehearse recovery on a disconnected model. Verify data, access boundaries and the recovery timeline.
+P1 11 I Separate running and installed versions using a dated fixture. Identify what needs fresh vendor verification.
+P2 11 I Calculate remaining CPU, memory and storage after guest admission. Reserve capacity for family workloads.
+P3 11 I Reject an ambiguous installation target in a mock inventory. Document rollback requirements.
+P4 11 I Trace a failed console request through name resolution, transport and the management service.
+P5 11 C Compare planned and actual bridge membership. Identify which change would isolate the administrator.
+P6 11 R Match guest types to their configuration records. Flag a reused identifier.
+P7 11 E Specify an isolated VM with no external route. Review identity and resource bounds before simulated startup.
+P8 11 I Distinguish a firmware mismatch from an incorrect boot device using two console traces.
+P9 11 I Compare guest sizing against observed demand and explain the host reserve.
+P10 11 R Trace a virtual disk and interface to their guest drivers. Explain missing devices.
+P11 11 I Separate a missing guest agent channel from a stopped guest service.
+P12 11 E Compare two template clones. Verify distinct identities and absence of inherited credentials.
+P13 11 O Pick an isolation boundary for an untrusted training task. Explain shared kernel risks.
+P14 11 R Review a disposable container specification for resource limits and unnecessary host exposure.
+P15 11 C Reconcile an ownership discrepancy through a synthetic UID map without expanding privileges.
+P16 03 C Compare backup coverage of managed volumes and host paths. Identify an omitted directory.
+P17 11 I Distinguish quota throttling from host pressure using a bounded resource trace.
+P18 11 I Compare a successful container start with a failed application startup. Verify client recovery.
+P55 14 I Recover a modeled training service and prove a second guest remains unchanged.
+P19 11 I Map a disk to its storage backend. Check content support and available capacity.
+P20 03 E Calculate independent warning thresholds for thin pool data and metadata.
+P21 03 C Compare pool health with dataset availability. Estimate space retained by snapshots.
+P22 03 I Locate an NFS failure from route, export and mount evidence. Verify correct target identity.
+P23 03 E Review each layer of a proposed disk expansion. Require evidence of filesystem growth.
+P24 03 I Build a storage timeout timeline and distinguish a guest symptom from a backend event.
+P25 11 C Audit a proposed internal switch for unintended host, physical and routed connections.
+P26 04 C Verify two private VLANs using a synthetic reachability matrix and denied controls.
+P27 04 C Trace one tagged frame from a guest to the intended virtual firewall interface.
+P28 11 R Check a virtual network design for address overlap and service dependencies.
+P29 09 C Identify the policy layer and direction responsible for a denied test connection.
+P30 09 I Compare two proposed permission scopes. Verify an unrelated guest remains inaccessible.
+P31 03 E Choose a backup mode for a write-heavy service. Specify the consistency check after restore.
+P32 03 I Predict retained copies after missed scheduled runs. Verify that one usable recovery point remains.
+P33 11 E Design a separate backup target with limited access. Identify the shared failure domain.
+P34 11 I Reject a guest number reused after restoration. Reconcile identity with the approved fixture.
+P35 11 E Propose a disconnected restore and check for identity conflicts before simulated startup.
+P36 03 C Calculate actual recovery time and data loss separately. Explain a missed target.
+P56 14 I Verify a restored report against its source totals and a denied management request.
+P37 02 C Compare repository suites with the recorded platform release. Flag incompatible sources.
+P38 11 E Review a staged upgrade plan for current vendor support, backup evidence and rollback limits.
+P39 08 C Correlate a failed task identifier with journal timestamps and the affected guest.
+P40 08 C Test a private alert route with a missing destination and a recovery notification.
+P41 08 I Separate CPU contention from device wait using host and guest samples.
+P42 11 R Compare time before and after resume. Assess the impact on evidence ordering.
+P43 11 R Compare cluster membership with node reachability in two partition diagrams.
+P44 11 R Predict the writable side of a simulated partition without changing voting policy.
+P45 03 I Calculate potential data loss from the last complete replication timestamp.
+P46 11 R Review a failover decision. Require evidence the former writer cannot serve requests.
+P47 11 R Check a migration proposal against CPU, storage, network and device constraints.
+P48 11 R Compare replica placement with physical failure domains. Explain why a single node cannot prove redundancy.
+P49 11 I Interpret a recorded API response and distinguish transport success from task completion.
+P50 09 I Review a synthetic token scope and separate inventory reads from lifecycle rights.
+P51 10 C Compare two template manifests for drift. Verify unique identity fields after a simulated rebuild.
+P52 11 I Test a placement plan against a node loss. Report remaining capacity and unmet affinity rules.
+P53 10 E Generate a read-only report from offline replies. Distinguish stale, failed and healthy samples.
+P54 11 E Reconstruct a clean node from a paper inventory. Identify the first dependency without a backup.
+P57 14 E Recover a modeled post-update outage. Verify management access, service data and a clean rollback boundary.
+A1 AI R Compare two triage thresholds. Identify decisions that still require human review.
+A2 AI R Reconcile a grouped report with its source records. Account for a missing category.
+A3 AI R Preserve conflicting records during deduplication. Report ambiguous keys separately.
+A4 AI R Compare mean and median latency after a single outlier. Explain which decision changes.
+A5 AI R Identify selection bias in an incident sample. Define a defensible sampling frame.
+A6 AI R Compare two scoring vectors after rescaling one feature. Interpret the change in ranking.
+A7 AI R Check input and output shapes. Reconcile a batch prediction with one manual calculation.
+A8 AI R Compare two learning rates. Identify divergence using a recorded loss sequence.
+A9 AI R Design a split that keeps duplicate tickets and future data outside training.
+A10 AI R Compare a majority baseline with an alert model using missed critical events.
+A11 AI R Plot residuals for a capacity forecast. Identify where extrapolation becomes unreliable.
+A12 AI R Compare predicted probabilities with binary decisions at two operating thresholds.
+A13 AI R Rebuild a confusion matrix from a second sample. Report missed incidents alongside recall.
+A14 AI R Compare error measures under a large latency spike. Justify a loss function.
+A15 AI R Demonstrate how feature scale changes the nearest record. Repeat after normalization.
+A16 AI R Compare clusters across two samples. Identify a group that needs human labeling.
+A17 AI R Trace two similar cases through a tree. Explain the decision boundary.
+A18 AI R Compare activation outputs on both sides of zero and explain the downstream effect.
+A19 AI I Compare subgroup errors with sample sizes. Remove identifying fields from a model report.
+A20 AI I Reject a lower-cost action that violates a safety constraint. Record the approved alternative.
+A61 AI I Audit a simulated triage queue for missed urgent cases. Document escalation and sampling limits.
+A21 AI R Compare validation folds without touching the held-out test set.
+A22 AI R Interpret a widening training and validation gap. Test a regularization change.
+A23 AI R Compare ensemble votes with base predictions. Explain how correlated errors affect confidence.
+A24 AI R Use a forward-only validation window. Compare the forecast with a seasonal baseline.
+A25 AI R Recalculate an anomaly threshold after a burst. Check whether genuine failures disappear.
+A26 AI R Compare compression with retained variance and a downstream prediction error.
+A27 AI R Estimate the fraction of actionable alerts under a lower event base rate.
+A28 AI R Identify a reward shortcut. Test a constraint that protects service quality.
+A29 AI R Pair matched workloads before comparing latency. Identify one uncontrolled variable.
+A30 AI R Remove one feature at a time. Report a reproducible result and uncertainty.
+A62 AI I Repeat a latency comparison using a held-out trace. Document the limits of the conclusion.
+A31 AI R Predict tensor shapes through two layers. Detect an invalid batch dimension.
+A32 AI R Check one analytical gradient against a numerical approximation and explain any discrepancy.
+A33 AI R Compare two optimizer traces under the same data order and compute budget.
+A34 AI R Select a checkpoint using validation evidence. Reserve the final sample for reporting.
+A35 AI R Predict output dimensions after changing stride. Check one feature manually.
+A36 AI R Reject a transformation that changes a sensor label. Explain the expected invariance.
+A37 AI R Compare two sequence orders and identify the effect of retained state.
+A38 AI R Compare attention weights with and without padding. Verify masked positions contribute nothing.
+A39 AI R Inspect reconstruction errors by class. Distinguish a compression artifact from a genuine anomaly.
+A40 AI R Compare recovery at two noise levels using the same synthetic source.
+A63 AI I Recommend a checkpoint under a memory limit. Document the validation trade-off and rollback criterion.
+A41 AI I Budget context for a long ticket. Preserve the newest evidence and identify lost information.
+A42 AI I Compare semantic retrieval with exact identifiers using a synthetic support query.
+A43 AI I Repeat one evaluation with fixed settings. Report output variability separately from accuracy.
+A44 AI I Test a structured output contract with missing fields and unexpected values. Require safe rejection.
+A45 AI I Compare two chunk boundaries on a runbook. Verify warnings remain attached to procedures.
+A46 AI E Measure whether a known relevant document appears among the first results on unseen queries.
+A47 AI E Test a simulated cross-account access denial. Require citations for supported claims and abstention otherwise.
+A48 AI R Compare adaptation and retrieval on the same held-out records. Account for data retention.
+A49 AI E Reject an unapproved action in a paper workflow. Verify the audit contains no private arguments.
+A50 AI E Rehearse a stalled workflow with a hard step limit. Require a safe human handover.
+A64 AI I Review a grounded response against its permitted sources. Reject unsupported operational instructions.
+A51 AI R Estimate memory for model weights and runtime buffers. Explain the remaining capacity margin.
+A52 AI C Review an isolated serving design for device ownership, host reserves and denied external routes.
+A53 AI I Compare cold and warm inference using recorded timings and an explicit timeout.
+A54 AI R Estimate queue delay under a burst. Identify when to reject additional work.
+A55 AI I Set a zero-spend fallback for an unavailable provider. Test it with a local double.
+A56 AI C Link a result to a versioned model, configuration and synthetic evaluation set.
+A57 AI C Define a canary failure threshold and demonstrate rollback using a recorded release trace.
+A58 AI I Separate changing input distributions from delayed quality labels. Plan a later reassessment.
+A59 AI C Compare request latency with availability and set a sustained alert threshold.
+A60 AI E Rehearse an interrupted request and verify no duplicate action or sensitive log entry.
+A65 AI I Review a local serving proposal against resource ceilings, isolation and fallback requirements.
+A66 AI E Audit a simulated assistant release for bounded output, human authority and independent validation.

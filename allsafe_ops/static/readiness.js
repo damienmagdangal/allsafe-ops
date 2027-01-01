@@ -159,6 +159,7 @@ export async function readiness(ui, role = "linux-admin") {
   app.innerHTML = heading("Career readiness",
     "Track your progress toward independent work.",
     '<div class="actions">' + link("skills", "Skill map", "btn") +
+    link("curriculum", "Explore pathways", "btn") +
     link("projects", "Portfolio projects", "btn") +
     link("placements", "Practical placements", "btn primary") + "</div>") +
     `<div class="readiness">

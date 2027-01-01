@@ -63,3 +63,9 @@ Added eight-role gap analysis, incident performance, interview rehearsals and pr
 The [portfolio guide](docs/learning/career-portfolio.md) covers 15 private client workbooks and reviewed Markdown downloads.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before migrating to schema 14.
 Added [release checks](docs/qa/career-release.md) for concurrent saves, interrupted upgrades, encrypted restore and large incident histories.
+
+## Career readiness · Phase 9
+
+Added a searchable pathway view to Operations Center and Career readiness.
+The [review](docs/roadmap/curriculum-review.md) links existing lessons, placements, projects and incident practice.
+Shared units reuse existing progress. No database upgrade is needed from Phase 8.
