@@ -8,8 +8,8 @@ from fractions import Fraction
 from typing import Literal
 
 from fastapi import HTTPException
-
 from pydantic import field_validator
+
 from ..security import Input
 from . import fixture, observer, catalog
 

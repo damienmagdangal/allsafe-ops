@@ -35,15 +35,15 @@ def worksheet():
 
 def inspect(data, now):
     if (
-        type(data) != dict
+        type(data) is not dict
         or data.keys() != worksheet().keys()
-        or type(data["checks"]) != dict
+        or type(data["checks"]) is not dict
         or data["checks"].keys() != CHECKS.keys()
     ):
         raise ValueError("Use the exact worksheet structure.")
     if (
-        any(type(v) != bool for v in data["checks"].values())
-        or type(data["storage_healthy"]) != bool
+        any(type(v) is not bool for v in data["checks"].values())
+        or type(data["storage_healthy"]) is not bool
     ):
         raise ValueError("Check results must be booleans.")
     gaps = [CHECKS[key] for key, v in data["checks"].items() if not v]

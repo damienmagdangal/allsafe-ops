@@ -7,8 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from ..db import audit, identifier, localday
-from . import catalog
-from . import assessment, fixture, observer, lab, pve
+from . import assessment, catalog, fixture, observer, lab, pve
 
 FLOW = {
     "REQUESTED": {"PROVISIONING"},

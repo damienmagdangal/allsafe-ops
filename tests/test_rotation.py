@@ -128,3 +128,41 @@ class RotationAPI(IncidentClient):
         self.assertTrue(self.item["review"])
         with db.transaction() as conn:
             self.assertIsNone(conn.execute("SELECT 1 FROM incident_private").fetchone())
+
+
+class OutcomeChecks(unittest.TestCase):
+    def setUp(self):
+        self.env = fixture.provision("observer")
+        fixture.rotation(self.env, "rotation")
+        fixture.apply(self.env, {"code": "I20", "delta": catalog.delta("I20")})
+
+    def test_static_success_cannot_mask_missing_data(self):
+        original = fixture.request
+
+        def superficial(config, records, **kwargs):
+            if kwargs.get("visitor"):
+                return original(config, records, **kwargs)
+            return (200, 201, records + 1)
+
+        with patch.object(fixture, "request", side_effect=superficial):
+            result = observer.validate(self.env)
+            self.assertFalse(result["checks"][observer.WRITE])
+            self.assertFalse(result["checks"][observer.RESTART])
+            self.assertNotEqual(result["outcome"], "RESOLVED")
+
+    def test_missing_or_invalid_state_needs_reassessment(self):
+        for layer in ("running", "saved", "baseline"):
+            with patch.dict(self.env[layer], volume="unobserved"):
+                with self.assertRaises(TimeoutError):
+                    observer.validate(self.env)
+        del self.env["running"]["startup"]
+        with self.assertRaises(TimeoutError):
+            observer.validate(self.env)
+
+    def test_unrelated_changes_and_transient_repairs(self):
+        fixture.change(self.env, "archive", "verified", False)
+        self.assertEqual(observer.validate(self.env)["reason"], "Temporary workaround")
+        fixture.change(self.env, "archive", "verified", True)
+        self.assertEqual(observer.validate(self.env)["outcome"], "RESOLVED")
+        fixture.change(self.env, "image", "hotfix", True)
+        self.assertEqual(observer.validate(self.env)["reason"], "New operational risk")
