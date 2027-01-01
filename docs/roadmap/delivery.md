@@ -58,3 +58,20 @@ The [catalog](../incident-simulator/scenario-specification.md) combines 27 new s
 The original API defaults remain available. Select Full rotation to include every case for the chosen difficulty.
 The active API exposes the same controls for every rotation ticket. Private fault definitions stay on the server.
 Five progressive hints and the released review use the selected case. Existing lease and cleanup rules still apply.
+
+## Phase 16 · Outcome validation
+
+The [observer](../../allsafe_ops/incidents/observer.py) rejects unexpected settings and incomplete observations.
+It probes a second transaction through the local interface. The rotation adds a four-worker synthetic burst.
+The check reconstructs the original row and four receipts from a model checkpoint.
+It rejects a superficially successful response when the volume or archive cannot support recovery.
+Equivalent endpoint repairs are allowed. An unrelated configuration change fails the control check.
+An invalid observation requires reassessment. A runtime-only repair cannot receive full credit.
+This is independent model validation in the web process. Separate guest and network observers still require commissioning.
+
+## Phase 17 · Commissioning boundary
+
+The [offline worksheet](../incident-simulator/lab-isolation.md#offline-commissioning-worksheet) checks completeness and modeled capacity.
+The rehearsal covers fault injection, identity changes, offline holds, cleanup failure, reservation expiry and cancellation.
+No actual Proxmox transport, guest agent, external SSH session or live acceptance run is enabled.
+Real commissioning remains open. Use a separately approved disposable environment only.

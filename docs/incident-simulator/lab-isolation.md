@@ -144,3 +144,25 @@ If this residual risk is unacceptable, keep Proxmox disabled and use an independ
 - Before live use, verify denied operations for wrong UUID, stale generation, reused VMID, LXC, extra NIC, host path, unrelated disk,
   unapproved snapshot, over-budget request and expired token. Rehearse interrupted restore, stale worker and orphan cleanup on a mock first.
   Commission only a later approved disposable guest. Capture resource measurements, baseline, symptom, alternate repair and cleanup evidence.
+
+## Offline commissioning worksheet
+
+The [worksheet checker](../../scripts/commissioning.py) is an offline review aid. It cannot reach Proxmox or authorize operations.
+Run from the repository root with the application dependencies installed. Keep working files outside the checkout.
+
+```bash
+python -m scripts.commissioning --template
+python -m scripts.commissioning < /path/to/redacted-review.json
+```
+
+Use a timezone-aware ISO timestamp. Leave any check without operator evidence false.
+The checker lists unresolved checks and returns a failing exit code for an incomplete worksheet.
+It accepts only the listed fields. Never include credentials, endpoint names, MAC addresses, real inventories or client data.
+The one-day freshness interval is a review recommendation. Repeat the checks after any change.
+Capacity uses the rehearsal reserve. Retain at least 12 GiB of available memory.
+After allocating 56 GiB for the guest, image, recovery growth and overhead, retain 20 percent of the store.
+Use current free space on the chosen training store. Installed capacity cannot prove that these resources are available.
+
+A complete worksheet is a human attestation only. The script always reports live access as false.
+Keep the approved commissioning record separately. Do not infer permission to contact a host from this output.
+Live integration still needs a separate isolated test environment, verified agent and observer, scoped transport and explicit authorization.
