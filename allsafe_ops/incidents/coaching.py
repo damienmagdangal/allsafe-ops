@@ -5,7 +5,7 @@ import secrets
 from collections import Counter
 
 from ..security import Input
-from . import assessment, fixture, inference
+from . import assessment, catalog, fixture, inference
 
 # A style can add a reflection prompt only at the current hint level.
 QUESTIONS = (
@@ -84,7 +84,7 @@ def history(db, uid, prior=None):
         dict(row)
         for row in db.execute(
             """SELECT i.difficulty AS difficulty,
-        p.independent AS independent,p.hints AS hints,s.card AS card
+        p.independent AS independent,p.hints AS hints,s.card AS card,s.skill AS skill
         FROM reviewed_practice p JOIN incidents i ON i.id=p.id
         JOIN incident_scores s ON s.incident=p.id
         WHERE p.uid=? AND (? IS NULL OR p.closed<?)
@@ -95,16 +95,20 @@ def history(db, uid, prior=None):
     ]
 
 
-def options(eligible):
-    return dict(
+def options(eligible, rotation=False):
+    result = dict(
         level=tuple(eligible),
         profile=("warehouse", "fulfilment", "production"),
         variation=("first", "second"),
         style=("questions", "checklist"),
     )
 
+    if rotation:
+        result["focus"] = catalog.ROTATIONS
+    return result
 
-def scenario(db, uid, eligible):
+
+def scenario(db, uid, eligible, rotation=False):
     recent = history(db, uid)
     context = dict(
         recent=[
@@ -116,13 +120,32 @@ def scenario(db, uid, eligible):
             for r in recent
         ]
     )
+    extra = ""
+    if rotation:
+        # Send only coarse need counts. Never send retained reports, case IDs or hidden parameters.
+        needs = Counter()
+        for item in recent:
+            if item["independent"] and not item["hints"]:
+                continue
+            areas = {
+                case.category
+                for case in catalog.CASES.values()
+                if case.skill == item["skill"]
+            }
+            if not areas:
+                areas = {"delivery" if item["skill"] == "web.proxy" else "systems"}
+            needs.update(areas)
+        context["practice_needs"] = {
+            area: needs[area] for area in catalog.ROTATIONS[1:]
+        }
+        extra = " Choose an area with repeated practice needs. Use rotation for broad practice when no pattern emerges."
     return inference.Proposal(
         "scenario",
         "Plan one Linux simulation. Prefer a fresh challenge after independent success. "
         "Repeat the level after difficulty. Choose a client profile, a variation of the service configuration and a hint style. "
-        "Use questions for reflection or checklist for guided practice.",
+        "Use questions for reflection or checklist for guided practice." + extra,
         context,
-        options(eligible),
+        options(eligible, rotation),
     )
 
 
@@ -168,14 +191,16 @@ def hints(db, r):
                 spec = fixture.template(env, r["difficulty"])
     base = spec.hints[: r["hints"]]
     if r["closed"] and set(json.loads(r["request_body"]).get("categories", [])) & set(
-        fixture.catalog.ROTATIONS
+        catalog.ROTATIONS
     ):
         base = ()
     if not json.loads(r["request_body"]).get("use_ai"):
         return base, None
     row = inference.previous(db, r["uid"], "scenario", r["request_key"])
+    rotation = json.loads(r["request_body"]).get("categories") == ["rotation"]
     choice = selected(
-        row, inference.Proposal("scenario", "", {}, options([r["difficulty"]]))
+        row,
+        inference.Proposal("scenario", "", {}, options([r["difficulty"]], rotation)),
     )
     if not choice:
         return base, "offline"
@@ -310,6 +335,15 @@ def guidance(db, r, attempts):
         for k, flag in proposal.context["writing_checks"].items()
         if flag
     )
+    if not card["cause_supported"]:
+        findings.append(
+            "Compare your explanation with the released mechanism. "
+            + json.loads(r["review"])["cause"]
+        )
+    if attempt["hints"]:
+        findings.append(
+            "Attempt a different variant without prompts. Record your hypothesis before opening a diagnostic."
+        )
     return Guidance(
         source=row["provider"] if decision else "offline",
         focus=title,

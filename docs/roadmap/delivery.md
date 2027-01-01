@@ -75,3 +75,10 @@ The [offline worksheet](../incident-simulator/lab-isolation.md#offline-commissio
 The rehearsal covers fault injection, identity changes, offline holds, cleanup failure, reservation expiry and cancellation.
 No actual Proxmox transport, guest agent, external SSH session or live acceptance run is enabled.
 Real commissioning remains open. Use a separately approved disposable environment only.
+
+## Phase 18 · Coaching for the expanded rotation
+
+The existing optional adapter can recommend a practice area using recent evidence.
+A strict choice schema and local approval keep the model outside configuration and scoring.
+The [coach guide](../incident-simulator/local-coaching.md#full-rotation) describes privacy and fallback behavior.
+The adapter tests use synthetic providers. No paid calls or live model evaluation occurred.

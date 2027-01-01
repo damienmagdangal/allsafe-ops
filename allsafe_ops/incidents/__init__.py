@@ -356,7 +356,7 @@ def start(data: Start, user: User, key: Key, response: Response) -> Detail:
                 db, user, stamp, data, key, body, secrets.choice(eligible)
             )
             return show(db, r, stamp, response)
-        proposal = coaching.scenario(db, uid, eligible)
+        proposal = coaching.scenario(db, uid, eligible, data.categories == ["rotation"])
         job = inference.reserve(db, uid, key, body, stamp, proposal)
     # No database write lock or simulated guest lease during inference.
     inference.run(job)
@@ -373,7 +373,8 @@ def start(data: Start, user: User, key: Key, response: Response) -> Detail:
         choice = coaching.selected(row, proposal)
         difficulty = choice["level"] if choice else secrets.choice(eligible)
         seed = coaching.seed_for(choice) if choice else None
-        r = engine.prepare(db, user, stamp, data, key, body, difficulty, seed)
+        focus = choice.get("focus") if choice else None
+        r = engine.prepare(db, user, stamp, data, key, body, difficulty, seed, focus)
         return show(db, r, stamp, response)
 
 

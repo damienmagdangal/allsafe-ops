@@ -528,3 +528,37 @@ class Coaching(IncidentClient):
         self.assertEqual(len(self.rows()), 1)
         self.send("cancel")
         self.clean()
+
+
+class RotationCoach(IncidentClient):
+    def test_private_focus_and_invalid_selection_fallback(self):
+        proposals = []
+
+        def respond(config, proposal, deadline):
+            proposals.append(proposal)
+            focus = "data" if len(proposals) == 1 else "unapproved"
+            return ai.Reply(json.dumps(dict(SELECTION, focus=focus)), 90, 12)
+
+        with (
+            patch.dict(
+                os.environ, ALLSAFE_OPS_INCIDENT_AI="mock", ALLSAFE_OPS_AI_DAILY="6"
+            ),
+            patch.dict(ai.PROVIDERS, mock=respond),
+        ):
+            self.create(categories=["rotation"], use_ai=True)
+            self.assertEqual(self.item["scenario_source"], "mock")
+            with db.transaction() as conn:
+                env = json.loads(
+                    conn.execute("SELECT fixture FROM incident_private").fetchone()[0]
+                )
+                self.assertEqual(env["rotation"], "data")
+            self.send("accept")
+            self.send("hint")
+            self.assertIn(coaching.CHECKLIST[0], self.item["help"][0])
+            self.send("surrender")
+            self.create("rotation-coach-02", categories=["rotation"], use_ai=True)
+            self.assertEqual(self.item["scenario_source"], "offline")
+            self.send("cancel")
+            self.assertEqual(len(proposals), 2)
+            self.assertEqual(set(proposals[0].context), {"recent", "practice_needs"})
+            self.assertNotIn(env["plan"]["code"], str(proposals))

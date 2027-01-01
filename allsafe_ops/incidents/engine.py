@@ -209,7 +209,7 @@ def sweep(db, stamp):
         reconcile(db, owner[0], stamp)
 
 
-def prepare(db, user, stamp, data, key, body, difficulty, seed=None):
+def prepare(db, user, stamp, data, key, body, difficulty, seed=None, focus=None):
     if data.mode == lab.MODE:
         lab.admit(db)
     seed = seed or secrets.token_hex(16)
@@ -241,7 +241,12 @@ def prepare(db, user, stamp, data, key, body, difficulty, seed=None):
         rehearsal = data.mode == lab.MODE
         env = lab.reserve(db, r, stamp, seed) if rehearsal else fixture.provision(seed)
         if data.categories and data.categories[0] in catalog.ROTATIONS:
-            fixture.rotation(env, data.categories[0])
+            category = data.categories[0]
+            if focus is not None:
+                if category != "rotation" or focus not in catalog.ROTATIONS:
+                    raise ValueError()
+                category = focus
+            fixture.rotation(env, category)
         stage("BASELINE_VALIDATION")
         if not observer.healthy(env):
             raise ValueError()

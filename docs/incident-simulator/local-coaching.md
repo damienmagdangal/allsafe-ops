@@ -110,3 +110,13 @@ Emergency stop discards pending decisions. It cannot guarantee that an independe
 
 See [adapter](../../allsafe_ops/incidents/inference.py), [practice rules](../../allsafe_ops/incidents/coaching.py) and [contract tests](../../tests/test_incident_coaching.py).
 The automated checks use a loopback test server and a local test adapter. They do not establish real model quality or performance.
+
+## Full rotation
+
+The optional adapter can select broad rotation, systems, data or delivery when the learner selects Full rotation.
+It receives coarse practice counts from up to three recent reviewed assessments alongside difficulty and assistance flags.
+The server chooses the specific case, parameter values and observations locally. A narrower category remains fixed.
+The same request quota applies. An invalid selection falls back to offline rules.
+After a scored review the coach can compare an unsupported diagnosis with the released cause.
+It cannot verify unrestricted prose, access credentials, operate a shell or change a score.
+Use the mock adapter for acceptance tests. The local model needs a separate offline quality evaluation.

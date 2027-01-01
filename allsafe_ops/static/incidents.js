@@ -70,7 +70,7 @@ function preference(ai) {
       <option value="local" ${ai.remaining ? "" : "disabled"}>${sourceName[ai.provider]} · One request</option>
     </select></label>
     <small id="selection-note">${ai.remaining} requests available today · The optional assistant uses recent difficulty, hint use and independent results.
-      It selects a reviewed variation and hint style. Offline rules take over if it fails.</small>
+      Full rotation also uses recent practice needs by area. It selects a reviewed variation and hint style. Offline rules take over if it fails.</small>
   </div>`;
 }
 
