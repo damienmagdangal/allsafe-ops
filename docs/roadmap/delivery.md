@@ -35,3 +35,11 @@ Use the transfer and replay samples to prove conservation and recover the last t
 Compare worker demand with database headroom. Use the transaction SLI to detect a misleading process check.
 For the client project, record your recovery point, missing observation intervals and alert threshold.
 The simplified ledger represents transaction ordering. It does not replay real WAL or run Docker.
+
+## Phase 13 · Defensive administration and automation
+
+Calculate a management subnet, prove both negative controls and preserve a recovery console.
+Complete a bounded Bash health check. Recreate the full function in the Bash playground and record the return codes.
+Run the configuration model twice. Compare the resulting key count and handler calls.
+The assessment covers selected control decisions. It does not verify an arbitrary shell script or an Ansible playbook.
+Keep a private change log with the initial policy, scope, failure tests, second run and rollback reference.

@@ -88,7 +88,7 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | net.diagnosis · Connectivity diagnosis | linux-admin L3, application-support L3, infrastructure-support L4, cloud-operations L4 | — | isolated-network |
 | net.segmentation · Switching and segmentation | infrastructure-support L3, infrastructure-security L3 | segmentation | — |
 | net.firewall · Firewall policy | cloud-operations L3, infrastructure-security L3 | — | maintenance-access |
-| net.security · Network security and VPNs | infrastructure-security L3 | — | — |
+| net.security · Network security and VPNs | infrastructure-security L3 | policy | — |
 | web.server · Web service checks | application-support L3, hosting-support L3 | — | web-health |
 | web.proxy · Reverse proxy and TLS | application-support L3, hosting-support L4, freelance-linux L3 | hosting | — |
 | app.release · Application deployment | application-support L3, hosting-support L3, junior-devops L4 | — | — |
@@ -106,9 +106,9 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | ops.incident · Incident investigation and handover | linux-admin L4, application-support L4, infrastructure-support L4, hosting-support L3, cloud-operations L3, junior-devops L3, freelance-linux L4, infrastructure-security L4 | — | volume-pressure |
 | ops.change · Change control and rollback | application-support L3, hosting-support L3, junior-devops L3, freelance-linux L3 | — | dispatch-change |
 | ops.availability · Availability and failover | cloud-operations L3 | availability | — |
-| ops.bash · Bash automation | linux-admin L3, cloud-operations L3, junior-devops L3 | — | restore-runbook |
+| ops.bash · Bash automation | linux-admin L3, cloud-operations L3, junior-devops L3 | script | restore-runbook |
 | ops.python · Python automation | — | — | — |
-| ops.config · Configuration management | cloud-operations L3, junior-devops L3 | — | — |
+| ops.config · Configuration management | cloud-operations L3, junior-devops L3 | automation | — |
 | infra.virtual · Virtual machines and hosts | infrastructure-support L3 | — | — |
 | infra.network · Virtual networking | infrastructure-support L3, cloud-operations L3 | — | — |
 | infra.storage · Virtual storage | — | — | — |
