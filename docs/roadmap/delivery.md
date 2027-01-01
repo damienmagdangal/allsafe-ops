@@ -88,3 +88,16 @@ The adapter tests use synthetic providers. No paid calls or live model evaluatio
 Each of the 15 [project workbooks](../learning/career-portfolio.md#rehearse-a-proposal) supports a fictional estimate, delivery window, support boundary and scope change.
 Private proposals stay outside the public Markdown preview. Existing role interviews remain accessible from Career readiness.
 Case studies now select approved descriptions for verified rotation causes. They exclude free text and internal identifiers.
+
+## Phase 20 · Offline release verification
+
+The placement catalog now includes 40 work samples. Search by skill, title or lesson and filter by latest attempt.
+Fourteen additional samples cover the remaining role targets. All eight profiles share 38 target skills.
+Scheduling and shared storage have separate samples. The [catalog guide](../learning/practical-placements.md) describes the models.
+A [regression test](../../tests/test_placements.py) completes each profile with synthetic answers and delayed retests.
+The test leaves existing learner scores and course locks unchanged.
+
+Read the [acceptance record](../qa/career-release.md) before installation.
+The [upgrade guide](../DEPLOYMENT.md#upgrade-an-existing-installation) covers backup and rollback.
+Schema 14 remains current. Back up before upgrading because earlier builds cannot interpret all new attempts.
+Live commissioning and learner acceptance remain open.

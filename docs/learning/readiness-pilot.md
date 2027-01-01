@@ -28,7 +28,7 @@ Both profiles share the same observations. Switching profiles cannot create cred
 - One verified Linux shell quiz covers 1 of 17 administrator skills, rounded to 6%. It meets zero independent targets.
 
 **Course and fixed guest checks alone meet no independent targets.**
-Phase 2 adds [five practical placements](practical-placements.md). They can award levels 2, 3 and 4 for individual work samples.
+Phase 2 introduced five samples. The [current catalog](practical-placements.md) includes 40. They can award levels 2, 3 and 4 for individual work samples.
 Use coverage, evidence history, current level and review dates to plan your next session.
 The [framework](competency-framework.md) describes the proposed level 5 design review.
 

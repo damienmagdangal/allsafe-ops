@@ -204,8 +204,11 @@ Live Proxmox commissioning, real model evaluation and the rest of the incident c
 
 Phase 9 adds [shared pathways](docs/roadmap/curriculum-review.md) for all 315 course units.
 The [unit audit](docs/learning/unit-audit.md) maps tasks, prerequisites and evidence gaps to the current courses.
-Schema 14 and the existing graders remain in use. New practical assessments start in the proposed Phase 10.
+Schema 14 and the existing graders remain in use. Phase 10 introduced additional practical assessments.
 
 ## Career pathway implementation after Phase 9
 
+The offline catalog contains 40 practical placements, 30 synthetic incidents and 15 project workbooks.
+Each of the eight role profiles has a model assessment for each target skill.
+These results measure performance on the stated tasks. Live Proxmox commissioning remains open.
 See [delivery and verification](docs/roadmap/delivery.md) for updated coverage and operational limits.

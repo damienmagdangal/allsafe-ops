@@ -74,3 +74,11 @@ Shared units reuse existing progress. No database upgrade is needed from Phase 8
 
 Expanded 23 Linux units. Added four private work samples for shell pipelines, accounts, calendar timers and boot recovery.
 Earlier attempts and unlocks retain their original meaning.
+
+## Phases 11–20 · Offline career training
+
+Added work samples for infrastructure support, recovery, automation and operations. The searchable catalog now contains 40 samples.
+Expanded the synthetic rotation to 30 incidents. Added transaction, persistence and safety checks.
+Added optional practice recommendations, private proposal exercises and case studies based on verified repairs.
+Kept schema 14. Added an offline Proxmox worksheet. Live commissioning still requires a separate isolated environment.
+See the [delivery record](docs/roadmap/delivery.md) and [release checks](docs/qa/career-release.md).

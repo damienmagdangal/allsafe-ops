@@ -10,20 +10,23 @@ Start with [Deployment](docs/DEPLOYMENT.md), [Analyst handbook](docs/USER_GUIDE.
 
 Open **Operations Center → Explore pathways** to find lessons by work goal.
 The [15 pathways and optional AI track](docs/learning/pathway-catalog.md) reuse your existing course progress.
-See the [unit review](docs/learning/unit-audit.md) and [next phases](docs/roadmap/curriculum-review.md).
+See the [unit review](docs/learning/unit-audit.md) and [delivery record](docs/roadmap/delivery.md).
 
 ## Check career readiness
 
 Open [Career readiness](docs/learning/career-portfolio.md) to compare verified evidence with eight infrastructure roles.
 Review incident performance, practice a technical interview and choose one of 15 client assignments.
 Use **Portfolio projects** to save workbooks and download private Markdown summaries.
-Select [Practical placements](docs/learning/practical-placements.md) to test individual skills on randomized offline work samples.
+Select [Practical placements](docs/learning/practical-placements.md) for 40 randomized offline work samples.
+They cover the 38 role targets and two additional skills. Readiness measures training evidence only.
+Rehearse a PHP or USD proposal inside a portfolio project. Only your saved scope retains the appended proposal.
 Each exercise works without a guest. Save a draft, return for a different variant and download a verified training handover.
 [Back up with the previous release](docs/DEPLOYMENT.md#upgrade-an-existing-installation) before upgrading to schema 14.
 
 ## Investigate a mock incident
 
 Open **Incident Simulator → Start incident** to investigate a private ticket without a running lab.
+Select **Full rotation** under Category for 30 synthetic cases. Use the original exercises for familiar practice.
 The [mock guide](docs/incident-simulator/mock-pilot.md) covers probes, evidence, persistent changes, report submission and review.
 The [100-point assessment](docs/incident-simulator/assessment-rubric.md) checks your diagnosis against recorded observations.
 Open a completed review to inspect earned points and missing evidence. Simulation scores do not raise live skill levels.

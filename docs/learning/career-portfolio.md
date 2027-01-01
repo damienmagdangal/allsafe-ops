@@ -26,7 +26,9 @@ Every skill carries equal weight. **Coverage** counts current assessments, inclu
 See the [evidence rules](readiness-pilot.md#grading-and-history) for expiry, retries and history.
 
 Select **Unmet targets** to identify gaps. **Beyond catalog** shows targets above the highest supported assessment level.
-Only five skills currently have independent placement assessments. No profile can reach 100% through this catalog alone.
+The 40 placements cover all 38 distinct role targets. Two additional samples cover scheduling and shared file services.
+Beyond catalog can be empty. An empty list there says nothing about which skills you have demonstrated.
+Use Unmet targets for your actual gaps. A full score describes performance on the supported training samples only.
 The measures omit skills outside the registry, such as contract negotiation and specific cloud identity products.
 Use a project to rehearse those tasks. Ask a qualified reviewer to evaluate real work separately.
 

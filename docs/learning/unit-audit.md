@@ -67,16 +67,16 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | linux.shell · Shell and file operations | linux-admin L3, application-support L3, infrastructure-support L3, hosting-support L3, cloud-operations L3, junior-devops L3, freelance-linux L3, infrastructure-security L3 | pipeline | log-inventory |
 | linux.identity · Accounts and groups | linux-admin L3, infrastructure-security L3 | accounts | access-request |
 | linux.access.effective · Effective access and permissions | linux-admin L3, hosting-support L3, cloud-operations L3, freelance-linux L3, infrastructure-security L4 | permissions | handoff-permissions, access-request, team-acl |
-| linux.packages · Packages and repositories | linux-admin L3, infrastructure-security L3 | — | receipt-package, signed-repository |
+| linux.packages · Packages and repositories | linux-admin L3, infrastructure-security L3 | packages | receipt-package, signed-repository |
 | linux.process · Process management | — | — | worker-pressure |
 | linux.services · Service management | linux-admin L4, application-support L3, infrastructure-support L3, cloud-operations L3, junior-devops L3, freelance-linux L3 | services | web-health |
 | linux.schedule · Scheduled jobs | — | timers | scheduled-heartbeat |
 | linux.boot · Boot and system recovery | linux-admin L3 | boot | — |
-| linux.resources · Resource pressure | linux-admin L3, application-support L3 | — | worker-pressure |
-| linux.hardening · System hardening | linux-admin L3, freelance-linux L3, infrastructure-security L4 | — | maintenance-access |
-| linux.ssh · SSH administration | linux-admin L3, hosting-support L3, freelance-linux L3, infrastructure-security L3 | — | maintenance-access |
-| storage.devices · Block devices and redundancy | infrastructure-support L3 | — | archive-volume |
-| storage.filesystems · Filesystems and mounts | linux-admin L3 | — | archive-volume |
+| linux.resources · Resource pressure | linux-admin L3, application-support L3 | resources | worker-pressure |
+| linux.hardening · System hardening | linux-admin L3, freelance-linux L3, infrastructure-security L4 | hardening | maintenance-access |
+| linux.ssh · SSH administration | linux-admin L3, hosting-support L3, freelance-linux L3, infrastructure-security L3 | ssh | maintenance-access |
+| storage.devices · Block devices and redundancy | infrastructure-support L3 | disks | archive-volume |
+| storage.filesystems · Filesystems and mounts | linux-admin L3 | mounts | archive-volume |
 | storage.lvm · Logical volumes | — | — | archive-volume |
 | storage.capacity · Storage capacity and faults | linux-admin L4, infrastructure-support L3 | capacity | volume-pressure |
 | storage.shared · Network file services | — | share | — |
@@ -84,12 +84,12 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | net.ip · IP addressing and transport | — | — | web-health, isolated-network |
 | net.routes · Routing and NAT | — | — | isolated-network |
 | net.dhcp · Dynamic addressing | — | — | isolated-network |
-| net.dns · Name resolution | hosting-support L4, freelance-linux L3 | — | isolated-network |
-| net.diagnosis · Connectivity diagnosis | linux-admin L3, application-support L3, infrastructure-support L4, cloud-operations L4 | — | isolated-network |
+| net.dns · Name resolution | hosting-support L4, freelance-linux L3 | dns | isolated-network |
+| net.diagnosis · Connectivity diagnosis | linux-admin L3, application-support L3, infrastructure-support L4, cloud-operations L4 | routes | isolated-network |
 | net.segmentation · Switching and segmentation | infrastructure-support L3, infrastructure-security L3 | segmentation | — |
-| net.firewall · Firewall policy | cloud-operations L3, infrastructure-security L3 | — | maintenance-access |
+| net.firewall · Firewall policy | cloud-operations L3, infrastructure-security L3 | firewall | maintenance-access |
 | net.security · Network security and VPNs | infrastructure-security L3 | policy | — |
-| web.server · Web service checks | application-support L3, hosting-support L3 | — | web-health |
+| web.server · Web service checks | application-support L3, hosting-support L3 | virtualhost | web-health |
 | web.proxy · Reverse proxy and TLS | application-support L3, hosting-support L4, freelance-linux L3 | hosting | — |
 | app.release · Application deployment | application-support L3, hosting-support L3, junior-devops L4 | release | — |
 | app.containers · Container operations | junior-devops L4 | compose | container-inventory |
@@ -101,10 +101,10 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | db.diagnosis · Database incident diagnosis | application-support L4 | pool | — |
 | db.access · Database access and audit | — | — | — |
 | db.restore · Database recovery | hosting-support L3 | replay | — |
-| ops.logs · Logs and journal analysis | linux-admin L3, application-support L4, hosting-support L3, junior-devops L3, infrastructure-security L4 | — | volume-pressure, journal-rotation |
-| ops.monitor · Monitoring and alerts | linux-admin L3, application-support L3, infrastructure-support L3, cloud-operations L4, junior-devops L3, freelance-linux L3, infrastructure-security L3 | — | worker-pressure |
-| ops.incident · Incident investigation and handover | linux-admin L4, application-support L4, infrastructure-support L4, hosting-support L3, cloud-operations L3, junior-devops L3, freelance-linux L4, infrastructure-security L4 | — | volume-pressure |
-| ops.change · Change control and rollback | application-support L3, hosting-support L3, junior-devops L3, freelance-linux L3 | — | dispatch-change |
+| ops.logs · Logs and journal analysis | linux-admin L3, application-support L4, hosting-support L3, junior-devops L3, infrastructure-security L4 | logs | volume-pressure, journal-rotation |
+| ops.monitor · Monitoring and alerts | linux-admin L3, application-support L3, infrastructure-support L3, cloud-operations L4, junior-devops L3, freelance-linux L3, infrastructure-security L3 | alerts | worker-pressure |
+| ops.incident · Incident investigation and handover | linux-admin L4, application-support L4, infrastructure-support L4, hosting-support L3, cloud-operations L3, junior-devops L3, freelance-linux L4, infrastructure-security L4 | incident | volume-pressure |
+| ops.change · Change control and rollback | application-support L3, hosting-support L3, junior-devops L3, freelance-linux L3 | change | dispatch-change |
 | ops.availability · Availability and failover | cloud-operations L3 | availability | — |
 | ops.bash · Bash automation | linux-admin L3, cloud-operations L3, junior-devops L3 | script | restore-runbook |
 | ops.python · Python automation | — | — | — |

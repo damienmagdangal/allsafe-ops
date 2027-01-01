@@ -4,7 +4,7 @@
 
 **Implementation update** — See the [Phase 1 evidence rules](readiness-pilot.md) and [Phase 2 placements](practical-placements.md).
 [Phase 5 assessments](../incident-simulator/assessment-rubric.md) add simulation results to skill history without changing verified levels.
-The original proposal follows. Current placement checks cover five work samples. Level 5 remains a proposal.
+The original proposal follows. Current placement checks cover 40 work samples. Level 5 remains a proposal.
 The remaining sections record the Phase 0 design.
 
 The first release should answer one question for each skill. What has this learner demonstrated, under what conditions, and when?

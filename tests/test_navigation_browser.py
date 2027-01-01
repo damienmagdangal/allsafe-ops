@@ -553,6 +553,13 @@ class Navigation(unittest.TestCase):
                     )
 
             reflow()
+            search = page.get_by_label("Find a work sample")
+            search.fill("linux/37")
+            expect(page.locator(".placement-option:visible")).to_have_count(1)
+            page.get_by_label("Latest attempt").select_option("active")
+            expect(page.locator(".placement-option:visible")).to_have_count(0)
+            page.get_by_label("Latest attempt").select_option("new")
+            search.fill("payments")
             page.get_by_role(
                 "link", name=re.compile("Reconcile duplicate payments")
             ).click()
@@ -832,7 +839,10 @@ class Navigation(unittest.TestCase):
             expect(page.locator("#interview-review")).to_contain_text("scope")
             page.get_by_text("Incident performance", exact=False).click()
             page.get_by_label("Filter evidence").select_option("limit")
-            self.assertTrue(page.locator(".evidence-row:visible").count())
+            expect(page.locator(".evidence-row:visible")).to_have_count(0)
+            expect(page.locator(".evidence-matrix .empty-state")).to_be_visible()
+            page.get_by_label("Filter evidence").select_option("gap")
+            expect(page.locator(".evidence-row:visible")).to_have_count(11)
             layout()
             page.get_by_role("link", name="Portfolio projects", exact=True).click()
             cards = page.locator(".project-list article:visible")
@@ -1004,3 +1014,25 @@ class Navigation(unittest.TestCase):
                 )
                 page.get_by_role("link", name="All pathways").click()
                 expect(cards).to_have_count(16)
+
+    def test_full_rotation_mobile(self):
+        from playwright.sync_api import expect
+
+        with self.signed_in() as (page, url):
+            page.set_viewport_size({"width": 320, "height": 850})
+            page.goto(url + "/#incidents")
+            page.locator("select[name=difficulty]").select_option("advanced")
+            page.locator("select[name=category]").select_option("rotation")
+            page.get_by_role("button", name="Start incident").click()
+            page.get_by_role("button", name="Accept ticket").click()
+            page.get_by_role("button", name="Read unit and process events").click()
+            expect(page.locator("main")).to_contain_text("startup=")
+            expect(page.get_by_role("heading", name="Incident debrief")).to_have_count(
+                0
+            )
+            self.assertLessEqual(
+                page.evaluate("document.documentElement.scrollWidth"), 320
+            )
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Surrender", exact=True).click()
+            expect(page.get_by_role("heading", name="Incident debrief")).to_be_visible()

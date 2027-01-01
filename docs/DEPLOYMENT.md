@@ -1,6 +1,20 @@
 # Allsafe Ops — Deployment and Administration Manual
 Use Python 3.12, Docker Engine or Docker Desktop in Linux-container mode, and a browser. Allow one CPU and 256 MiB per Docker guest plus space for images, the application and the database. The Docker guest has no network. The web service listens on the loopback interface. Optional VirtualBox exercises need a separate offline template and more RAM and disk.
 
+## Career update through Phase 20
+
+The updates after Phase 9 use schema 14. They add no runtime dependencies or paid services.
+Include the full placements and incidents packages, Linux lesson files and static assets. Reload cached pages after upgrading.
+Keep all placement builders and the incident catalog outside the static directory.
+Verify an existing pass, an unlocked lesson, a placement draft and the incident queue with the matching application build.
+The Proxmox option remains a rehearsal. No live provider can be enabled by the commissioning worksheet.
+
+Before rolling back, finish or cancel new simulations and check for held leases. Keep a verified encrypted backup.
+An older build cannot interpret new module slugs or rotation state. Retain the matching application and data together.
+Restore the pre-upgrade backup into a separate directory if an earlier build is necessary.
+Keep the newer directory for recovery. Restoring the old copy alone omits later progress.
+Do not delete new rows or rewrite the migration version.
+
 ## Phase 9 pathway update
 
 Upgrade the web service and static assets together from Phase 8. Include `allsafe_ops/curriculum.lesson` in the application package.
@@ -137,7 +151,7 @@ The last command requires Docker and the PostgreSQL 17 image. It creates a tempo
 2. Keep the existing data directory and ALLSAFE_OPS_DATA setting. Back up the database with the previous release before switching versions.
 3. Deploy the updated application files together. Start the new web service against the same database. Do not initialize another account.
 4. Startup applies migrations in order. Migration 003 retains the original network table. Migration 004 adds pathway progress, assessment attempts and practice tickets. Migration 005 adds Linux lab state, the assessment method, assessment duration and the KMS draft link. Migration 006 adds private SQL practice records. Migration 007 adds private inventories and Night Shift records. Migration 008 adds assessment policies, sessions and skill evidence. Migration 009 adds practical placements. Migration 010 adds private mock incidents. Migration 011 adds the simulated guest, leases and action history. Migration 012 adds private incident assessments. Migration 013 adds local inference requests. Migration 014 adds portfolio workbooks. Startup accepts schema versions 0 through 14.
-5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Open **Career readiness**. Verify earlier completions, assessment history and all eight role views. Open **Portfolio projects** and check for 15 briefs. Open **Practical placements**. Confirm that five briefs appear. Open **Incident Simulator** and check the queue. Restart the matching worker if you use guest labs.
+5. Verify a previous guest lab result. Open **Linux System Administration** and test the simulated terminal. Then open **Network Administration → Progress and Statistics**. Review any earlier networking records. Open **SQL Playground** and run `SELECT count(*) FROM advertisers`. Expect 18 on the clean seed. Open **Career readiness**. Verify earlier completions, assessment history and all eight role views. Open **Portfolio projects** and check for 15 briefs. Open **Practical placements**. Confirm that 40 work samples appear. Open **Incident Simulator** and check the queue. Restart the matching worker if you use guest labs.
 6. To roll back, stop both processes. Restore the pre-upgrade backup in a fresh directory with the previous version. A release that supports only schema 13 cannot open schema 14. Keep the upgraded database separately. Reconcile any writes since the backup before switching back. Never lower the schema number manually.
 
 The earlier nine-topic sequence has different objectives and prerequisites. The new pathway preserves its results separately. Every learner starts the new assessments at Topic 1.

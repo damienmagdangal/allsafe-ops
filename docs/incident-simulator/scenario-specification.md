@@ -2,7 +2,7 @@
 
 [Architecture](../architecture/incident-simulator.md) · [Isolation](lab-isolation.md) · [Assessment](assessment-rubric.md)
 
-The [local assistant](local-coaching.md) can select reviewed variations of the three [simulation templates](../../allsafe_ops/incidents/fixture.py).
+The [local assistant](local-coaching.md) can select reviewed variations of the [original simulation templates](../../allsafe_ops/incidents/fixture.py) and a practice area for Full rotation.
 It cannot add fault types or supply configuration values. The server still approves and verifies each generated scenario.
 
 The current [catalog](../../allsafe_ops/catalog/scenarios.json) contains 18 exercises across six modes.

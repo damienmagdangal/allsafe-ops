@@ -7,6 +7,12 @@ A placement does not change lesson progress, guest access, shift history or cour
 
 ## Choose a task
 
+Search the 40 work samples by title, objective, skill or lesson route. Try `linux/37` for boot recovery.
+Filter by the latest attempt to resume unfinished work. The latest attempt can differ from the strongest current evidence.
+Use the [role dashboard](career-portfolio.md) to identify required skills. Use the catalog for a fresh attempt.
+
+### Commands, schedules and recovery artifacts
+
 | Placement | Related unit | Time | Evidence the server checks | Further practice in a disposable guest |
 |---|---|---:|---|---|
 | Reconcile a shift log | Linux 6 | 25 min | Changed whitespace and records, partial totals and diagnostic destination | Check the Bash pipeline status and unreadable input. |
@@ -18,6 +24,50 @@ A placement does not change lesson progress, guest access, shift history or cour
 | Recover filesystem headroom | Linux 23 | 30 min | Logical bytes, file count, open work and byte-for-byte ZIP recovery | Check real allocation, temporary space and inode consumption. |
 | Prove a backup restore | Linux 24 | 35 min | Staging target, base generation, journal continuity, ledger and service identity | Restore a database to a clean guest and time recovery. |
 | Reconcile duplicate payments | SQL 24 | 30 min | Business key, filter, threshold, counts and totals across two datasets | Test nulls, indexes, plans and transaction isolation in PostgreSQL. |
+
+### Configuration and support decisions
+
+Allow about 30 minutes for each of these 31 samples.
+Use the fictional inventory and observed result to identify one failed setting.
+Enter the full model with one KEY=value pair per line. The checker accepts any line order.
+Record a counterexample, run a preview, verify the measured result and name the previous revision.
+The model does not execute arbitrary commands. Extend practice using a separate project or authorized isolated fixture.
+
+| Placement | Skill | Lesson | Objective |
+|---|---|---|---|
+| Roll back a container release | Container operations | linux/45 | Recreate an application and reconcile the last order. |
+| Recover ready endpoints | Container orchestration | linux/46 | Select healthy replicas and the correct target port. |
+| Reverse a failed canary | Application deployment | linux/53 | Promote one immutable build and reverse a failed transaction. |
+| Diagnose a saturated pool | Database incident diagnosis | sql/34 | Allocate connections while preserving operational headroom. |
+| Reconcile a recovery point | Database recovery | sql/45 | Recover to the last trusted transaction. |
+| Recover an aborted transfer | Transactions and locks | sql/41 | Prevent cyclic waits and conserve the account total. |
+| Review a guest restore | Guest backup and recovery | homelab/2 | Select a recovery point and reject an incomplete disk set. |
+| Bound a disposable cloud plan | Cloud infrastructure | linux/52 | Reconcile a spending cap with permissions and cleanup. |
+| Isolate a virtual bridge | Virtual networking | network/18 | Connect the validation pair without an uplink. |
+| Admit a disposable guest | Virtual machines and hosts | proxmox/1 | Reject a reused identity and preserve host headroom. |
+| Preserve mandatory access controls | System hardening | linux/32 | Recover a confined reader under least privilege. |
+| Resolve a pinned dependency | Packages and repositories | linux/12 | Review a signed package transaction. |
+| Size a constrained worker pool | Resource pressure | linux/39 | Budget peak memory and headroom. |
+| Verify a key-only change | SSH administration | linux/18 | Test new operator admission with a retained console. |
+| Restore a reply route | Connectivity diagnosis | network/17 | Trace forward and return paths. |
+| Reconcile a stale resolver | Name resolution | network/12 | Distinguish authority from cache lifetime. |
+| Limit HTTPS admission | Firewall policy | network/23 | Validate a scoped listener policy. |
+| Protect a management route | Network security and VPNs | network/30 | Test an approved tunnel, rejected paths and console recovery. |
+| Repair an isolated VLAN | Switching and segmentation | network/19 | Preserve the VLAN across the uplink and reject guest frames. |
+| Correct an availability report | Availability and failover | linux/47 | Calculate a transaction SLI with an agreed maintenance boundary. |
+| Repair a Bash health check | Bash automation | linux/34 | Handle malformed input, boundaries, timeouts and spaces. |
+| Reserve a rollback window | Change control and rollback | proxmox/57 | Budget approval, reversal and verification. |
+| Remove configuration drift | Configuration management | linux/51 | Converge a file twice without a duplicate line or reload. |
+| Handover a partial outage | Incident investigation and handover | linux/36 | Describe the impact and escalate with a retest. |
+| Correlate two clocks | Logs and journal analysis | linux/15 | Match boot, request and event time. |
+| Verify an alert route | Monitoring and alerts | linux/35 | Filter a flap and notify on sustained failure. |
+| Reject a wrong disk | Block devices and redundancy | linux/19 | Reconcile serials before any change. |
+| Verify a read-only filesystem | Filesystems and mounts | linux/20 | Prove the mountpoint and source together. |
+| Recover a read-only export | Network file services | linux/26 | Restore an NFS reader and preserve negative access checks. |
+| Verify an HTTPS cutover | Reverse proxy and TLS | linux/28 | Restore named HTTPS, upstream routing and durable transaction verification. |
+| Correct a virtual host | Web service checks | linux/27 | Verify named content and a denied control. |
+
+### Workflow
 
 Read the brief first. Each brief gives a prerequisite, a worked example, an exercise and an official reference.
 For a first independent attempt, close the guide. Write your hypothesis before testing a change.
@@ -116,7 +166,7 @@ The score measures these facts. It does not establish writing quality or prove w
   A passing sample demonstrates only the stated task. No placement awards level 5.
 
 Use the dashboard to compare each placement with current role thresholds.
-Other target skills still need independent assessments. Readiness measures evidence and cannot predict employment.
+The samples cover every role target. Each pass measures the specific decision or artifact tested. Readiness measures evidence and cannot predict employment.
 See the [role definitions](../../allsafe_ops/skills.py) and [course and guest rules](readiness-pilot.md).
 
 ## Records and API

@@ -16,7 +16,7 @@ from allsafe_ops import db, evidence, placements, recovery
 from allsafe_ops.api import app
 from allsafe_ops.placements.checks import build
 from allsafe_ops.placements.lessons import MODULES, SPECS
-from allsafe_ops.skills import ROLES
+from allsafe_ops.skills import ROLES, LESSONS
 
 
 def answer(case):
@@ -32,6 +32,16 @@ def answer(case):
 
 
 class Samples(unittest.TestCase):
+    def test_every_role_target_has_a_dedicated_sample(self):
+        skills = {m.skill for m in MODULES.values()}
+        self.assertEqual(len(skills), len(MODULES))
+        for role in ROLES.values():
+            self.assertTrue(role.targets.keys() <= skills)
+            self.assertTrue(all(n <= 4 for n in role.targets.values()))
+        for module in MODULES.values():
+            track, n = module.lessons[0].split("/")
+            self.assertEqual(LESSONS[track][int(n)], module.skill)
+
     def test_variations_and_alternatives(self):
         for module in MODULES:
             for family in range(2):
@@ -169,7 +179,7 @@ class PlacementAPI(unittest.TestCase):
                 f"/api/competencies/{MODULES[key].skill}/history"
             ).json()
             self.assertEqual(history["placements"][0]["id"], item["id"])
-        for role in ("linux-admin", "application-support"):
+        for role in ROLES:
             summary = self.client.get("/api/readiness/" + role).json()
             expected = {
                 module.skill
@@ -177,6 +187,22 @@ class PlacementAPI(unittest.TestCase):
                 if ROLES[role].targets.get(module.skill, 5) <= 3
             }
             self.assertEqual(summary["met"], len(expected))
+        self.clock += timedelta(days=8)
+        retests = {
+            skill
+            for role in ROLES.values()
+            for skill, level in role.targets.items()
+            if level == 4
+        }
+        for key, module in MODULES.items():
+            if module.skill in retests:
+                item = self.start(key)
+                result = self.action(item, "submit", answer(self.case(item)))
+                self.assertEqual(result["level"], 4)
+        for key in ROLES:
+            self.assertTrue(
+                self.client.get("/api/readiness/" + key).json()["complete"], key
+            )
         self.assertEqual(self.client.get("/api/linux/2").status_code, 403)
         with db.transaction() as conn:
             for table in ("pathway", "network_attempts", "runs", "attempts", "tickets"):

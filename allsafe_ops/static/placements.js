@@ -34,6 +34,15 @@ function catalog(ui, modules) {
         These checks use synthetic data and need no running guest.</p></div>
         <div><strong>${completed} / ${modules.length}</strong><small>Latest attempts passed</small></div>
       </section>
+      <div class="actions placement-filters">
+        <label>Find a work sample<input type="search" placeholder="Title, skill or lesson"></label>
+        <label>Latest attempt<select>
+          <option value="all">All attempts</option><option value="new">New</option>
+          <option value="active">In progress</option><option value="passed">Passed</option>
+          <option value="failed">Failed</option><option value="surrendered">Surrendered</option>
+        </select></label>
+        <span role="status"></span>
+      </div>
       <section class="panel">
         ${modules.map((m) => `<a class="placement-option" href="#placements/${m.slug}">
           <span class="placement-symbol">${icon(symbols[m.slug] || "server", 22)}</span>
@@ -45,6 +54,23 @@ function catalog(ui, modules) {
       <p class="muted">A verified guided pass earns level 2. An independent pass earns level 3.
       A different fault after the retest delay can earn level 4. Course unlocks stay unchanged.</p>
     </div>`;
+  const filters = app.querySelector(".placement-filters");
+  const query = filters.querySelector("input"), state = filters.querySelector("select");
+  const rows = app.querySelectorAll(".placement-option");
+  function filter() {
+    let count = 0;
+    rows.forEach((row,i) => {
+      const m = modules[i];
+      const keywords = [m.title, m.objective, m.skill.replaceAll(".", " "), ...m.lessons].join(" ");
+      row.hidden = !keywords.toLowerCase().includes(query.value.trim().toLowerCase()) ||
+        (state.value !== "all" && state.value !== (m.latest?.state || "new"));
+      if (!row.hidden) count++;
+    });
+    filters.querySelector("[role=status]").textContent = count ?
+      count + " of " + modules.length + " samples" : "No matches. Change the search or status.";
+  }
+  query.oninput = state.onchange = filter;
+  filter();
 }
 
 function guide(ui, module) {
