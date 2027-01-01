@@ -115,6 +115,12 @@ class RotationAPI(IncidentClient):
                         self.item["attempts"][0]["assessment"]["cause_supported"]
                     )
                     self.assertEqual(self.item["review"]["cause"], spec.cause)
+                    preview = self.c.get(
+                        "/api/portfolio/incidents/" + self.item["id"] + "/preview"
+                    ).json()["markdown"]
+                    self.assertIn(spec.title, preview)
+                    self.assertNotIn("Private synthetic", preview)
+                    self.assertNotIn(self.item["id"], preview)
         self.clean()
 
     def test_hint_and_scope(self):

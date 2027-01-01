@@ -183,3 +183,4 @@
 .curriculum summary { cursor: pointer; }
 .curriculum label { display: grid; gap: .3rem; min-width: 0; }
 .curriculum .btn { white-space: normal; text-align: left; }
+#proposal output { display: block; white-space: pre-wrap; line-height: 1.6; }

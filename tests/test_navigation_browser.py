@@ -841,6 +841,12 @@ class Navigation(unittest.TestCase):
             expect(cards).to_have_count(1)
             layout()
             cards.get_by_role("link").click()
+            page.get_by_text("Rehearse a freelance proposal").click()
+            page.get_by_label("Hourly rate").fill("350")
+            page.get_by_label("Contingency percent").fill("25")
+            page.get_by_role("button", name="Append to private scope").click()
+            expect(page.locator("[name=scope]")).to_have_value(re.compile("10 hours"))
+            layout()
             page.get_by_text("GitHub README template").press("Enter")
             page.get_by_text("Zchown Labs episode outline").click()
             marker = "Synthetic marker </textarea><script>invalid()</script>"

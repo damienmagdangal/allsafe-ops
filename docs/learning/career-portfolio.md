@@ -120,3 +120,21 @@ The [career service](../../allsafe_ops/career.py) reads existing results. The [p
 Stale edits return 412. Incomplete submissions return 422. Unreleased previews return 409.
 A ticket owned by someone else returns 404. Administrators have the same restrictions.
 See [deployment](../DEPLOYMENT.md#upgrade-an-existing-installation) before starting any new command.
+
+## Rehearse a proposal
+
+Open any project and expand **Rehearse a freelance proposal**.
+Ask who can approve downtime and who owns the last tested backup.
+Enter a fictional PHP or USD hourly rate. The default eight hours per week fits a part-time study plan.
+Use a separate client estimate when the delivery schedule differs from your learning time.
+The calculator uses the brief's estimate. It applies contingency to the upper bound and rounds up to a full hour.
+It excludes taxes, platform fees and third-party costs. No market rate is assumed.
+
+For a six-to-eight-hour brief at PHP 350 per hour, the base range is PHP 2,100–2,800.
+A 25 percent contingency gives ten hours and PHP 3,500. At eight hours weekly, reserve two weeks.
+Treat this as arithmetic practice. Agree on billing, response time and maintenance boundaries separately.
+Use the change request exercise before accepting additional work.
+
+**Append to private scope** copies the text without overwriting existing notes. Review the scope and save the draft.
+The controls reset on reload. Only appended text is saved. The sanitized export excludes scope and pricing.
+No messages or proposals are sent. Self-review does not prove independent technical ability.

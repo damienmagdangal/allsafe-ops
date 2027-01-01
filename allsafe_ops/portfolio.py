@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt
 from .briefs import BRIEFS, Brief
 from .db import audit, now, transaction
 from .evidence import DIMENSIONS, POLICY, Policy, ensure_policy
-from .incidents import engine, fixture, observer
+from .incidents import catalog as rotation, engine, fixture, observer
 from .security import Input, authenticate
 from .skills import SKILLS
 
@@ -297,6 +297,7 @@ CHANGES = {
     "forward": "forwarded path",
     "access": "access policy",
     "monitor": "monitoring",
+    **{k: k.replace("_", " ") for k in rotation.PARTS},
 }
 
 
@@ -320,8 +321,8 @@ def case_preview(id: str, user: Owner) -> Preview:
             (id, attempt["revision"]),
         ):
             kind, target = row
-            if kind == "probe" and target in fixture.PROBES:
-                probes.append(fixture.PROBES[target])
+            if kind == "probe" and target in fixture.ALL_PROBES:
+                probes.append(fixture.ALL_PROBES[target])
             if kind == "change" and target in CHANGES:
                 changes.append(CHANGES[target])
     status = {
@@ -337,6 +338,19 @@ def case_preview(id: str, user: Owner) -> Preview:
         if support
         else "The submitted evidence did not establish a verified cause."
     )
+    if support:
+        # Match only reviewed public language. Never interpolate the saved review or user text.
+        cause = json.loads(r["review"]).get("cause")
+        if set(json.loads(r["request_body"]).get("categories", [])) & set(
+            rotation.ROTATIONS
+        ):
+            approved = {spec.cause: spec.title for spec in rotation.CASES.values()}
+            approved.update(
+                {spec.cause: CAUSE[level] for level, spec in fixture.TEMPLATES.items()}
+            )
+            diagnosis = approved.get(
+                cause, "The observed fault was verified in the model."
+            )
     grade = f"{int(card['score'])}/100" if card else "Restoration checks only"
     independence = (
         "Independent simulation"
@@ -354,7 +368,7 @@ def case_preview(id: str, user: Owner) -> Preview:
 Synthetic exercise · {status} · {grade} · {independence}
 
 ## Impact and observations
-A gateway error prevented a team from recording new transactions.
+A team could not record new transactions through the application.
 
 ## Investigation timeline
 {len(attempts)} submission(s) · {int(attempt["elapsed"])} active seconds · {int(attempt["hints"])} hint(s).

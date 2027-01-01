@@ -1,3 +1,4 @@
+import { planner, bindPlanner } from "./proposal.js";
 const title = s => s[0].toUpperCase() + s.slice(1);
 const route = "portfolio/projects";
 const state = p => p.completed ? "Completed" : p.revision ? "Draft" : "New";
@@ -92,6 +93,7 @@ ${esc(b.handover)}</pre></details>
       <li>Draw the request or data path. Predict one failure.</li><li>${esc(b.challenge)}</li>
       <li>Show the before and after evidence. ${esc(b.checks[2])}</li>
       <li>Explain one lesson and a limit of the rehearsal.</li></ol></details>`)}
+    ${panel("Scope and estimate",planner())}
     <form class="stack" id="workbook">
       ${panel("Private work log", `<p>Record synthetic evidence only. Save a draft before leaving. Notes stay out of exports.</p>
         <div class="project-pair"><label>Environment<select name="environment">${Object.entries(project.environments).map(([v,t])=>
@@ -118,6 +120,7 @@ ${esc(b.handover)}</pre></details>
       <div class="card" role="status" id="work-state"></div>
     </form></div>`;
   const form = app.querySelector("#workbook"), status = app.querySelector("#work-state");
+  bindPlanner(app.querySelector("#proposal"),form.elements.scope,b);
   const refresh = () => {
     const p = project;
     status.innerHTML = `<strong>${state(p)} · ${p.score===null?"Unscored":p.score+"/100"}</strong>

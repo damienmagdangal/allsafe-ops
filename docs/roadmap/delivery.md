@@ -82,3 +82,9 @@ The existing optional adapter can recommend a practice area using recent evidenc
 A strict choice schema and local approval keep the model outside configuration and scoring.
 The [coach guide](../incident-simulator/local-coaching.md#full-rotation) describes privacy and fallback behavior.
 The adapter tests use synthetic providers. No paid calls or live model evaluation occurred.
+
+## Phase 19 · Freelance preparation
+
+Each of the 15 [project workbooks](../learning/career-portfolio.md#rehearse-a-proposal) supports a fictional estimate, delivery window, support boundary and scope change.
+Private proposals stay outside the public Markdown preview. Existing role interviews remain accessible from Career readiness.
+Case studies now select approved descriptions for verified rotation causes. They exclude free text and internal identifiers.
