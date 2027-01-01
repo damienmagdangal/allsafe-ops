@@ -157,7 +157,20 @@ def selected(row, proposal):
 
 
 def hints(db, r):
-    base = fixture.TEMPLATES[r["difficulty"]].hints[: r["hints"]]
+    spec = fixture.TEMPLATES[r["difficulty"]]
+    if r["hints"]:
+        private = db.execute(
+            "SELECT fixture FROM incident_private WHERE incident=?", (r["id"],)
+        ).fetchone()
+        if private:
+            env = json.loads(private["fixture"])
+            if "plan" in env:
+                spec = fixture.template(env, r["difficulty"])
+    base = spec.hints[: r["hints"]]
+    if r["closed"] and set(json.loads(r["request_body"]).get("categories", [])) & set(
+        fixture.catalog.ROTATIONS
+    ):
+        base = ()
     if not json.loads(r["request_body"]).get("use_ai"):
         return base, None
     row = inference.previous(db, r["uid"], "scenario", r["request_key"])

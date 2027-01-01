@@ -11,7 +11,7 @@ from pydantic import Field, model_validator
 
 from ..db import localday, now, transaction
 from ..security import Input, authenticate, admin
-from . import assessment, coaching, engine, fixture, inference, lab, pve
+from . import catalog, assessment, coaching, engine, fixture, inference, lab, pve
 
 router = APIRouter(prefix="/api/incidents")
 User = Annotated[dict, Depends(authenticate)]
@@ -22,9 +22,9 @@ Key = Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_-]{12
 class Start(Input):
     mode: Literal["mock", "pve_mock"] = "mock"
     difficulty: Literal["random", "beginner", "intermediate", "advanced"] = "random"
-    categories: list[Literal["application", "web"]] = Field(
-        default_factory=list, max_length=2
-    )
+    categories: list[
+        Literal["application", "web", "rotation", "systems", "delivery", "data"]
+    ] = Field(default_factory=list, max_length=2)
     minutes: int | None = Field(None, strict=True, ge=5, le=120)
     use_ai: bool = Field(False, strict=True)
 
@@ -74,10 +74,10 @@ class Action(Input):
     @model_validator(mode="after")
     def check_action(self):
         if self.action == "change":
-            if self.value not in fixture.CONTROLS.get(self.target, ()):
+            if self.value not in fixture.ALL_CONTROLS.get(self.target, ()):
                 raise ValueError("Unsupported setting")
         elif self.action == "probe":
-            if self.target not in fixture.PROBES or self.value or not self.persist:
+            if self.target not in fixture.ALL_PROBES or self.value or not self.persist:
                 raise ValueError("Unsupported observation")
         elif self.target or self.value or not self.persist:
             raise ValueError("Unexpected parameters")
@@ -204,6 +204,10 @@ def show(db, r, stamp, response):
     policy = assessment.policy_for(db, r["id"])
     report, diagnosis = engine.split_report(r["report"])
     hints, source = coaching.hints(db, r)
+    rotation = bool(
+        set(json.loads(r["request_body"]).get("categories", []))
+        & set(catalog.ROTATIONS)
+    )
     return Detail(
         assistant=inference.usage(db, r["uid"], stamp)
         if r["closed"] and r["review"]
@@ -232,8 +236,10 @@ def show(db, r, stamp, response):
             )
         ],
         help=hints,
-        probes=fixture.PROBES if active else {},
-        controls=fixture.CONTROLS if active else {},
+        probes=(fixture.ALL_PROBES if rotation else fixture.PROBES) if active else {},
+        controls=(fixture.ALL_CONTROLS if rotation else fixture.CONTROLS)
+        if active
+        else {},
     )
 
 
@@ -312,11 +318,18 @@ def admission(db, stamp, data, uid, key, body, response):
         raise HTTPException(409, "Resume or close your open incident first.")
     if not limits["remaining"]:
         raise HTTPException(429, "Daily mock limit reached.")
+    rotation = set(data.categories) & set(catalog.ROTATIONS)
+    if rotation and len(data.categories) != 1:
+        raise HTTPException(422, "Choose one rotation.")
     eligible = [
         k
         for k, v in fixture.TEMPLATES.items()
         if data.difficulty in ("random", k)
-        and (not data.categories or v.category in data.categories)
+        and (
+            not data.categories
+            or v.category in data.categories
+            or (rotation and catalog.eligible(k, data.categories[0]))
+        )
     ]
     if not eligible:
         raise HTTPException(422, "No mock matches this combination.")

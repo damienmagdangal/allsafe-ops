@@ -155,7 +155,9 @@ async function queue(ui) {
     const fill = () => {
       const d = form.elements.difficulty.value;
       const choices = d === "random" ? [...new Set(Object.values(settings.categories))] : [settings.categories[d]];
-      form.elements.category.innerHTML = '<option value="">Any compatible</option>' +
+      form.elements.category.innerHTML = '<option value="">Original exercises</option>' +
+        '<option value="rotation">Full rotation · 30 cases</option><option value="systems">System operations</option>' +
+        '<option value="delivery">Service delivery</option><option value="data">Data operations</option>' +
         choices.map(k => `<option value="${k}">${label(k)}</option>`).join("");
     };
     form.elements.difficulty.onchange = fill;
@@ -240,16 +242,24 @@ function report(ui, report, edit) {
 }
 
 const mechanisms = {
+  startup:"Startup activation", profile:"Application profile", owner:"Directory ownership",
+  environment:"Environment source", backend:"Backend selection", app_port:"Worker port",
+  library:"Runtime library", schedule:"Scheduled refresh", logging:"Audit destination",
+  container:"Container lifecycle", volume:"Persistent volume", database:"Database endpoint",
+  network:"Network attachment", dns:"Private DNS", tls:"Upstream TLS", capacity:"Storage headroom",
+  dependency:"Unit dependency", archive:"Archive integrity", quota:"Resource budget",
+  generation:"Data generation", image:"Release compatibility", pool:"Connection budget",
+  references:"Record references", queue:"Message delivery",
   service: "Application unavailable", ports: "Listener and upstream disagree",
   paths: "Application and forwarded paths disagree", access: "Access policy",
   monitor: "Monitoring policy",
 };
-const tests = {request:"Client transaction",status:"Service and listener",proxy:"Proxy trace",
+const tests = {runtime:"Runtime diagnostics",storage:"Storage checks",delivery:"Internal delivery",jobs:"Background jobs",request:"Client transaction",status:"Service and listener",proxy:"Proxy trace",
   local:"Local application",health:"Monitoring and control",visitor:"Guest access",boot:"Startup profile"};
 const findings = [
   ["test","Planned diagnostic test",tests,"No test selected"],
   ["primary","Primary mechanism",mechanisms,"Unconfirmed"],
-  ["effect","Initial client POST status",{"201":"201","403":"403","404":"404","502":"502"},"Unknown"],
+  ["effect","Initial client POST status",{"201":"201","403":"403","404":"404","502":"502","409":"409","500":"500","503":"503","504":"504","507":"507"},"Unknown"],
   ["contributor","Contributing fault",mechanisms,"None identified"],
 ];
 

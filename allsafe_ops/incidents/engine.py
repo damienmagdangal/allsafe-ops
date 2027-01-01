@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from ..db import audit, identifier, localday
+from . import catalog
 from . import assessment, fixture, observer, lab, pve
 
 FLOW = {
@@ -240,6 +241,8 @@ def prepare(db, user, stamp, data, key, body, difficulty, seed=None):
         stage("PROVISIONING")
         rehearsal = data.mode == lab.MODE
         env = lab.reserve(db, r, stamp, seed) if rehearsal else fixture.provision(seed)
+        if data.categories and data.categories[0] in catalog.ROTATIONS:
+            fixture.rotation(env, data.categories[0])
         stage("BASELINE_VALIDATION")
         if not observer.healthy(env):
             raise ValueError()
@@ -425,7 +428,9 @@ def apply_action(db, r, stamp, data):
         r["hints"] += 1
         event(db, r, stamp, f"Hint {r['hints']} requested")
         assessment.record(db, r, "hint")
-    elif action == "probe" and data.target in fixture.PROBES:
+    elif action == "probe" and data.target in (
+        fixture.ALL_PROBES if env.get("rotation") else fixture.PROBES
+    ):
         event(db, r, stamp, fixture.probe(env, data.target))
         assessment.probe(db, r, env, data.target)
     elif action in ("change", "restart"):
@@ -454,7 +459,11 @@ def apply_action(db, r, stamp, data):
             r,
             action,
             data.target,
-            unsafe=live["access"] != "private" or live["monitor"] != "transaction",
+            unsafe=live["access"] != "private"
+            or (
+                live["monitor"] != "transaction"
+                and (not env.get("rotation") or data.target == "monitor")
+            ),
         )
     else:
         raise HTTPException(409, "Select an available action.")

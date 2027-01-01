@@ -1,6 +1,6 @@
 """Independent outcomes from the mock client contract. Never consult a learner's report."""
 
-from . import fixture
+from . import fixture, catalog
 
 
 SUMMARY = "Summary request"
@@ -44,6 +44,17 @@ def healthy(env):
 
 def reproduced(env, plan):
     expected = {**env["baseline"], **plan["delta"]}
+    if plan["code"] in catalog.CASES:
+        return (
+            env["running"] == env["saved"] == expected
+            and env["control"] == 200
+            and not env["unsafe"]
+            and plan["delta"] == catalog.delta(plan["code"])
+            and fixture.request(env["running"], env["records"])[1]
+            == catalog.failure(expected)
+            and catalog.failure(expected) is not None
+            and not healthy(env)
+        )
     return (
         env["running"] == env["saved"] == expected
         and env["control"] == 200

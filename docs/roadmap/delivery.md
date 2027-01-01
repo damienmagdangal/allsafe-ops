@@ -51,3 +51,10 @@ Review the cloud budget in invented credits. Verify cleanup and least privilege.
 Then compare the canary and Kubernetes samples. Verify the artifact, reachable endpoints and rollback result.
 Use the Proxmox, Ansible and CI/CD client briefs to document decisions and remaining live checks.
 These models test configuration reasoning. They do not execute Terraform, provision infrastructure or contact a cluster.
+
+## Phase 15 · Incident rotation
+
+The [catalog](../incident-simulator/scenario-specification.md) combines 27 new synthetic incidents with the three original exercises.
+The original API defaults remain available. Select Full rotation to include every case for the chosen difficulty.
+The active API exposes the same controls for every rotation ticket. Private fault definitions stay on the server.
+Five progressive hints and the released review use the selected case. Existing lease and cleanup rules still apply.

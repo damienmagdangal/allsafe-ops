@@ -3,6 +3,8 @@
 import random
 from dataclasses import dataclass
 
+from . import catalog
+
 VERSION = 1
 CONTROLS = {
     "service": ("running", "stopped"),
@@ -22,6 +24,20 @@ PROBES = {
     "visitor": "Test guest access",
     "boot": "Inspect startup configuration",
 }
+ALL_CONTROLS = {**CONTROLS, **catalog.OPTIONS}
+ALL_PROBES = {**PROBES, **catalog.PROBES}
+
+
+def rotation(env, category):
+    env["rotation"] = category
+    for key in ("baseline", "running", "saved"):
+        env[key].update(catalog.BASE)
+
+
+def template(env, level):
+    return catalog.CASES.get(env["plan"]["code"], TEMPLATES[level])
+
+
 CLIENTS = (
     ("Bayline Supply", "Warehouse", "dispatch"),
     ("Southport Trading", "Fulfilment", "orders"),
@@ -118,6 +134,10 @@ def provision(seed):
 
 
 def generate(env, difficulty, seed):
+    if env.get("rotation"):
+        code = catalog.choose(difficulty, env["rotation"], seed)
+        if code:
+            return dict(code=code, delta=catalog.delta(code))
     rng = random.Random(seed + "-fault")
     spec = TEMPLATES[difficulty]
     base = env["baseline"]
@@ -137,7 +157,19 @@ def approved(env, difficulty, plan):
         or set(plan) != {"code", "delta"}
         or not isinstance(plan["delta"], dict)
         or env["version"] != VERSION
-        or plan["code"] != TEMPLATES[difficulty].code
+        or not isinstance(plan["code"], str)
+    ):
+        return False
+    if plan["code"] in catalog.CASES:
+        return (
+            env.get("rotation") in catalog.ROTATIONS
+            and plan["code"] in catalog.eligible(difficulty, env["rotation"])
+            and all(env["baseline"].get(k) == v for k, v in catalog.BASE.items())
+            and plan["delta"] == catalog.delta(plan["code"])
+        )
+    if plan["code"] != TEMPLATES[difficulty].code or env.get("rotation") not in (
+        None,
+        "rotation",
     ):
         return False
     keys = set(plan["delta"])
@@ -159,7 +191,7 @@ def apply(env, plan):
 
 
 def change(env, key, value, persist):
-    if value not in CONTROLS.get(key, ()):
+    if key not in env["baseline"] or value not in ALL_CONTROLS.get(key, ()):
         raise ValueError("Unknown mock setting.")
     env["running"][key] = value
     if persist:
@@ -177,6 +209,10 @@ def request(config, records, *, direct=False, visitor=False):
         return 403, 403, None
     if not direct and config["forward"] != config["route"]:
         return 200, 404, None
+    if "startup" in config:
+        error = catalog.failure(config)
+        if error:
+            return 200, error, None
     # Scrap ledger per request. Never mutate the source records.
     ledger = {records: "previous"}
     ledger[records + 1] = "accepted"
@@ -187,6 +223,8 @@ def probe(env, name):
     c = env["running"]
     count = env["records"]
     read, write, result = request(c, count)
+    if name in catalog.PROBES and env.get("rotation"):
+        return catalog.inspect(c, name)
     if name == "request":
         return f"GET summary → {read} · POST entry → {write} · readback {result or 'unavailable'}"
     if name == "status":
@@ -220,6 +258,7 @@ def probe(env, name):
 def ticket(env):
     team = env["team"]
     service = env["service"]
+    status = request(env["running"], env["records"])[1]
     return dict(
         title=f"{team} cannot save {service} entries",
         client=env["company"],
@@ -227,16 +266,18 @@ def ticket(env):
         environment="Isolated Linux model",
         priority="P2",
         severity="Major",
-        symptoms="The portal returns HTTP 502 on a new entry.",
+        symptoms=f"The portal returns HTTP {status} on a new entry.",
         impact=f"{team} staff must queue updates manually. Other teams can still sign in.",
         observation="The last shift could save a record and retrieve it immediately.",
-        monitoring="Transaction alarm active. Control route available.",
+        monitoring="Transaction alarm active. Control route available."
+        if env["running"]["monitor"] == "transaction"
+        else "Dashboard green. Control route available.",
         expected="Summary returns 200. A new entry returns 201 and can be read back. Visitors receive 403. Preserve monitoring and startup behavior.",
     )
 
 
 def debrief(env, difficulty):
-    spec = TEMPLATES[difficulty]
+    spec = template(env, difficulty)
     before = env["baseline"]
     return dict(
         cause=spec.cause,

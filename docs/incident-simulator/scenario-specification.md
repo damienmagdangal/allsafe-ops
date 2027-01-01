@@ -11,7 +11,21 @@ The other modes include requests, changes, guided exercises, practical assessmen
 [Private handlers](../../allsafe_ops/catalog/handlers.json) already separate reviewed actions from the public manifest.
 [The acceptance harness](../../allsafe_ops/catalog/verify.py) verifies pre-repair failure, a known repair, checks, restore and cleanup.
 
-The 30 entries below are **proposed design cases**. None is approved for live guest execution.
+The 30 entries below now have **synthetic simulations**. None is approved for live guest execution.
+Phase 15 adds [27 private cases](../../allsafe_ops/incidents/catalog.py) and a rotation that includes the three original cases.
+Choose Category → Full rotation, System operations, Service delivery or Data operations.
+Each difficulty has ten cases in the full rotation. A category can narrow that choice.
+The default selection keeps the original cases and preserves saved requests.
+The [rotation tests](../../tests/test_rotation.py) cover all case numbers, both fault and repair, and scoped API submissions.
+
+Every case uses the isolated transaction model. The fixture version pins the vocabulary.
+The original three use port, path and service checks. Extended cases use bounded component states.
+A failed log receipt, recovery point or scheduled import blocks a new order in this model.
+The application needs its synthetic dependencies to save a transaction. A healthy summary can conceal a failed write.
+Use runtime, storage, delivery and job observations to investigate. The resulting signal describes model evidence.
+The model does not run systemd, make network requests, change real certificates or fill real disks.
+The operational contract below remains a requirement for future guest handlers.
+
 Phase 3 implements mock versions of B01, I15 and A26 in the [private fixture](../../allsafe_ops/incidents/fixture.py).
 The [pilot](mock-pilot.md) varies ports, application paths, ledger numbers and fictional clients.
 The [tests](../../tests/test_incidents.py) check admission, restoration and alternate repairs in the model only.

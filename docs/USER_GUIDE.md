@@ -2,6 +2,14 @@
 
 You are an L1 Infrastructure Support Analyst in the fictional Infrastructure Operations department at Allsafe Cybersecurity. Your shift starts with a ticket and ends with evidence that another analyst can use. The first walkthrough takes place inside an isolated Ubuntu guest. Use your own observations in the ticket.
 
+## Practice an unfamiliar incident
+
+Open **Incident Simulator**. Select **Category → Full rotation** after selecting the difficulty.
+Accept the ticket. Record a hypothesis and planned test. Check a client request and preserve the timeline number.
+Inspect the process, storage, internal delivery and job evidence. Compare running state and startup state.
+Test a persistent repair. Verify a new transaction, visitor denial and a fresh start. Cite the timeline in the report.
+Full rotation uses synthetic system states only. The course and placement scores remain separate.
+
 ## Choose a work goal
 
 1. Open **Explore pathways** from **Operations Center** or **Career readiness**.

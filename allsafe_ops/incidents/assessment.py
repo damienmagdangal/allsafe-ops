@@ -9,8 +9,9 @@ from typing import Literal
 
 from fastapi import HTTPException
 
+from pydantic import field_validator
 from ..security import Input
-from . import fixture, observer
+from . import fixture, observer, catalog
 
 DEFAULTS = {
     "Service restoration": 25,
@@ -25,16 +26,38 @@ GROUPS = {
     "service": {"service"},
     "ports": {"listen", "upstream"},
     "paths": {"route", "forward"},
+    **{k: {k} for k in catalog.PARTS},
+    "monitor": {"monitor"},
 }
-Mechanism = Literal["", "service", "ports", "paths", "access", "monitor"]
 
 
 class Diagnosis(Input):
-    primary: Mechanism = ""
-    contributor: Mechanism = ""
-    effect: Literal["", "201", "403", "404", "502"] = ""
+    primary: str = ""
+    contributor: str = ""
+
+    @field_validator("primary", "contributor")
+    @classmethod
+    def bounded(cls, value):
+        if value not in ("", "access") and value not in GROUPS:
+            raise ValueError("Select a supported diagnosis.")
+        return value
+
+    effect: Literal[
+        "", "201", "403", "404", "502", "409", "500", "503", "504", "507"
+    ] = ""
     test: Literal[
-        "", "status", "proxy", "local", "health", "visitor", "boot", "request"
+        "",
+        "status",
+        "proxy",
+        "local",
+        "health",
+        "visitor",
+        "boot",
+        "request",
+        "runtime",
+        "storage",
+        "delivery",
+        "jobs",
     ] = ""
 
 
@@ -115,7 +138,13 @@ def probe(db, r, env, target):
         r,
         "probe",
         target,
-        failed=write == 502,
+        failed=write != 201,
+        monitor=observed["monitor"] != "transaction",
+        **{
+            k: not part.accepts(observed.get(k))
+            for k, part in catalog.PARTS.items()
+            if k in observed
+        },
         service=observed["service"] == "stopped",
         ports=observed["listen"] != observed["upstream"],
         paths=observed["route"] != observed["forward"],
@@ -156,7 +185,7 @@ def band(score):
 def proof(group, selected, probes, changes):
     ids = {}
     for s in probes:
-        if s.revision not in selected or not s.facts[group]:
+        if s.revision not in selected or not s.facts.get(group):
             continue
         if any(c.revision < s.revision and c.target in GROUPS[group] for c in changes):
             continue
@@ -167,6 +196,8 @@ def proof(group, selected, probes, changes):
         "service": (("status",), ("local",)),
         "ports": (("status", "proxy"),),
         "paths": (("local", "proxy"),),
+        "monitor": (("health",),),
+        **{k: ((v.probe,),) for k, v in catalog.PARTS.items()},
     }
     for pair in choices[group]:
         if set(pair) <= ids.keys():
@@ -186,6 +217,8 @@ def grade(policy, submission, result, env, steps, independent_attempts):
     probe_ids = {s.revision for s in probes}
     delta = env["plan"]["delta"]
     required = [group for group, keys in GROUPS.items() if keys.intersection(delta)]
+    if env["plan"]["code"] in catalog.CASES:
+        required = list(catalog.CASES[env["plan"]["code"]].fields)
     primary = required[0]
     contributor = required[1] if len(required) > 1 else ""
     initial = {**env["baseline"], **delta}
@@ -466,6 +499,8 @@ def assess(db, r, revision, result, env):
     ).fetchone()[0]
     card = grade(policy, submission, result, env, steps, attempts)
     skill = "linux.services" if r["difficulty"] == "beginner" else "web.proxy"
+    if env["plan"]["code"] in catalog.CASES:
+        skill = catalog.CASES[env["plan"]["code"]].skill
     db.execute(
         "INSERT INTO incident_scores VALUES(?,?,?,?)",
         (r["id"], revision, skill, card.model_dump_json()),
