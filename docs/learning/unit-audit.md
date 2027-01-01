@@ -91,9 +91,9 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | net.security · Network security and VPNs | infrastructure-security L3 | policy | — |
 | web.server · Web service checks | application-support L3, hosting-support L3 | — | web-health |
 | web.proxy · Reverse proxy and TLS | application-support L3, hosting-support L4, freelance-linux L3 | hosting | — |
-| app.release · Application deployment | application-support L3, hosting-support L3, junior-devops L4 | — | — |
+| app.release · Application deployment | application-support L3, hosting-support L3, junior-devops L4 | release | — |
 | app.containers · Container operations | junior-devops L4 | compose | container-inventory |
-| app.orchestration · Container orchestration | junior-devops L3 | — | — |
+| app.orchestration · Container orchestration | junior-devops L3 | readiness | — |
 | db.core · Database administration | — | — | — |
 | db.query · Queries and reconciliation | application-support L3 | reconciliation | — |
 | db.transactions · Transactions and locks | application-support L3 | locks | — |
@@ -109,11 +109,11 @@ A dash means no mapping in that registry. See [market evidence](job-market-gap-a
 | ops.bash · Bash automation | linux-admin L3, cloud-operations L3, junior-devops L3 | script | restore-runbook |
 | ops.python · Python automation | — | — | — |
 | ops.config · Configuration management | cloud-operations L3, junior-devops L3 | automation | — |
-| infra.virtual · Virtual machines and hosts | infrastructure-support L3 | — | — |
-| infra.network · Virtual networking | infrastructure-support L3, cloud-operations L3 | — | — |
+| infra.virtual · Virtual machines and hosts | infrastructure-support L3 | clone | — |
+| infra.network · Virtual networking | infrastructure-support L3, cloud-operations L3 | bridge | — |
 | infra.storage · Virtual storage | — | — | — |
-| infra.backup · Guest backup and recovery | infrastructure-support L3 | — | — |
-| infra.cloud · Cloud infrastructure | cloud-operations L4, junior-devops L3 | — | — |
+| infra.backup · Guest backup and recovery | infrastructure-support L3 | recovery | — |
+| infra.cloud · Cloud infrastructure | cloud-operations L4, junior-devops L3 | cloud | — |
 | ai.data · Data preparation and statistics | — | — | — |
 | ai.models · Model selection and evaluation | — | — | — |
 | ai.experiment · Experiment design | — | — | — |

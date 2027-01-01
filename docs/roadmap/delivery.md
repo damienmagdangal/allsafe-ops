@@ -43,3 +43,11 @@ Complete a bounded Bash health check. Recreate the full function in the Bash pla
 Run the configuration model twice. Compare the resulting key count and handler calls.
 The assessment covers selected control decisions. It does not verify an arbitrary shell script or an Ansible playbook.
 Keep a private change log with the initial policy, scope, failure tests, second run and rollback reference.
+
+## Phase 14 · Virtualization, cloud and DevOps
+
+Practice admission, virtual network isolation and restore planning against synthetic inventories.
+Review the cloud budget in invented credits. Verify cleanup and least privilege. No cloud account is required.
+Then compare the canary and Kubernetes samples. Verify the artifact, reachable endpoints and rollback result.
+Use the Proxmox, Ansible and CI/CD client briefs to document decisions and remaining live checks.
+These models test configuration reasoning. They do not execute Terraform, provision infrastructure or contact a cluster.

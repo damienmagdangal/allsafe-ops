@@ -1,9 +1,9 @@
 """Companion briefs for the existing courses. No private placement solutions."""
 
-from . import automation, operations, plans
+from . import infrastructure, automation, operations, plans
 from .sample import Module
 
-SPECS = {**automation.SPECS, **plans.SPECS, **operations.SPECS}
+SPECS = {**infrastructure.SPECS, **automation.SPECS, **plans.SPECS, **operations.SPECS}
 
 VERSION = "1"
 
